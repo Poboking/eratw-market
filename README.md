@@ -58,10 +58,25 @@ node scripts/market.mjs validate packs                          # 与 CI 同一�
 
 ## 维护者的一次性配置
 
+0. **先建空的 `gh-pages` 分支**（CI 的发布步是「幂等推 gh-pages」，分支不在位会直接判红）：
+
+   ```bash
+   git checkout --orphan gh-pages && git rm -rf . >/dev/null
+   printf '{"schema":1,"packs":[],"generatedAt":"1970-01-01T00:00:00.000Z"}\n' > index.json
+   printf '{"schema":1,"engine":"github-pages-legacy:gh-pages","anchor":"1970-01-01T00:00:00.000Z","indexBytes":0,"indexSha256":"0000000000000000000000000000000000000000000000000000000000000000"}\n' > deploy.json
+   git add index.json deploy.json && git commit -m "init: gh-pages 占位" && git push -u origin gh-pages
+   git checkout master
+   ```
+
 1. 本仓 Settings → Pages：源必须是 **legacy 分支 `gh-pages`**（`build_type=workflow` 会让 CI 的 `POST /pages/builds` 永久被拒且不可回退）。
 2. Secrets：`R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`（token 权限 Object Read Only，限定桶 `eratw-market`）。
 3. R2 桶 `eratw-market`：Worker 用它暂存待审 zip。
 4. Worker secrets：`GITHUB_MARKET_TOKEN`（fine-grained PAT，仅授本仓 Contents / Pull requests 读写）。
+
+## 许可
+
+`scripts/market.mjs` 与 `.github/workflows/publish.yml` fork 自 [kojo-market](https://github.com/Poboking/kojo-market)（其上游 [kojo-editor](https://github.com/Poboking/kojo-editor) 以 GPL-3.0 授权），本仓整体沿用 **GPL-3.0**，见 `LICENSE`。逐包内容的许可由各包 `pack.json` 的 `license` 字段声明，与仓库许可相互独立。
+
 
 ## 与 kojo-market 的差异
 
