@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "kind": "mod-pack",
+  "id": "selftest.eratw",
+  "version": "0.0.1",
+  "name": "链路自检（勿合并，发布后即删）",
+  "author": "eratw-maintainer",
+  "license": "仅供链路自检，禁止分发",
+  "redistribute": true,
+  "minAppVersion": "0.2.480",
+  "files": [
+    {
+      "path": "files/hello.txt",
+      "bytes": 36,
+      "sha256": "565cf514ff6a0a06f1d6f70880bb75a8bbc9e75ae4272de087dbce7137cd4042"
+    }
+  ]
+}
