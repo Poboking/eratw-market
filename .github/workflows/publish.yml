@@ -342,3 +342,50 @@ jobs:
             printf '%s 匿名读回 http=%s bytes=%s sha256=%s\n' "$f" "$code" \
               "$(wc -c < "dist/readback/$f" | tr -d ' ')" "$(sha256sum < "dist/readback/$f" | cut -d' ' -f1)"
           done
+
+      - name: 清理 R2 待审原件（git + Releases 已是真源，market/pending 不留垃圾）
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          # 待审原件只可能来自 Worker 上传；Worker 上传的 PR 必经 hydrate（creds 缺了 validate 就红），
+          # 人工 PR 天生没有待审原件 => creds 缺席只 WARN 不 FAIL：清理是卫生活，
+          # 不该把一次本已成功的发布判红；配好 creds 后任意一次 master push 会自动补清。
+          if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ] || [ -z "${AWS_SECRET_ACCESS_KEY:-}" ]; then
+            n="$(grep -c . dist/plan.tsv || true)"
+            if [ "$n" -gt 0 ]; then
+              echo "WARN R2 secrets 未配置，$n 个待审前缀未清理（R2 只留待审暂存，配好后下次 master push 自动补清）"
+            fi
+            exit 0
+          fi
+          cleaned=0
+          while IFS=$'\t' read -r kind id version rel tag asset; do
+            prefix="market/pending/$id-$version-"
+            # 只认 `<数字时间戳>.zip/.json` 后缀（与 repair 步同判据）：排掉同前缀撞名的别的包
+            # tr -d '\r'：jq 某些平台输出 CRLF，带着 \r 进算术/键名都是隐形炸弹
+            pairs="$(aws s3api list-objects-v2 --endpoint-url "$endpoint" --bucket eratw-updates --prefix "$prefix" --output json \
+              | jq -r --arg p "$prefix" \
+                '[.Contents[]? | select((.Key | ltrimstr($p)) | test("^[0-9]+[.](zip|json)$")) | (.Key + "\t" + (.Size | tostring))] | .[]' \
+              | tr -d '\r')"
+            if [ -z "$pairs" ]; then
+              echo "$id v$version: 待审区本就干净（人工 PR / 上轮已清）"
+              continue
+            fi
+            n=0; bytes=0; objs=""; first=1
+            while IFS=$'\t' read -r k sz; do
+              bytes=$((bytes + sz)); n=$((n + 1))
+              if [ "$first" = 1 ]; then first=0; else objs="$objs,"; fi
+              objs="$objs{\"Key\":\"$k\"}"
+            done <<< "$pairs"
+            aws s3api delete-objects --endpoint-url "$endpoint" --bucket eratw-updates \
+              --delete "{\"Objects\":$objs}" --output json >/dev/null
+            left="$(aws s3api list-objects-v2 --endpoint-url "$endpoint" --bucket eratw-updates --prefix "$prefix" --output json \
+              | jq '[.Contents[]?.Key] | length' | tr -d '\r')"
+            [ "$left" = 0 ] || { echo "FAIL $prefix 清理后仍有 $left 个对象"; exit 1; }
+            echo "$id v$version: 删了 $n 个待审原件（$bytes 字节）"
+            cleaned=$((cleaned + n))
+          done < dist/plan.tsv
+          echo "清理完成：本 run 共删 $cleaned 个 market/pending 对象"

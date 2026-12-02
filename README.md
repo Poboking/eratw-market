@@ -70,7 +70,7 @@ node scripts/market.mjs validate packs                          # 与 CI 同一�
 
 1. 本仓 Settings → Pages：源必须是 **legacy 分支 `gh-pages`**（`build_type=workflow` 会让 CI 的 `POST /pages/builds` 永久被拒且不可回退）。
 2. Secrets：`R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`（token 权限 **Object Read Only**，限定桶 `eratw-updates`）。
-3. **不新建桶**：Worker 把待审 zip 写进已有的 `eratw-updates`（更新分发用的那个）的 `market/` 前缀下；更新面的下载路由已同步拒收该前缀。
+3. **不新建桶**：Worker 把待审 zip 写进已有的 `eratw-updates`（更新分发用的那个）的 `market/` 前缀下；更新面的下载路由已同步拒收该前缀。待审原件是**暂存**不是长期家——包 merge 后明文进本仓、不可变 zip 进 GitHub Releases，CI 的发布步会在读回验证通过后**自动删掉 `market/pending/` 里该包的全部原件**（只认 `<时间戳>.zip/.json` 后缀，删完复验为空；R2 secrets 未配置时只 WARN 不判红，配好后任意一次 master push 自动补清）。R2 免费额度 10 GB 是账户级，市场这块因此恒为零增长，占额度的是更新分发。
 4. Worker secrets：`GITHUB_MARKET_TOKEN`（fine-grained PAT，仅授本仓 Contents / Pull requests 读写）。
 
 ## 许可
