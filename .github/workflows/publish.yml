@@ -57,15 +57,15 @@ jobs:
           if [ -d "$packdir/files" ]; then echo "files/ 已在 -> 幂等重跑 / 人工 PR，跳过补全"; exit 0; fi
           [ -n "$R2_ACCOUNT_ID" ] || { echo "FAIL R2_ACCOUNT_ID 未配置（secrets 待补）"; exit 1; }
           endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
-          prefix="pending/$id-$version-"
-          listing="$(aws s3api list-objects-v2 --endpoint-url "$endpoint" --bucket eratw-market --prefix "$prefix" --output json)"
+          prefix="market/pending/$id-$version-"
+          listing="$(aws s3api list-objects-v2 --endpoint-url "$endpoint" --bucket eratw-updates --prefix "$prefix" --output json)"
           # 前缀是 `<id>-<version>-`，还会命中「id 以 -<version> 结尾」的其他包；只认剩余部分是纯数字时间戳的 key
           zipkey="$(printf '%s' "$listing" | jq -r --arg p "$prefix" '[.Contents[]?.Key] | map(select(startswith($p) and endswith(".zip"))) | map(select((ltrimstr($p) | test("^[0-9]+[.]zip$")))) | sort | last // empty')"
           [ -n "$zipkey" ] || { echo "FAIL R2 待审区找不到 $prefix*.zip"; exit 1; }
           jsonkey="${zipkey%.zip}.json"
           mkdir -p dist/hydrate
-          aws s3api get-object --endpoint-url "$endpoint" --bucket eratw-market --key "$zipkey" dist/hydrate/pending.zip > /dev/null
-          aws s3api get-object --endpoint-url "$endpoint" --bucket eratw-market --key "$jsonkey" dist/hydrate/pending.json > /dev/null
+          aws s3api get-object --endpoint-url "$endpoint" --bucket eratw-updates --key "$zipkey" dist/hydrate/pending.zip > /dev/null
+          aws s3api get-object --endpoint-url "$endpoint" --bucket eratw-updates --key "$jsonkey" dist/hydrate/pending.json > /dev/null
           # 容器完整性接力闸：R2 meta 的 report.containerSha256 == 实际下载字节
           actual="$(sha256sum dist/hydrate/pending.zip | cut -d' ' -f1)"
           declared="$(jq -r '.report.containerSha256' dist/hydrate/pending.json)"
@@ -110,6 +110,12 @@ jobs:
           set -euo pipefail
           emit_sha() { echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; }
           emit_sha
+          # 先算出「真的缺 files/ 的包」再要 secrets：空注册表（本仓初始态）不该因为
+          # 还没配 R2 就把每次 push 判红 —— 没有待补全项时这一步本就无事可做。
+          missing="$(find packs -mindepth 4 -maxdepth 4 -name pack.json -print | sort | while IFS= read -r pj; do
+            [ -d "$(dirname "$pj")/files" ] || echo "$pj"
+          done)"
+          if [ -z "$missing" ]; then echo "无需补全：所有包都有 files/"; exit 0; fi
           [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${AWS_ACCESS_KEY_ID:-}" ] && [ -n "${AWS_SECRET_ACCESS_KEY:-}" ] \
             || { echo "FAIL R2 secrets 未配置（R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY）"; exit 1; }
           endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
@@ -117,26 +123,25 @@ jobs:
           hydrated=(); failed=()
           while IFS= read -r packjson; do
             d="$(dirname "$packjson")"
-            if [ -d "$d/files" ]; then continue; fi
             rel="${d#packs/}"; rest="${rel#*/}"
             id="${rest%%/*}"; version="${rest##*/}"
             echo "== 缺 files/: $rel"
             zipkey=""; jsonkey=""
-            # 1) 待审区：pending/<id>-<version>-<timestamp>.zip（时间戳最大的那份）
-            listing="$(aws s3api list-objects-v2 --endpoint-url "$endpoint" --bucket eratw-market --prefix "pending/$id-$version-" --output json 2>/dev/null || echo '{}')"
-            zipkey="$(printf '%s' "$listing" | jq -r --arg p "pending/$id-$version-" '[.Contents[]?.Key] | map(select(startswith($p) and endswith(".zip"))) | map(select((ltrimstr($p) | test("^[0-9]+[.]zip$")))) | sort | last // empty')"
+            # 1) 待审区：market/pending/<id>-<version>-<timestamp>.zip（时间戳最大的那份）
+            listing="$(aws s3api list-objects-v2 --endpoint-url "$endpoint" --bucket eratw-updates --prefix "market/pending/$id-$version-" --output json 2>/dev/null || echo '{}')"
+            zipkey="$(printf '%s' "$listing" | jq -r --arg p "market/pending/$id-$version-" '[.Contents[]?.Key] | map(select(startswith($p) and endswith(".zip"))) | map(select((ltrimstr($p) | test("^[0-9]+[.]zip$")))) | sort | last // empty')"
             if [ -n "$zipkey" ]; then jsonkey="${zipkey%.zip}.json"; fi
-            # 2) 归档区：webhook / cron 合并后可能已把待审 zip 搬到 packs/<id>-<version>.zip
-            if [ -z "$zipkey" ] && aws s3api head-object --endpoint-url "$endpoint" --bucket eratw-market --key "packs/$id-$version.zip" >/dev/null 2>&1; then
-              zipkey="packs/$id-$version.zip"; jsonkey="packs/$id-$version.json"
+            # 2) 归档区：合并后由维护者 / cron 把原件搬到 market/packs/<id>-<version>.zip
+            if [ -z "$zipkey" ] && aws s3api head-object --endpoint-url "$endpoint" --bucket eratw-updates --key "market/packs/$id-$version.zip" >/dev/null 2>&1; then
+              zipkey="market/packs/$id-$version.zip"; jsonkey="market/packs/$id-$version.json"
             fi
-            if [ -z "$zipkey" ]; then echo "FAIL $rel: R2 pending/ 与归档 packs/ 都找不到原件"; failed+=("$rel"); continue; fi
+            if [ -z "$zipkey" ]; then echo "FAIL $rel: R2 market/pending/ 与 market/packs/ 都找不到原件"; failed+=("$rel"); continue; fi
             echo "取原件 $zipkey"
             z="dist/hydrate/$id-$version.zip"
-            aws s3api get-object --endpoint-url "$endpoint" --bucket eratw-market --key "$zipkey" "$z" >/dev/null
+            aws s3api get-object --endpoint-url "$endpoint" --bucket eratw-updates --key "$zipkey" "$z" >/dev/null
             # meta 在就核容器摘要与身份；归档区 meta 由 webhook 写入，pending meta 由 /publish 写入
-            if aws s3api head-object --endpoint-url "$endpoint" --bucket eratw-market --key "$jsonkey" >/dev/null 2>&1; then
-              aws s3api get-object --endpoint-url "$endpoint" --bucket eratw-market --key "$jsonkey" dist/hydrate/meta.json >/dev/null
+            if aws s3api head-object --endpoint-url "$endpoint" --bucket eratw-updates --key "$jsonkey" >/dev/null 2>&1; then
+              aws s3api get-object --endpoint-url "$endpoint" --bucket eratw-updates --key "$jsonkey" dist/hydrate/meta.json >/dev/null
               actual="$(sha256sum "$z" | cut -d' ' -f1)"
               declared="$(jq -r '.report.containerSha256 // empty' dist/hydrate/meta.json)"
               if [ -n "$declared" ] && [ "$actual" != "$declared" ]; then echo "FAIL $rel: 容器 sha256 不符 meta=$declared 实际=$actual"; failed+=("$rel"); continue; fi
@@ -148,9 +153,7 @@ jobs:
               echo "WARN $rel: 无 meta，跳过容器摘要对账（逐文件 sha256 仍会核）"
             fi
             if node scripts/market.mjs hydrate packs "$rel" "$z"; then hydrated+=("$rel"); else failed+=("$rel"); fi
-          done < <(find packs -mindepth 4 -maxdepth 4 -name pack.json -print | sort)
-
-          if [ "${#hydrated[@]}" -eq 0 ] && [ "${#failed[@]}" -eq 0 ]; then echo "无需补全：所有包都有 files/"; exit 0; fi
+          done <<< "$missing"
           if [ "${#hydrated[@]}" -gt 0 ]; then
             for rel in "${hydrated[@]}"; do git add "packs/$rel/files"; done
             if git diff --cached --quiet; then
