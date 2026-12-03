@@ -13,6 +13,10 @@ import { join, sep, dirname } from 'node:path';
 // mod-pack = eratw 作者轨 modgen 的编译产物态（files/ 树带 <pkg>.manifest + <pkg>.erbm 两件套）。
 // 与 kojo 三 kind 并存：同一个市场索引同时服务口上包与可运行模块包。
 const KINDS = ['kojo-pack', 'dict-pack', 'template-pack', 'mod-pack'];
+// 外链官方资源包：只允许出现在 external-packs.json，不进 KINDS —— 玩家上传面天然拒收。
+// 与 KINDS 刻意不相交，避免本地包/外链条目同 (kind,id) 撞车。
+const EXTERNAL_KINDS = ['resource-pack'];
+const EXTERNAL_KEYS = ['kind', 'id', 'version', 'name', 'author', 'license', 'summary', 'minAppVersion', 'gameId', 'sourceUrl', 'zip', 'fileCount', 'unpackedBytes'];
 const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const VER_RE = /^\d+\.\d+\.\d+$/;
 const HEX64_RE = /^[0-9a-f]{64}$/;
@@ -245,6 +249,66 @@ function collect(root) {
   return { packs, errors };
 }
 
+/* ---------------- external-packs.json: 完整 index 行，只做形状校验 ---------------- */
+
+/** 外链清单逐条校验：不碰 packs/** 的逐文件 sha256 / 解压闸，也不套 64 MiB 包闸。 */
+function readExternal(path, errs) {
+  let text;
+  try { text = readFileSync(path, 'utf8'); }
+  catch (e) { errs.push(`${path}: 外链清单读取失败 ${e.message}`); return []; }
+  let j;
+  try { j = JSON.parse(text); }
+  catch (e) { errs.push(`${path}: JSON 解析失败 ${e.message}`); return []; }
+  if (!Array.isArray(j)) { errs.push(`${path}: 顶层必须是数组`); return []; }
+  const rows = [], seen = new Set();
+  j.forEach((row, i) => {
+    const at = (m) => errs.push(`${path}[${i}]: ${m}`);
+    if (row === null || typeof row !== 'object' || Array.isArray(row)) { at('条目必须是对象'); return; }
+    for (const k of Object.keys(row)) if (!EXTERNAL_KEYS.includes(k)) at(`未知字段 ${k}`);
+    if (typeof row.kind !== 'string' || !EXTERNAL_KINDS.includes(row.kind))
+      at(`kind 必须是 ${EXTERNAL_KINDS.join(' | ')}（本地包种类 ${KINDS.join(' | ')} 不得进外链清单）`);
+    if (typeof row.id !== 'string' || !ID_RE.test(row.id)) at(`id 不匹配 ${ID_RE}`);
+    if (typeof row.version !== 'string' || !VER_RE.test(row.version)) at(`version 不匹配 ${VER_RE}`);
+    for (const k of ['name', 'author', 'license', 'minAppVersion'])
+      if (typeof row[k] !== 'string' || row[k].length === 0) at(`${k}: 必须是非空字符串`);
+    if (typeof row.minAppVersion === 'string' && !VER_RE.test(row.minAppVersion)) at(`minAppVersion 不匹配 ${VER_RE}`);
+    for (const k of ['summary', 'gameId', 'sourceUrl'])
+      if (row[k] !== undefined && (typeof row[k] !== 'string' || row[k].length === 0)) at(`${k}: 可选，给了就必须是非空字符串`);
+    if (typeof row.sourceUrl === 'string' && !/^https:\/\/\S+$/.test(row.sourceUrl)) at('sourceUrl 必须是 https:// 绝对 URL');
+    const z = row.zip;
+    if (z === null || typeof z !== 'object' || Array.isArray(z)) at('zip 必须是对象');
+    else {
+      for (const k of Object.keys(z)) if (!['url', 'sha256', 'bytes'].includes(k)) at(`zip 含未知字段 ${k}`);
+      if (typeof z.url !== 'string' || !/^https:\/\/\S+$/.test(z.url)) at('zip.url 必须是 https:// 绝对 URL');
+      if (typeof z.sha256 !== 'string' || !HEX64_RE.test(z.sha256)) at('zip.sha256 必须是 64 位小写 hex');
+      // 外链是官方大包，bytes 不受 MAX_ZIP_BYTES / MAX_UPLOAD_ZIP_BYTES 约束。
+      if (!Number.isInteger(z.bytes) || z.bytes <= 0) at('zip.bytes 必须是正整数（无 64 MiB 上限）');
+    }
+    if (!Number.isInteger(row.fileCount) || row.fileCount < 0) at('fileCount 必须是非负整数');
+    if (!Number.isInteger(row.unpackedBytes) || row.unpackedBytes < 0) at('unpackedBytes 必须是非负整数');
+    if (typeof row.kind === 'string' && typeof row.id === 'string') {
+      const key = `${row.kind}\u0000${row.id}`;
+      if (seen.has(key)) at(`重复 (kind,id) = ${row.kind}/${row.id}`);
+      seen.add(key);
+    }
+    rows.push(row);
+  });
+  return rows;
+}
+
+/** 固定键序，保证外链清单条目顺序/键序变化也不改变 index.json 字节。 */
+const externalRow = (e) => {
+  const row = { kind: e.kind, id: e.id, version: e.version, name: e.name, author: e.author, license: e.license };
+  if (e.summary !== undefined) row.summary = e.summary;
+  row.minAppVersion = e.minAppVersion;
+  if (e.gameId !== undefined) row.gameId = e.gameId;
+  if (e.sourceUrl !== undefined) row.sourceUrl = e.sourceUrl;
+  row.zip = { url: e.zip.url, sha256: e.zip.sha256, bytes: e.zip.bytes };
+  row.fileCount = e.fileCount;
+  row.unpackedBytes = e.unpackedBytes;
+  return row;
+};
+
 const resolve = (packs, sel) =>
   packs.find((p) => p.rel === sel || p.dir === sel || `${p.id}@${p.version}` === sel || `${p.kind}/${p.id}/${p.version}` === sel || sel.endsWith(p.rel));
 
@@ -380,9 +444,17 @@ if (cmd === 'hash') {
   process.stdout.write(`${sha256(b)}\t${b.length}\n`);
 } else if (cmd === 'validate' || cmd === 'list') {
   const { packs, errors } = collect(positional[0] ?? 'packs');
+  let externalRows = [];
+  if (cmd === 'validate') {
+    const extErrs = [];
+    externalRows = readExternal(positional[1] ?? 'external-packs.json', extErrs);
+    for (const row of externalRows) console.log(`ok external ${row.kind}/${row.id}@${row.version} bytes=${row.zip.bytes}`);
+    errors.push(...extErrs);
+  }
   for (const m of packs) console.log(`${cmd === 'list' ? 'pack' : 'ok'} ${m.rel} files=${m.fileCount} unpacked=${m.unpackedBytes}`);
   if (errors.length) fail(errors);
   console.log(`validate: ${packs.length} 个包版本全部通过（sha256 已逐文件重算比对）`);
+  if (cmd === 'validate') console.log(`validate: ${externalRows.length} 条外链条目通过（仅形状校验，无逐文件 sha256）`);
 } else if (cmd === 'plan') {
   const { packs, errors } = collect(positional[0] ?? 'packs');
   if (errors.length) fail(errors);
@@ -505,6 +577,10 @@ if (cmd === 'hash') {
   if (!commitDate) fail(['index: --commit-date <iso> 必填（generatedAt 钉在 commit 上，同 commit 重跑才逐字节相同）']);
   const { packs, errors } = collect(root);
   if (errors.length) fail(errors);
+  const externalPath = positional[3] ?? 'external-packs.json';
+  const extErrs = [];
+  const external = readExternal(externalPath, extErrs);
+  if (extErrs.length) fail(extErrs);
   const facts = new Map();
   for (const line of readFileSync(factsPath, 'utf8').split('\n')) {
     if (!line.trim()) continue;
@@ -536,13 +612,19 @@ if (cmd === 'hash') {
     rows.push(row);
   }
   if (missing.length) fail([`下列已声明包版本没有 zip 资产事实（未发布/发布失败）:\n  ${missing.join('\n  ')}`]);
+  const localKeys = new Set(rows.map((r) => `${r.kind}\u0000${r.id}`));
+  for (const e of external) {
+    const key = `${e.kind}\u0000${e.id}`;
+    if (localKeys.has(key)) fail([`index: 外链条目 ${e.kind}/${e.id} 与本地包同 (kind,id) 冲突，拒绝静默择一`]);
+    rows.push(externalRow(e));
+  }
   rows.sort((a, b) => a.kind !== b.kind ? (a.kind < b.kind ? -1 : 1) : (a.id < b.id ? -1 : 1));
   const doc = { schema: SCHEMA, generatedAt: new Date(commitDate).toISOString(), packs: rows };
   writeFile(out, JSON.stringify(doc, null, 2) + '\n');
-  console.log(`index: ${rows.length} 条（同 id 取最高版本）-> ${out}`);
+  console.log(`index: ${rows.length} 条（本地同 id 取最高版本 + 外链 ${external.length} 条）-> ${out}`);
 } else {
   console.error(`用法: market.mjs <cmd> [args]
-  validate [packs]
+  validate [packs] [external.json]                 本地包 + 外链清单形状校验
   list     [packs]                                 TSV 概要
   plan     [packs]   -> TSV: kind id version rel tag assetName
   zip      <packs> <kind/id/version|id@version> <out.zip>      -> bytes\\tsha256
@@ -550,7 +632,7 @@ if (cmd === 'hash') {
   hydrate  <packs> <kind/id/version> <zip>         PR 树补全：解包待审 zip + sha256 对账 -> count\\tbytes\\tsha256
   manifest <packs> <kind/id/version>               重算 sha256 后打到 stdout
   stamp    <packs> <kind/id/version>               同上，但写回 pack.json
-  index    [packs] [facts.jsonl] [out.json] --commit-date <iso>
+  index    [packs] [facts.jsonl] [out.json] [external.json] --commit-date <iso>
   hash     <file>`);
   process.exit(2);
 }

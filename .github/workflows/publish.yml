@@ -206,9 +206,10 @@ jobs:
         id: anchor
         run: |
           set -euo pipefail
-          # packs/**（内容）+ scripts/**（出索引的代码）+ .gitattributes（决定 checkout 字节）
-          # 之外的提交（含改本 workflow、README）不得改变索引字节 —— 这样重复 run 才可能零副作用
-          A="$(git log -1 --format=%cI "$TARGET_SHA" -- packs scripts .gitattributes)"
+          # packs/**（内容）+ external-packs.json（外链真值）+ scripts/**（出索引的代码）
+          # + .gitattributes（决定 checkout 字节）之外的提交（含改本 workflow、README）
+          # 不得改变索引字节 —— 这样重复 run 才可能零副作用
+          A="$(git log -1 --format=%cI "$TARGET_SHA" -- packs scripts .gitattributes external-packs.json)"
           [ -n "$A" ] || A="$(git show -s --format=%cI "$TARGET_SHA")"
           echo "锚点 = 最后一个内容/工具链提交的 commit date: $A"
           {
@@ -263,10 +264,10 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$ANCHOR" ] && [ -n "$ISO" ] || { echo "FAIL 内容锚点为空"; exit 1; }
-          node scripts/market.mjs index packs dist/facts/facts.jsonl dist/pages/index.json --commit-date "$ANCHOR"
-          node scripts/market.mjs index packs dist/facts/facts.jsonl dist/pages/rerun.json  --commit-date "$ANCHOR"
+          node scripts/market.mjs index packs dist/facts/facts.jsonl dist/pages/index.json external-packs.json --commit-date "$ANCHOR"
+          node scripts/market.mjs index packs dist/facts/facts.jsonl dist/pages/rerun.json  external-packs.json --commit-date "$ANCHOR"
           sort -r dist/facts/facts.jsonl > dist/facts/facts.rev.jsonl
-          node scripts/market.mjs index packs dist/facts/facts.rev.jsonl dist/pages/rev.json --commit-date "$ANCHOR"
+          node scripts/market.mjs index packs dist/facts/facts.rev.jsonl dist/pages/rev.json external-packs.json --commit-date "$ANCHOR"
           cmp dist/pages/index.json dist/pages/rerun.json || { echo "FAIL 断言1：同输入重跑 index.json 字节不同"; exit 1; }
           cmp dist/pages/index.json dist/pages/rev.json  || { echo "FAIL 断言2：index.json 受事实输入顺序影响"; exit 1; }
           grep -qF "\"generatedAt\": \"$ISO\"" dist/pages/index.json \
