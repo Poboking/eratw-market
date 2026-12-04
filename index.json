@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-03T18:56:49.000Z",
+  "generatedAt": "2026-12-04T04:20:15.000Z",
   "packs": [
     {
       "kind": "resource-pack",
@@ -11,7 +11,7 @@
       "license": "see-pack",
       "minAppVersion": "0.2.489",
       "zip": {
-        "url": "https://github.com/Poboking/eratw-vault/releases/download/v1.0.0/tw-background-20260807.zip",
+        "url": "https://eratw-android.asia/vault/tw-background-20260807.zip",
         "sha256": "f7c3f4161b120ccb6160038ea63da52e5919d77edd00205dd774b83e73d06f57",
         "bytes": 220262363
       },
@@ -27,7 +27,7 @@
       "license": "see-pack",
       "minAppVersion": "0.2.489",
       "zip": {
-        "url": "https://github.com/Poboking/eratw-vault/releases/download/v1.0.0/tw-bgm-20261105.7z",
+        "url": "https://eratw-android.asia/vault/tw-bgm-20261105.7z",
         "sha256": "f0730e5c764c0ac11d2e811c0d64666c5b15f2d97308364060bac160588d815e",
         "bytes": 895826624
       },
