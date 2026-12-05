@@ -396,7 +396,7 @@ jobs:
               objs="$objs{\"Key\":\"$k\"}"
             done <<< "$pairs"
             aws s3api delete-objects --endpoint-url "$endpoint" --bucket eratw-updates \
-              --delete "{\"Objects\":$objs}" --output json >/dev/null
+              --delete "{\"Objects\":[$objs]}" --output json >/dev/null
             left="$(aws s3api list-objects-v2 --endpoint-url "$endpoint" --bucket eratw-updates --prefix "$prefix" --output json \
               | jq '[.Contents[]?.Key] | length' | tr -d '\r')"
             [ "$left" = 0 ] || { echo "FAIL $prefix 清理后仍有 $left 个对象"; exit 1; }
