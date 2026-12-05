@@ -1,0 +1,3275 @@
+﻿;更新日期：2025年7月21日
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;日常系コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;300,会話
+;TFLAG:193(1=大成功 0=成功 -1=失敗 -2=大失敗（TARGETがMASTERより教養が4以上高い)
+;TCVAR:302(0=会話可能 1>=非恋慕時会話不能)
+;MARK:反発刻印(3以上=会話不能)(4以上はバグ
+;TCVAR:泥酔(1=通常成功or大失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_300
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_300
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_300
+#DIM DYNAMIC Topic
+RESULT = 0
+CALL D_LINE
+IF MARK:53:反発刻印 > 1
+		;Hate mark dialogue.
+	CALL K53_CONVERSATION_HATE
+	RETURN 0
+ENDIF
+IF TALENT:53:心情 == -1
+		;Sullen dialogue.
+	CALL K53_CONVERSATION_SULLEN
+	RETURN 0
+ENDIF
+IF TFLAG:193 < 0
+		;Failure dialogue.
+	CALL K53_CONVERSATION_AWKWARD
+	RETURN 0
+ENDIF
+CALL K53_SPECIAL_EVENTS
+	;Check if any special events will trigger.
+SIF RESULT
+	RETURN 1
+$CONVERSATION
+Topic = RAND:8
+SIF !RAND:6
+		;Slightly higher chance to pick the general topic, since it's the largest.
+	Topic = 5
+SIF IS_HERE(52) && !RAND:4
+		;Higher chance to pick the interaction topic if Reisen is around.
+	Topic = 7
+SELECTCASE Topic
+	CASE 0
+			;Residents of Eientei.
+		CALL K53_CONVERSATION_PEOPLE(RAND:4)
+	CASE 1
+			;Tall tales.
+		SIF TALENT:53:恋人 && !RAND:2
+				;Lower chance after Lovers.
+			GOTO CONVERSATION
+		CALL K53_CONVERSATION_TALL_TALES()
+	CASE 2
+			;Business. Locks after Lovers.
+			;【修复 20260925】原为 `SIF TALENT:53:恋人 → GOTO CONVERSATION`：帝成为恋人后，
+			;本分支被 100% 静默丢弃（连带 K53_CONVERSATION_MESSAGE(2) 的开场白也不会出现），
+			;玩家永远刷不到「商売/买东西」口上——即"内容在文件里、游戏里却永远看不到"的静默故障。
+			;而本 topic 正文 CASE 9（本店免费赠送）/ CASE 11（亲爱的，买瓶能量饮料吧）本身
+			;就是为恋人写的专属台词，硬锁使这些作者已写好的台词成为不可达的死内容（自相矛盾）。
+			;故改为与 CASE 1「闲聊」一致的写法：恋人后只是降低出现概率（50% 丢弃），不再绝对锁死。
+			;若需还原原作者的绝对锁定，把下面两行改回 `SIF TALENT:53:恋人` 即可。
+		SIF TALENT:53:恋人 && !RAND:2
+			GOTO CONVERSATION
+		CALL K53_CONVERSATION_BUSINESS()
+	CASE 3
+			;Listening to you talk. Lower chance.
+		SIF !RAND:2
+			GOTO CONVERSATION
+		CALL K53_CONVERSATION_LISTENING()
+	CASE 4
+			;The player character.
+		CALL K53_CONVERSATION_MASTER()
+	CASE 5
+			;General topics.
+		CALL K53_CONVERSATION_GENERAL()
+	CASE 6
+			;Children. Locked if she has none.
+		SIF CFLAG:53:儿童人数 < 1
+			GOTO CONVERSATION
+		IF !RAND:2
+				;Set the conversation to be about a random child of yours and Tewi's.
+			LOCAL = K53_CHILD()
+			LOCALS '= CHILDNAME:53:LOCAL
+		ELSE
+				;Set the conversation to be about parenthood in general.
+			LOCAL = -1
+		ENDIF
+		CALL K53_CONVERSATION_CHILDREN(LOCAL,LOCALS)
+	CASE 7
+			;Interactions. Only possible while other characters are present.
+		SIF GET_TARGETNUM() < 2
+			GOTO CONVERSATION
+		CALL K53_CONVERSATION_INTERACTION()
+		SIF !RESULT
+			GOTO CONVERSATION
+ENDSELECT
+WAIT
+RETURN 1
+
+;Character's interaction with the Shanghai doll accessory
+;triggers after COM300 dialogue by chance
+;related variables:
+;TCVAR:Shanghai_EventChance, 20 by default, meaning 20%, +10% each time Shanghai event is not triggered during COM300, resets to 20% if triggered
+;TFLAG:Shanghai_EventDisable, 1 = disabled, 0 = enabled
+@M_KOJO_EGG_MESSAGE_COM_K53_300_Shanghai
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;use visuals to separate it from regular dialogues 
+	;CALL SPTALK, TARGET, "笑顔", 0, @"「S-so… How was it?」", 1
+    ;CALL SPTALK, 0, "Expr3_B", Shanghai_MOB_ID, @"「......」", 1
+    ;PRINTFORML Ruukoto is making Shanghai taste test her handmade cookies... 
+ENDIF
+RETURN 1
+;==================================================
+;301,お茶を淹れる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_301
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_301
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_301(ARG)
+	;Serve Tea.
+CALL D_LINE
+PRINTFORMDL 你%SPLIT_G(@"小心翼翼地递给帝一杯热茶:给帝端上一杯新沏的茶:和帝分享刚泡好的茶:和帝共饮一杯茶:给帝送上刚泡好的茶")%……
+PRINTFORMDW
+IF TCVAR:泥酔
+	SELECTCASE TFLAG:193
+		CASE 0
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「呼……咕噜……咕噜……」
+					PRINTFORMDL 帝一边喝茶一边对茶傻笑着
+				CASE 1
+					PRINTFORML 「干了它！呼——！呼——！」
+			ENDSELECT
+		CASE 1
+			PRINTFORML 「%CALLNAME:PLAYER%扇的茶豪——豪——喝哦！」
+		CASE -1
+			PRINTFORML 「咳嗬可嗬……哝！再来点酒！」
+	ENDSELECT
+	PRINTFORMDL 烂醉着的帝喝下了茶……
+;ブチギレ
+ELSEIF CFLAG:ブチギレ
+	PRINTFORML 「………………………………」
+	PRINTFORMDL 帝瞪着你看，像是在打量这是不是一个圈套
+	PRINTFORMDL 她一言不发接过你手中的茶杯
+;初回
+ELSEIF FIRSTTIME(301)
+	PRINTFORML 「诶？你从哪里搞到这茶的？……我是说我会喝的，可还是……」
+	PRINTFORMDL 帝接过了你的茶杯，虽然她还在紧盯着你
+;通常
+ELSEIF K53_TSUN() || TFLAG:193 == -1
+	PRINTFORML 「你给我泡了茶么？谢谢！」
+	PRINTFORMDL 这样简洁又不失礼貌地道谢后，她接过你手中的茶杯
+	PRINTL
+	SELECTCASE TFLAG:193
+		CASE 0
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML 「呣……吸溜吸溜……呼……」
+					PRINTFORMDL 帝大声地啜饮着茶
+				CASE 1
+					PRINTFORML 「咕噜……咕噜……哈啊——」
+					PRINTFORMDL 帝大声地喝下了茶
+			ENDSELECT
+		CASE 1
+			PRINTFORML 「嗯，美味！」
+			PRINTFORML 「哈哈！每一杯都有进步呢……」
+			PRINTFORMDL 她用一种奇怪的腔调说着，或许是在模仿永琳……
+		CASE -1
+			PRINTFORML 「嗝，打住！你就没有比这更好的差吗？」
+	ENDSELECT
+ELSE
+	SELECTCASE RAND:6
+		CASE 0,1,2
+			PRINTFORML 「%SPLIT_G(@"啊，给我给我！:哦，给我！:快拿过来！:啊，我渴了！快拿过来！:给我的吗？噢！:闻起来好香啊！")%」
+			PRINTFORMDL 帝%SPLIT_G(@"一句谢谢也不说:对你一点警惕也没有地:几乎无视你般:看都不看你就:立马:不顾舌头滚烫茶水四溅:不讲礼貌地")%喝下了茶
+		CASE 3
+			PRINTFORML 「\@ IS_MALE(MASTER) ? 管家 # 女仆\@啊，%SPLIT_G(@"真花俏呢:谢谢你啦——:非常感谢:服务真好啊:呵呵")%～」
+			PRINTFORMDL 帝模仿着有模有样的小姐抿着茶
+		CASE 4
+			PRINTFORML 「%SPLIT_G(@"多好的茶啊！收下我的感谢吧！:让我们再一次为这茶的奉献欢谢……:茶匠啊，你的劳动是最美的:茶……确定吗？谢谢你，我会重视好这礼物的……")%」
+			PRINTFORMDL 帝作了一番庄重夸张的赞美，然后一口气喝下了茶
+			SIF !RAND:2
+				PRINTFORML 「%SPLIT_G(@"啊！好烫好烫！:好烫好烫！:烫——！:额，好烫！")%」
+		CASE 5
+			PRINTFORML 「%SPLIT_G(@"啊，谢谢！:哦，还有茶么？:哎呀，谢谢你！:感谢你的茶！:真好呢！别介意我哦！:啊，你可真好！")%」
+			IF !RAND:4
+				PRINTFORMDL 接过茶杯后，帝往里面撒了些东西
+				PRINTFORML 「%SPLIT_G(@"加点茶总是好的！:不用担心，这只不过是我在药房里找到的东西:这是什么？我才不告诉你～:……嗯？我可没有动什么手脚哦～:这个会让我精神一天的！")%」
+			ENDIF
+			PRINTFORMDL 帝开心地抿着茶……
+	ENDSELECT
+	SIF TFLAG:193 == 1
+		PRINTFORML 「嗯……%SPLIT_G(@"%SPLIT_G(@"真:很:")%好喝！:嘿，还不赖嘛:你怎么做到的？:你的茶很好喝哦……:你怎么做到这么好喝的？:不坏！:太棒了！:这是什么茶啊？我很喜欢！:我喜欢这个！:好哦！")%」
+ENDIF
+LOCAL = K53_CHILD("Learning manners-Independent",,,,"Here")
+SIF LOCAL
+	PRINTFORMDL %CHILDNAME:53:LOCAL%也尝了一点茶
+SIF !ARG
+		;Don't do the final wait if this function was called from Serve Tea W/ Medicine.
+	WAIT
+RETURN 1
+
+;==================================================
+;302,スキンシップ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_302
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_302
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_302
+	;Skinship.
+CALL D_LINE
+IF CFLAG:53:ブチギレ || MARK:53:反発刻印 || TFLAG:193 == -1
+		;Reject if she's mad at you, or if you fail.
+	PRINTFORMDL 你想和帝亲近一番，她却一下子从你手里跳开了……
+	PRINTFORMDW
+	PRINTFORML 「嘿！别那样子啊！很痛的！」
+	RETURN 0
+ELSEIF TCVAR:泥酔
+	PRINTFORMDL 帝没有抗拒，任由你和她亲近……
+	PRINTFORMDW
+	PRINTFORML 「诶嘿嘿……好痒啦，别闹了——……！」
+ELSEIF IsHeat(TARGET)
+	SELECTCASE RAND:3
+		;くすぐる
+		CASE 0
+			PRINTFORMDL 你瞅准了帝那毫无防备的弱点，挠起她的胳肢窝来
+		 	PRINTFORML 「不、不要！啊不要不要！别这么做啊！停下停下啊！呜哈哈哈哈！」
+		 	PRINTFORMDL 帝一边扭着身子一边糟糕地呻吟着……
+		;肩に手を置く
+	 	CASE 1
+	 		PRINTFORMDL 你把手放到帝的肩膀上，接着她的脖子就红了起来
+		 	PRINTFORML 「哈啊啊！不，不是这样的。你只是刚刚突然碰了我呢，没什么的！」
+		 	PRINTFORMDL 受这一惊的帝发出一声不小的喘息……
+	 	;頬を撫でる
+	 	CASE 2
+	 		SELECTCASE TFLAG:193
+	 			CASE 1
+					PRINTFORMDL 看她的脸很红，你问帝感觉身体好不好，伸出一只手摸过去
+					PRINTFORML 「……嗯？……哈啊……」
+					PRINTFORMDL 帝有点惊讶，不过对此没有说什么
+					PRINTFORML （啊，%CALLNAME:PLAYER%的手……好冷，但是感觉不错……）
+				CASEELSE
+					PRINTFORMDL 你感觉帝可能发烧了，问她还好不好然后伸手摸过她的脸颊
+					PRINTFORML 「噢！不、不，不是那样的。我只是刚刚用、用了一点艾草」
+			ENDSELECT
+	 ENDSELECT
+ELSE
+	SELECTCASE RAND:5
+		;耳を触る
+		CASE 0
+			PRINTFORMDL 你伸手摸着帝的那对兔耳，让它垂下去了一点
+			PRINTFORML 「呀啊！如果你要摸的话，就先告诉我一声啊～」
+		;くすぐる
+		CASE 1
+			PRINTFORMDL 你从后面挠着帝的身子
+			PRINTFORML 「不、不要啊！哈哈！啊、快、快停下啊！停、停下啊哈哈！啊哈哈哈哈！」
+		;手を触る
+		CASE 2
+			PRINTFORMDL 你温柔地把手放在帝的头顶……
+			PRINTFORML 「嗯？你在做什么？我倒是不讨厌这样，但是……」
+		CASE 3
+			PRINTFORMDL 你们只是来了一点小打小闹就开始打斗起来
+			IF TALENT:MASTER:体型 == -5
+				PRINTFORMDL 她对你这小身板还挺温柔的，可你才不会让她摆布呢
+			ELSEIF TALENT:MASTER:体型 == -2
+				PRINTFORMDL 鉴于她和你一样大，你可要使出全力啊
+			ELSEIF TALENT:MASTER:体型 == -1
+				PRINTFORMDL 她身手敏捷，可你比她要稍微大一圈。看来胜负难分呢
+			ELSEIF TALENT:MASTER:体型 == 1
+				PRINTFORMDL 她小小的，你很轻易地占了上风
+			ELSEIF TALENT:MASTER:体型 == 2
+				PRINTFORMDL 她无论如何尝试都不能撼动你那壮实的身躯
+			ELSEIF TALENT:MASTER:体型 == 3
+				PRINTFORMDL 你块头挺大，可得小心别压着她了
+			ELSE
+				PRINTFORMDL 她身手敏捷，可你比她要大一圈。看来胜负难分呢
+			ENDIF
+			PRINTFORML 「%SPLIT_G(@"哎呀，你！接招！:呼哧——呼哧——呼哧——:嘿嘿嘿！快点停下啊——！:嘿呀——！")%」
+		CASE 4
+			IF TALENT:MASTER:体型 == -5
+				IF TALENT:恋人 || TALENT:愛欲 || TALENT:セフレ && !RAND:2
+					PRINTFORMDL 你钻到帝的衣服里，用手到处乱摸她的身体
+					PRINTFORMDL 她像是感觉很舒服又很痒似的发着抖
+					PRINTFORML 「啊～感觉好奇怪～」
+					PRINTFORMDL 她看起来还挺享受的……
+				ELSE
+					PRINTFORMDL 你坐在帝的肩上，身体往她的脖子倾了倾
+					PRINTFORML 「诶～感觉好奇怪～」
+					PRINTFORMDL 她嘴上抱怨着，却又把头往你这边伸过来一点
+				ENDIF
+			ELSE
+				IF TALENT:恋人
+					PRINTFORMDL 你一触碰到帝，她就依偎过来在你身上坐下
+					PRINTFORML 「%SPLIT_G(@"来摸我的头～:你的手好冷，不过身体好热呢～:啊～ 你闻起来好香～:抱一个～")%」
+					IF RAND:9 == 0
+						PRINTFORMDL 她开心地踢着腿，和你紧紧贴着
+					ENDIF
+					PRINTFORMDL 你和她拥抱了一会
+				ELSEIF IS_FALLEN(53)
+					PRINTFORMDL 你一触碰到帝，她就压过来轻抚着你的腹部
+					PRINTFORML 「%SPLIT_G(@"来摸我的头～:你的手好冷，不过身体好热呢～:啊～ 你闻起来好香～:抱一个～")%」
+					PRINTFORMDL 你们就这样有点不体面地感受了一会彼此的温暖
+				ELSE
+					PRINTFORMDL 你一碰到帝，她就耸了耸你，浅浅笑着
+					PRINTFORMDL 你也耸了回去，就这样小玩了一会
+					PRINTFORML 「%SPLIT_G(@"诶嘿嘿～:啊啊，你这家伙——！:哇啊！你这家伙——！:诶呀哈哈——！」")%
+				ENDIF
+			ENDIF
+	ENDSELECT
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;303,謝る
+;TFLAG:193(2=菓子折成功 1=大成功 0=成功 -1=失敗 -2=菓子折失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_303
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_303
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_303
+	;Apologize.
+SELECTCASE TFLAG:193
+	CASE 2
+		PRINTFORML 「哈～？一盒蛋糕！你以为你用这种东西就能争取让我原谅你吗？」
+		PRINTFORML 「……啊！这、这块好黄好黄的……」
+		PRINTFORML 「……呼嗯～……好吧，没办法了。下次小心些好不？」
+	CASE 1
+	CASE 0
+		PRINTFORML 「……我下次可不会这么宽容了……」
+	CASE -1
+	CASE -2
+ENDSELECT
+WAIT
+RETURN 1
+
+;==================================================
+;304,工作を手伝う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:350(工作内容(JOB_工作内容.ERB参照のこと
+;TCVAR:手伝えない(=2 手伝っても早くは終わらない、時間停止中不可 永琳の診察等)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_304
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_304
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_304
+	;Help With Work.
+CALL D_LINE
+RETURN 1
+;==================================================
+;305,膝枕してもらう
+;TFLAG:193(-5=MASTERがTARGETよりも巨体の場合(TALENT:MASTER:体型 > TALENT:体型 + 2) 1=大成功 0=成功 -1=失敗)(-5以外は地の文分岐無し)
+;ABL:親密(6以上=顔をのぞき込みながら頭を撫でてくれる 3以上=ただ頭を撫でてくれる 2以下=縮こまっている)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_305
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_305
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_305
+	;Lap Pillow.
+RETURN 1
+
+;==================================================
+;306,お腹を撫でる
+;TFLAG:193(1=ABL:親密6以上かつ妊娠時 0=成功 -1=ABL:親密5以下)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_306
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_306
+	;Belly Caress.
+IF FLAG:70
+ELSEIF TALENT:53:妊娠
+	PRINTFORML 「%SPLIT_G(@"嘿嘿，肚子变大了呢？:别太用力哦～:哦！我好像感觉到它踢了一下！～:摸到什么了吗？:我等不及\@ BABYMULTIAWARE(53) ? 宝宝们 # 宝宝 \@出来了……")%」
+	IF CFLAG:53:儿童人数 > 0
+		CALL M_KOJO_EGG_DIARYSETTING_K53(58)
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;307,頬をつまむ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+	;以下は先に書いた条件が優先される
+	;TALENT:恋慕(受け入れつつ笑顔でやり返す
+	;ABL:親密(6以上=おずおずとやり返す
+	;ABL:従順(5以上=されるがまま
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_307
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱住模式中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_307
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_307
+	;Pinch Cheek.
+RETURN 1
+
+;==================================================
+;308,頬をつつく
+;添い寝中or睡眠中限定
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_308
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱住模式中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_308
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_308
+	;Poke Cheek.
+RETURN 1
+
+;==================================================
+;309,頭を撫でる
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:親密(6以上=通常成功時分岐
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_309
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗(注、抱住模式中は自動成功)、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_309
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_309
+	;Head Pat.
+RETURN 1
+
+;==================================================
+;331,お茶を淹れる（薬入り）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_331
+;成否判定
+;TFLAG:192(-2=強制失敗(注、非コマンド終了）、-1＝強制失敗、0=COM依存、1=強制成功or大成功(注、睡眠薬アイスティーは眠気を感じていると飲まない)
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_331
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_331
+	;Serve Tea W/ Medicine.
+IF TFLAG:193 == -1 || !RAND:4
+	CALL D_LINE
+	PRINTFORMDL 你给帝递上一杯茶……
+	PRINTFORMDW
+	SELECTCASE TFLAG:193
+		CASE 0
+		PRINTFORML （……？这茶闻起来有点怪……嘛，好吧）
+		PRINTFORMDW 虽然她对此不是很确定，她还是喝下了加药的茶
+		CASE 1
+			PRINTFORMDL 帝一点顾虑都没有就高兴地喝下了那有着不寻常香味的茶
+		CASE -1
+			IF K53_TSUN()
+				PRINTFORML 「……？（嗅）这是什么啊？总感觉有点怪啊……请换一杯吧」
+				PRINTFORMDW 帝有礼貌地拒绝了茶，把茶杯还给你
+			ELSE
+				PRINTFORML 「……？嗯……」
+				PRINTFORMDL 帝把杯子凑到脸前，仔细地闻了闻……
+				PRINTFORML 「哎呀！」
+				PRINTFORMDL ……然后夸张地一翻手，把整杯茶洒了个精光。
+				PRINTFORML 「啊哈哈，我真是笨手笨脚～对不起～」
+				PRINTFORMDL 她大概是起了疑心……
+			ENDIF
+	 ENDSELECT
+ELSE
+		;Use the regular Serve Tea function, then add some extra text on the end.
+	CALL M_KOJO_EGG_MESSAGE_COM_K53_301(1)
+	PRINTFORMDL 她没有察觉到那添加物……
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;332,お酒をふるまう
+;TFLAG:193(0=下戸飲み成功 -1=下戸飲み失敗 -2=下戸飲み大失敗 -5=下戸飲みあきらめ)
+;COM_STR(酒の名称)
+;ALCOHOL_TASTE(TFLAG:194)(15以上=気に入る 9以下=口に合わない)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_332
+;成否判定
+;TFLAG:192(-1＝強制失敗、0=COM依存
+;TFLAG:口上特殊補正 (ここに数値を入れるとALCOHOL_TASTEを増減させられる)
+TFLAG:192 = 0
+TFLAG:口上特殊補正 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_332
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_332
+	;Serve Alcohol.
+RETURN 1
+
+;==================================================
+;333,愚痴を聞く
+;TFLAG:193(6=大成功(酔い) 5=成功(酔い) 4=失敗(酔い) 3=大成功 2=成功 1=失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_333
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_333
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_333
+	;Listen to Complaints.
+RETURN 1
+
+;==================================================
+;334,杯を交わす
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;CFLAG:妊娠自覚状態(1=食事)
+;TALENT:酒耐性(-2=食事)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_334
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_334
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_334
+	;Share Drink.
+RETURN 1
+
+;==================================================
+;335,介抱する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_335
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_335
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_335
+	;Look After.
+RETURN 1
+
+;==================================================
+;336,膝枕する
+;ABL:親密(4以下=居心地悪げ 9以下=恥ずかしげ それ以上=幸せそう
+;TIME_PROGRESS(TFLAG:膝枕した)(44以下=失敗
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_336
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_336
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_336
+	;Give Lap Pillow.
+RETURN 1
+
+;==================================================
+;350,押し倒す（時姦時イタズラする
+;TFLAG:194 (0=成功 1=人目がある　2=野外は嫌でござりまする　3=多人数プレイは勘弁　4=合意があってもムードが足りぬ　100=合意はあるが口上内特殊判定によって失敗）
+;TCVAR:抱き寄せ初回　1=普通に合意ゲット　2=先に接吻ぐらいしろよ　3=媚薬or発情には勝てなかったよお…　4=悔しい…刻印さえなければﾋﾞｸﾋﾞｸﾝ
+;5=強引に迫られると断れぬ(素質臆病持ち専用) 6=まんざらでもない　7=駄目　8=論外 98=口上内特殊判定による失敗 99=口上内特殊判定による成功
+;口上内特殊判定は該当するCFLAGが0だと無効
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_350
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_350
+	;Push Down.
+CALL SET_KOJO_COLOR(53)
+SIF FLAG:70
+	RETURN 1
+SIF K53_CAN_START_MESUGAKI() || K53_CAN_CONTINUE_MESUGAKI()
+	TCVAR:抱き寄せ初回 = 8
+IF TFLAG:194
+	IF K53_CAN_CONTINUE_MESUGAKI()
+		PRINTFORML 「你别想啊，变——态！」
+		PRINTFORMDW 看起来只是推倒她是不会成功的……你可能得好好跟她谈谈，伺机而动
+		RETURN 1
+	ENDIF
+	SELECTCASE TFLAG:194
+		;人目がある
+		CASE 1
+		;野外は嫌
+		CASE 2
+			PRINTFORML 「喂，就是说啊——请你挑个好地方好吗，再小心些好吗」
+			PRINTFORMW 「我是兔子没错，但是那可不意味着在露天做爱就没事」
+		;多人数は嫌
+		CASE 3
+		;ムードが足りない
+		CASE 4
+			PRINTFORMW 「等等——我知道这样看着我是件美事，可是你要不再挑个好时候吧」
+	ENDSELECT
+ELSEIF GET_TARGETNUM() > 1 && CFLAG:诶嘿嘿 != 2
+	CALL M_KOJO_EGG_DIARYSETTING_K53(25)
+	RESULT = 0
+	CALL K53_3P(TARGET)
+	IF !RESULT
+		IF K53_TSUN()
+			PRINTFORMW 「%SPLIT_G(@"还拉着别人一起做……你这变态……:和她一起吗……哎……不，没事……")%」
+		ELSE
+			SELECTCASE RAND:5
+				CASE 0
+					PRINTFORMW 「还拉着别人一起做……我可不能输给她！」
+				CASE 1
+					PRINTFORMW 「好啊！那我可要当你的正宫，%CALLNAME:MASTER%！%UNICODE(0x2764)%」
+				CASE 2
+					PRINTFORMW 「那你一定要多关照关照我哦，%CALLNAME:MASTER%！%UNICODE(0x2764)%」
+				CASE 3
+					PRINTFORMW 「啊，一起都做么？我倒是可以的%UNICODE(0x2764)%」
+				CASE 4
+					PRINTFORMW 「我才是你的最爱，对吧，%CALLNAME:MASTER%？%UNICODE(0x2764)%」
+			ENDSELECT
+		ENDIF
+	ENDIF
+;抱き寄せ初回or合意持ちで成功
+ELSE
+	;抱き寄せ初回
+	IF TCVAR:抱き寄せ初回
+		SELECTCASE TCVAR:抱き寄せ初回
+			;普通に合意ゲット
+			CASE 1
+				CALL M_KOJO_EGG_DIARYSETTING_K53(25)
+				IF TALENT:ヤリマン
+					PRINTFORMW 「诶～？你应该不会对我这样的小女孩下手吧～？」
+					PRINTFORMW 「……嘛，如果是你的话，我不会有意见的，但是你一定要让我舒服哦，好嘛？」
+				ELSEIF TALENT:恋慕 && TALENT:恋人
+					PRINTFORMW 「……嗯，这样……这样可以哦」
+					PRINTFORMW 「只要对我温柔一点……好么？」
+					PRINTFORMDW 不知怎的，总感觉帝下一秒就不会再温柔了…… 
+				ELSE
+					PRINTFORMW 「诶——诶？你现在就想做了？」
+					PRINTFORMW 「呃……嘛……好吧……可别太贪哦，明白么？」
+				ENDIF
+			;接吻がまだ
+			CASE 2
+				CALL M_KOJO_EGG_DIARYSETTING_K53(25)
+				PRINTFORMW 「我们要这么做的话，就不能先把其他的事办好吗？」
+				PRINTFORMW 「不是说气氛啊……啊……我不管了……」
+			;媚薬or発情
+			CASE 3
+				CALL M_KOJO_EGG_DIARYSETTING_K53(25)
+				PRINTFORMW 「呼——……呼——……让、让我走……不、不，再继续吧……啊……」
+			;時姦刻印
+			CASE 4
+				CALL M_KOJO_EGG_DIARYSETTING_K53(25)
+				PRINTFORMW 「噫呀！停……等、等会……等等啊啊……嗯？！」
+				PRINTFORMW （这、这是怎么了……%HE_SHE_CN(PLAYER,1)%的气味，一闻到%HE_SHE_CN(PLAYER)%的身体我就……我、我……不想拒绝啊……）
+			;強引に迫られると断れない（臆病持ち
+			CASE 5
+			;まんざらでもない
+			CASE 6
+				PRINTFORML 「嘿嘿～抱歉哦，我可不想！」
+				PRINTFORMDW 尽管拒绝了，她看起来却对你很感兴趣
+			;駄目
+			CASE 7
+				PRINTFORMDL 作为时常被捕食的动物，帝有着很灵活的反应速度。她在这时冲了出去，你连伸手都来不及
+				PRINTFORMW 「你以为你想做什么？不准对我太无礼哦，浑蛋！」
+			;論外
+			CASE 8
+				IF K53_CAN_START_MESUGAKI()
+					PRINTFORMDW 她就像块肥皂一样从你手里溜走，消失于视野外
+					CALL K53_MESUGAKI
+				ELSEIF K53_CAN_CONTINUE_MESUGAKI()
+					PRINTFORMDL 她以不可思议的速度摆脱了你，还一直都在奚落你
+					IF HAS_PENIS(MASTER)
+						PRINTFORMW 「变态～你以为你能插我啊～」
+					ELSE
+						PRINTFORMW 「变态～你以为你能磨我啊～」
+					ENDIF
+				ELSEIF IS_CHILD(MASTER)
+					PRINTFORMW 「不准再靠近我啦，你这变态！变——态！」
+				ELSE
+					PRINTFORMW 「不准再靠近我啦，你这萝莉控！变——态！」
+				ENDIF
+		ENDSELECT
+	;合意持ち
+	ELSE
+		IF TFLAG:102 == 3 || CFLAG:诶嘿嘿 == 2
+			IF K53_TSUN()
+				PRINTFORML 「嗯？这可不公平……」
+			ELSE
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 「啊%UNICODE(0x2764)%想翻盘了是吧？」
+					CASE 1
+						PRINTFORMW 「啊，不要%UNICODE(0x2764)%」
+					CASE 2
+						PRINTFORMW 「你、你要对我做什么？%UNICODE(0x2764)%」
+				ENDSELECT
+			ENDIF
+		ELSEIF ((CFLAG:MASTER:初期位置 == 412 && CFLAG:MASTER:現在位置 == 412) || (CFLAG:MASTER:初期位置 == 428 && CFLAG:MASTER:現在位置 == 428) || (CFLAG:MASTER:初期位置 == 442 && CFLAG:MASTER:現在位置 == 442) || (CFLAG:MASTER:初期位置 == 460 && CFLAG:MASTER:現在位置 == 460)) && !RAND:10
+			PRINTFORMW 「呜哇！」
+			PRINTFORMW 「我们要在床上做什么啊？」
+		ELSE
+			IF K53_TSUN()
+				PRINTFORML 「你、你又想……做了吗……？」
+				PRINTFORML 「……不、不是……没什么……只是……」
+			ELSE
+				SELECTCASE RAND:12
+					CASE 0
+						PRINTFORMW 「你、你又想做了吗？」
+						PRINTFORMW 「哎，你该先跟我说一句的%UNICODE(0x2764)%」
+					CASE 1
+						PRINTFORMW 「喔，等下！你要那么做先告诉我一声啊%UNICODE(0x2764)%」
+					CASE 2
+						IF TALENT:MASTER:体型 == -5
+							PRINTFORMDW 尽管你很小，在把手放到帝身上时，她也就瞬间理解你要做什么了
+						ELSEIF TALENT:MASTER:体型 == -2
+							PRINTFORMDW 你把手放到帝的肩上，跟她四目对视，她对你笑了笑
+						ELSEIF TALENT:MASTER:体型 == 1
+							PRINTFORMDW 你跪下来看着帝的那对红眼，她羞涩地红起了脸
+						ELSEIF TALENT:MASTER:体型 == 2
+							PRINTFORMDW 你把手按在帝的身体上，感到些许高兴。她抬头看向你笑了起来
+						ELSEIF TALENT:MASTER:体型 == 5
+							PRINTFORMDW 你用你那硕大的指头轻轻地环绕着帝的小小身躯，看她发抖着便感到高兴。她抬头看向你笑了起来
+						ELSE
+							PRINTFORMDW 你把身子压向帝。她很有面子地笑着
+							PRINTFORMW 「来吧%UNICODE(0x2764)%」
+						ENDIF
+					CASE 3
+						PRINTFORMW 「嗯……好……」
+						PRINTFORMW 「好的%UNICODE(0x2764)%对我温柔点哦%UNICODE(0x2764)%」
+					CASE 4
+						PRINTFORMW 「哦？你打算做什么？」
+						PRINTFORMDW 帝板了一会脸，然后又笑起来
+					CASE 5
+						PRINTFORMW 「%SPLIT_G(@"啊，你抓到我了～:哎呀，不好～:你、你现在想干什么？～")%」
+						PRINTFORMDW 帝作为那只被抓住的兔子，在你手中不停摇动着。她要是不想的话，就会逃跑了
+						IF TALENT:MASTER:体型 == -5
+							PRINTFORMDW 当然，看你这样子，她肯定是逃不掉的。你也一样
+						ELSEIF TALENT:MASTER:体型 == 5
+							PRINTFORMDW 当然，你那双大手完全困住了她。她几乎能假装自己是被迫的
+						ENDIF
+					CASE 6
+						PRINTFORMW 「嘿嘿～」
+						PRINTFORMDW 理解了你的意思后，帝就磨蹭着你……
+					CASE 7
+						PRINTFORMW 「嗯？你可不会就这么迷恋我这小孩子的身体吧？」
+						IF TALENT:MASTER:体型 == -2
+							PRINTFORMDW 她还挺会说呢，可是啊，她那对美臀对小孩子而言可不小哦。你揉弄着让她知道你是什么想法
+						ELSE
+							PRINTFORMDW 帝挺会装傻，但你要是用你那双手摸遍全身，她可就装不出来咯
+						ENDIF
+						PRINTFORMDW 她浅浅叹了口气……
+					CASE 8
+						PRINTFORMDW 无需多言，让帝知道你来了感觉，要做的就是轻轻按着她的耳朵
+						PRINTFORMW 「呣……呣嗯嗯～」
+					CASE 9
+						PRINTFORMW 「怎么了？」
+						PRINTFORMW 「啊，我懂了～」
+						PRINTFORMDW 在理解了你的意图后，帝轻笑了起来
+					CASE 10
+						PRINTFORMW 「你又被我迷倒了么？～」
+						PRINTFORMDW 那还用说。你就帝知道你那样子，双手对她上下窜动
+						PRINTFORMDW 她有些小兴奋地抖了一下……
+						PRINTFORMW 「姆～」
+					CASE 11
+						IF TALENT:恋人 && TALENT:恋慕
+							PRINTFORMW 「你这样子我很喜欢哦～」
+							PRINTFORMDW 在你手中的帝轻声细语着，把身体完全交给了你
+						ELSEIF TALENT:愛欲
+							PRINTFORMW 「到时候了呢～我很想要了哦～」
+							PRINTFORMDW 帝扑向你……
+						ELSEIF TALENT:セフレ || TALENT:ヤリマン
+							PRINTFORMW 「过来吧%UNICODE(0x2764)%～」
+							PRINTFORMDW 你一做出动作帝就知道你想要干什么了
+						ELSE
+							PRINTFORMW 「诶嘿嘿，那么看着做什么啊～」
+						ENDIF
+				ENDSELECT
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;351,連れ出す
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_351
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_351
+	;Lead Around.
+PRINTFORMDL
+IF CFLAG:同行 == 60
+	IF MARK:反発刻印 > 1 || CFLAG:ブチギレ
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「什么，跟你一起？」
+				PRINTFORMDL 帝对你笑了笑，不过还是同意了
+				PRINTFORMW 「好吧，我们去哪里？」
+			CASE 1
+				CALL PRINT_STRL, @"「哦，好的～ 我会来的哦，去哪里@ITALIC@你@定吧～」"
+				PRINTFORMDW 尽管帝讥讽着你，她还是跟你走了
+			CASE 2
+				PRINTFORMW 「什么？你现在要拉我去哪？」
+		ENDSELECT
+	ELSEIF IN_HEAT()
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORMW 「嗯？……？去哪里……？」
+			CASE 1
+				PRINTFORMW 「我们要去哪？要不……哎，你挑吧！」
+			CASE 2
+				PRINTFORMW 「我、我们要去什么很秘密的地方吗？」
+		ENDSELECT
+	ELSE
+		IF K53_TSUN()
+			PRINTFORMW 「%SPLIT_G(@"嗯？……去哪里啊？:好吧，我们去哪里？:嗯？去哪啊？:你要给我看什么东西嘛？:好啊，去哪里呢？")%」
+		ELSE
+			PRINTFORMW 「%SPLIT_G(@"我们是要出去探险吗？:好耶，咱们找个好地方玩吧！:我们去哪里啊？去哪里啊？哪啊？:好，出发！:带路吧，勇士！～:好——哦～:什么什么？我们要去哪？～:出发吧！:好啊，去哪呢？:走——咯！:什么？要去做什么吗？")%」
+		ENDIF
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;352,告白する
+;FLAG:甲斐性無(1=失敗)
+;TFLAG:193 (1=成功 0=失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_352
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_352
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_352
+	;Confess.
+CALL D_LINE
+PRINTFORMDW 就是现在了，你下定了决心。你得让帝知道你的心意。
+PRINTFORMW 「嗯？怎么啦，%CALLNAME:MASTER%？」
+PRINTFORMDW 你鼓起勇气，向帝表白了自己的爱意。
+PRINTFORMDW .........
+IF TFLAG:193 == 1
+	IF TALENT:恋慕
+		PRINTFORMW 「……诶嘿嘿～」
+		PRINTFORMDW 帝耸了耸肩，紧张地摇着那对耳朵。她全身都在发着抖，努力保持着严肃
+		PRINTFORMDW 可她的脸上还是浮现出笑容
+		PRINTFORMW 「……我……我是说……是啊……我，额……」
+		PRINTFORMDW 帝头一次没能想到该说什么，连笑话都讲不出来了
+		PRINTFORMW 「……我……我，也一样」
+		PRINTFORMDW "一样"？她也爱她么？
+		PRINTFORMW 「不、不是那样！我，你知道的～可别让我说出那话哦～」
+		PRINTFORMDW 你都说了。要是帝也是那种感受的话，那她也应该说
+		PRINTFORMDW 她过了一会才冷静下来吐出真心话
+		PRINTFORMW 「………」
+		PRINTFORMW 「只是……我没什么牵挂呢。兔子一向以数量来彰显力量，你知道的吧？妖怪就不一样了，可是……」
+		PRINTFORMW 「即使兔子们是我的家人，他们也很可能随时会死呢。我不想……被伤害……」
+		PRINTFORMDW 她尴尬地笑着，面容有些扭曲
+		PRINTFORMDW 因为很难听到她诚实地说话呢，所以可不要随意打断她啊。你等她接着开口。
+		PRINTFORMW 「……不过我猜这么说有点晚了哈？」
+		PRINTFORMW 「因为我已经迷恋上你了呢%UNICODE(0x2764)%」
+		PRINTFORMDW 最后，她大声说出来这句话。啊，心中的石头总算是落地了
+		IF (TALENT:52:恋人 && TALENT:62:恋人 && TALENT:72:恋人) || (TALENT:52:恋慕 && TALENT:62:恋慕 && TALENT:72:恋慕)
+			PRINTFORMW 「我也不该这么惊讶的。你都已经把家里的其他人都攻略到手了呢」
+		ELSEIF TALENT:52:恋人 || TALENT:52:恋慕 || TALENT:100:恋人 || TALENT:100:恋慕
+			PRINTFORMW 「即使你都有铃仙了呢……我想我们都是吃不饱的人吧～」
+		ELSEIF TALENT:62:恋人 || TALENT:62:恋慕
+			PRINTFORMW 「即使你都有辉夜大人了呢……我想我们都是吃不饱的人吧～」
+		ELSEIF TALENT:72:恋人 || TALENT:72:恋慕
+			PRINTFORMW 「即使你都有师匠了呢……我想我们都是吃不饱的人吧～」
+		ELSE
+			PRINTFORMW 「……老实说，我可没有想过你会要我呢。这有点……颠覆我的常识了……」
+		ENDIF
+		IF TALENT:52:恋人 || TALENT:100:恋人 || TALENT:107:恋人 || TALENT:108:恋人
+			PRINTFORMDW 帝咧嘴笑了笑
+			PRINTFORMW 「我猜，所谓的“追二兔者，无一物所得”也不算是什么真理了～」
+		ENDIF
+			PRINTFORMDW 她看起来一点一点恢复了冷静的姿态
+			PRINTFORMW 「……好了，好了，我不会跑掉的。要我再说一遍吗？」
+			PRINTFORMW 「我爱你，%CALLNAME:MASTER%。我没有撒谎哦%UNICODE(0x2764)%」
+		CALL M_KOJO_EGG_DIARYSETTING_K53(39)
+	ELSE
+		PRINTFORMW 「……诶嘿嘿～」
+		PRINTFORMDW 帝耸了耸肩，笑了笑移开视线。你跟她相处这些天也算是了解她，知道她这么做意味着自己真的很愉悦
+		PRINTFORMW 「我不知道呢……我猜你是真的爱我哈？～」
+		PRINTFORMDW 话虽这么说，她那迟疑的答复还是让你不放心。你让她说清楚
+		PRINTFORMW 「嘿，你知道吗，女孩子可是需要先理清楚这些感情的哦！给我一点时间！」
+		IF (TALENT:52:恋人 && TALENT:62:恋人 && TALENT:72:恋人) || (TALENT:52:恋慕 && TALENT:62:恋慕 && TALENT:72:恋慕)
+			PRINTFORMW 「……非要让全家人来做你的后宫，你才会满足么？真是的……」
+		ELSEIF TALENT:52:恋人 || TALENT:52:恋慕 || TALENT:100:恋人 || TALENT:100:恋慕
+			PRINTFORMW 「……你都有铃仙了，还想要我么？真是的……」
+		ELSEIF TALENT:62:恋人 || TALENT:62:恋慕
+			PRINTFORMW 「……你都有辉夜大人了，还想要我么？真是的……」
+		ELSEIF TALENT:72:恋人 || TALENT:72:恋慕
+			PRINTFORMW 「……你都有师匠了，还想要我么？真是的……」
+		ELSE
+			PRINTFORMW 「……你真的爱上了我么？我还以为你会更喜欢铃仙呢。这有点……颠覆我的常识了……」
+		ENDIF
+		PRINTFORMW 「……啊，好吧。我有什么理由拒绝呢？咱们，做恋人吧%UNICODE(0x2764)%」
+		CALL M_KOJO_EGG_DIARYSETTING_K53(38)
+	ENDIF
+	PRINTFORMDW 说完这最后一句话后，帝抱向你
+	IF TALENT:MASTER:体型 == -5
+		PRINTFORMDW 她的身体都比你要大许多，不过她温柔地把你抱到胸前，用爱包裹着你……
+	ELSEIF TALENT:MASTER:体型 == -2
+		PRINTFORMDW 你幼小的身体简直就是为彼此量身打造的。你们就像一对早熟的孩子用手围着对方
+	ELSEIF TALENT:MASTER:体型 == 1
+		PRINTFORMDW 她那样子看起来一定很像是在抱着哪位长辈，不过对于你来说，她就是你的恋人了
+	ELSEIF TALENT:MASTER:体型 == 2
+		PRINTFORMDW 跟你相比她有够小的，不过她还是用爱填满了你的全身
+	ELSEIF TALENT:MASTER:体型 == 5
+		PRINTFORMDW 她跟你比起来就是个小不点，你得小心别出意外伤到她
+		PRINTFORMDW 即使如此，她还是用爱填满了你巨人般的身体
+	ELSE
+		PRINTFORMDW 她那样子看起来一定很像是在抱着哪位长辈，不过对于你来说，她就是你的恋人了
+	ENDIF
+	PRINTFORMDW 从现在起，你们就会有很多很多要一起分享的东西了
+	RETURN 1
+ELSE
+	IF STRLENS(CSTR:初吻喪失履歴)
+		PRINTFORMW 「额……你现在倒是这么说了……」
+		PRINTFORMDW 帝看起来对你的告白有点吃惊
+		PRINTFORMW 「……我知道，我们都已经接过吻了，可还是——你这么说出来，我真的没有一点感觉，你知道吗？」
+		PRINTFORMDW 尽管她试着解释清楚拒绝你的理由，可还是搞不明白
+		PRINTFORMDW 但，她倒没那么残忍。要是换作平时，她现在就会讥笑起你来了
+		PRINTFORMDW 还会有希望吗？或者说，这只是些为了证明合理性的可怜说辞？
+		;約會経験
+	ELSEIF EXP:約會経験 > 0
+		PRINTFORMW 「啊……你是这么说的哈？」
+		PRINTFORMDW 帝的神情严肃起来，你都感到这里的温度降了些许
+		PRINTFORMW 「就因为我们出去玩了几次，你就觉得我们相爱了？」
+		PRINTFORMW 「你确定你这不是一时心血来潮么？」
+		PRINTFORMDW 她叹了叹气，烦乱地晃了晃胳膊，然后就把手枕到后脑勺。不知道为什么，她好像对此早有预谋
+		PRINTFORMW 「真是的……你知道你这么说搞得我有多尴尬么？」
+		PRINTFORMW 「我这样要怎么再维持我的可爱外表啊？嗯？」
+		PRINTFORMDW 毫不含糊地拒绝了……感觉她对親密些的人反而要更加刻薄啊
+		;好感度が100以下
+	ELSEIF CFLAG:好感度 < 1000
+		PRINTFORMW 「……欸？」
+		PRINTFORMDW 帝开始捂着嘴笑着你，脸也红起来了
+		PRINTFORMW 「诶？诶——？你是在开玩笑吧，是不是啊？」
+		PRINTFORMDW 她似乎意识到你不是在开玩笑了，就拍了拍你的头
+		PRINTFORMW 「诶嘿嘿，我明白～你就像那样被我迷上了，哈？～那样的事真的发生了呢～」
+		PRINTFORMDW 她安慰起你来，就像这样很自然似的。然而，她那轻微的犹豫，已经暴露出了你吓到了她的事实
+		;それ以外
+	ELSE
+		PRINTFORMW 「……呃，我倒是没有这样的感觉」
+		PRINTFORMDW 帝毫无悔意地拒绝了你。她的话真是不客气地直击了你的灵魂啊
+		PRINTFORMW 「我是说，你只是这样说就很尴尬了……你在想什么啊？」
+		PRINTFORMDW 她的讥讽只让气氛变得更糟了。或许从头过来就没有什么希望可言吧
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;353,イタズラする
+;FLAG:甲斐性無(1=失敗)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_353
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_353
+	;Molest.
+CALL D_LINE
+IF CFLAG:TARGET:現在位置 == 410
+	PRINTFORMDL 帝平静地睡在一堆兔子上
+	PRINTFORMDL 要是这些小家伙在，你可没法下手，所以你小心翼翼地在不惊醒它们的同时把它们移开了
+	PRINTFORMDL 它们的眼还睁着，却倒是一点都没有醒，看起来就跟帝自己一样懒洋洋的
+	PRINTFORMDW 对于现在的你来言，这是件好事……
+ELSE
+	PRINTFORMDL 帝平静地睡着
+	PRINTFORMDL 没有兔子给她做“毛毯”，她看起来很是弱小，就像猎物一样
+	PRINTFORMDL 她对周旁的噪声没有一点反应，看起来不会很容易就醒来
+	PRINTFORMDW 对于现在的你来言，这是件好事……
+ENDIF
+RETURN 1
+;==================================================
+;354,添い寝する（相手は起きて布団に招く感じ）
+;CFLAG:衰弱(1以上=起きない
+;CFLAG:お招き(0以外=起きない
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_354
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_354
+	;Sleep Together.
+CALL D_LINE
+IF CFLAG:53:睡眠
+	IF CFLAG:TARGET:現在位置 == 410
+		PRINTFORMDL 你挤进被兔子塞满的帝的床，和她一起躺在下面
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORMDL 「别挤我……」 「别动我……」 「好吵啊……」 「现在是什么时候啊……」
+				PRINTFORMDW 兔子们抱怨了一会，可是又很快就睡着了。帝一点都没有醒
+			CASE 1
+				PRINTFORMDW 你跟帝稍微擦过，不过这点刺激没让她醒来
+			CASE 2
+				PRINTFORMDW 帝睡得很舒服，连被你按着都没有醒
+			CASE 3
+				PRINTFORMDW 这里温暖又舒软，很快你就变得舒服起来
+		ENDSELECT
+	ELSE
+		PRINTFORML 「呼噜——……」
+		PRINTFORMDW 即使你溜进帝的床里她也没有醒
+	ENDIF
+ELSE
+	IF CFLAG:TARGET:現在位置 == 410
+		PRINTFORMDL 你跟帝共享着这张床和这一堆兔子
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「别再乱动了——……」
+				PRINTFORMDW 大家又花了点时间才安稳睡下
+			CASE 1
+				PRINTFORML 「嘿嘿——……」
+				PRINTFORMDW 尽管你什么都看不见，你也能感到帝在磨蹭着你的身体
+			CASE 2
+				PRINTFORML 「姆——……」
+				PRINTFORMDW 帝舒服地快睡熟了
+			CASE 3
+				PRINTFORML 「我要去厕所——……」
+				PRINTFORMDW 只要有人一起来，整个这一堆的家伙就都醒了。要适应一下啊
+		ENDSELECT
+	ELSE
+		IF !RAND:20
+			PRINTFORML 「贴贴——」
+			PRINTFORMDW 虽然这样说，帝倒是没有要贴贴。她是在说梦话么？
+		ELSE
+			PRINTFORMDW 帝紧紧依偎着你，汲取着你的体热
+		ENDIF
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+;==================================================
+;355,時止め（地の文の改変程度に留めるべき
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_355
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_355
+	;Time Stop.
+RETURN 1
+;==================================================
+;356,物陰に誘う
+;ABL:露出癖 + TALENT:羞恥心で判定
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_356
+;成否判定
+;TFLAG:192(-1＝強制失敗、0=COM依存、1=強制成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_356
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_356
+	;Take To Secluded Spot.
+RETURN 1
+
+;==================================================
+;360,身を任せる
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=裙子の中を見せる 53=乳交 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_360
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_360
+CALL K53_2_AUTO_PVOICE
+WAIT
+RETURN 1
+;==================================================
+;361,抵抗する
+;TCVAR:20(27=谷間を見せる 32=前から抱きつく 35=裙子の中を見せる 53=乳交 73=ぱふぱふ 77=乳を吸わせる 85=Ｖ挿入する 86=だいしゅきホールド 87=Ａ挿入する 88=腰振りＶ 89=腰振りＡ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_361
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_361
+CALL M_KOJO_EGG_MESSAGE_COM_K53_361_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_361_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;363,読み聞かせ（[幼稚]持ち専用）
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;CFLAG:添い寝中(1=布団orベッドの中で本を読む
+;MASTERがTARGETより大柄の場合、膝の上にTARGETを乗せる
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_363
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_363
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_363
+IF PREVCOM != 363
+	PRINTFORMW 「嘿，嘿——，%CALLNAME:MASTER%ー！给我读读这——个！给我读一下吧！」
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORMDW 帝请求你给她念一本儿童图画书
+		CASE 1
+			PRINTFORMDW 帝请求你给她念一本描绘着日本神话的图画书 
+		CASE 2
+			PRINTFORMDL 帝请求你给她念一位知名经济学家写的博弈论作品 
+			IF ABL:MASTER:教養 < 3
+			ELSE
+				PRINTFORMDW 可是这对你而言太难了！
+			ENDIF
+	ENDSELECT
+;連続実行
+ELSE
+	PRINTFORML 「嘿，%CALLNAME:PLAYER%，给我读下一章吧！」
+	PRINTFORMDW 帝不停恳求着你，让你忍不住继续给她念
+ENDIF
+LOCAL = K53_CHILD("Learning manners-Independent",,"Reading",,"Here")
+IF LOCAL
+	PRINTFORMDL %CHILDNAME:53:LOCAL%抱着你的肩膀专注地看着
+ELSE
+	LOCAL = K53_CHILD("Learning manners-Independent",,,,"Here")
+	SIF LOCAL
+		PRINTFORMDL %CHILDNAME:53:LOCAL%坐在你旁边也一起听着
+ENDIF
+
+PRINTL
+
+;添い寝中	
+IF CFLAG:TARGET:添い寝中
+	PRINTFORMDW 帝拿着书爬到你的\@ INROOM(CFLAG:MASTER:現在位置) == 2 ? 床上 # 床垫上\@，紧挨着你
+	IF TFLAG:193 == 0
+		PRINTFORMDW 尽管帝一开始很贯注，她倒最后也因为太舒服也就渐渐在你的声音里睡着了
+	ENDIF
+;膝の上
+ELSEIF TALENT:MASTER:体型 > TALENT:TARGET:体型 && INROOM(CFLAG:MASTER:現在位置)
+	PRINTFORMDW 帝跳起来在你身上坐下，这样你就能念给她听了
+		
+	PRINTFORML
+	PRINTFORMDL 你慢慢地大声把书读给帝听
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORMDW 在她没注意的时候，你把脸埋到她的头发里，深深吸了一口气
+		CASE 1
+			PRINTFORMDW 在她没注意的时候，你让她往大腿根里坐了坐
+		CASE 2
+			PRINTFORMDW 在她没注意的时候，你用尽注意力去感受着这个孩子坐在你腿上的屁股
+	ENDSELECT
+	
+	;你が勃起
+	IF HAS_PENIS(MASTER) && BASE:MASTER:勃起 > 999
+		PRINTFORML
+		PRINTFORMDL 很不走运的是，你那“小伙伴”决定站起来了
+		PRINTFORMDW 你的整个下半身都随着帝的动作而快意地起伏着，摩擦着她的后背或臀部
+		IF TFLAG:193 >= 0
+			PRINTFORMW 「……有什么东西挺到我的背上……」
+			PRINTFORMDL 帝看起来有些不舒服，一直用怀疑的眼光瞟着你
+			PRINTFORMDW 某种本能的感觉让她的脸有点红了
+		;失敗
+		ELSEIF TFLAG:193 == -1
+			PRINTFORML 「……………………………」
+			PRINTFORMDL 一阵漫长，紧张的沉寂充斥于这片空气
+			PRINTFORMDL 帝转过头来，直直瞪着你
+			PRINTFORMW 「你这个变态\@ IS_CHILD(MASTER) ? 坏孩子 # 萝莉控 \@快去死吧」
+			PRINTFORMDW 看来帝知道你裤子里面的事了……
+			PRINTFORMDW 她朝你轻蔑地吐了吐舌，从你裆下站起来，离开了你……
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;364,豆まき(萃香、勇儀、スカーレット姉妹用
+;TFLAG:193(豆まきに参加してる人数
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_364
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_364
+CALL M_KOJO_EGG_MESSAGE_COM_K53_364_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_364_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;365,守矢神社へ移動(早苗、神奈子、諏訪子用
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_365
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_365
+CALL M_KOJO_EGG_MESSAGE_COM_K53_365_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_365_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;368,自由行動に付き合う 
+;技能系の行動は技能レベルが1以上なら発生
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_368
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_368
+CALL M_KOJO_EGG_MESSAGE_COM_K53_368_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_368_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE Activity_Type:TARGET
+		CASE 0
+			;▼考え事［なに考えてるの］
+			;TFLAG:193,-1=はぐらかされる
+			;PRINTFORMW 
+		CASE 1
+			;▼遊ぶ［一緒に遊ぶ］
+			;※[幼稚]持ちのみ
+			;TFLAG:193,1=大いに盛り上がる,-1=あまり盛り上がらない
+			;PRINTFORMW 
+		CASE 2
+			;▼食事［一緒に食事する］
+			;TFLAG:193,-1=MASTERはお腹が空いてなかった
+			;PRINTFORMW 
+		CASE 3
+			;▼つまみ食い［一緒につまみ食い］
+			;※[妖精]持ちと露米娅、恋、幽幽子、紫苑のみ
+			;TFLAG:193,-1=MASTERはお腹が空いてなかった
+			;PRINTFORMW 
+		CASE 4
+			;▼掃除［掃除を手伝う］
+			;※[掃除係]持ちまたは汚臭耐性-1以下のみ
+			;PRINTFORMW 
+		CASE 5
+			;▼運動［一緒に運動する］
+			;※[音楽知識]持ちは除く（演奏になる）
+			;PRINTFORMW 
+		CASE 6
+			;▼読書［本の感想を聞く］
+			;TFLAG:193,-1=集中していて返事してくれない
+			;PRINTFORMW 
+		CASE 7
+			;▼料理［料理を手伝う］→［料理を分けてもらう］
+			;TFLAG:193,2=料理を手伝う,0=作った料理を食べる,-1==MASTERはお腹が空いてなかった（食べる時）
+			;PRINTFORMW 
+		CASE 8
+			;▼演奏［セッションする］or［伴奏する］
+			;※[音楽知識]持ちのみ（TALENT:音楽知識で変化）
+			;TALENT:音楽知識,1=演奏してる,2=歌ってる,3=踊ってる
+			;TFLAG:193,1=ノリノリ,0=成功,-1=失敗,-2=楽器がなくて見てるだけ
+			;PRINTFORMW 
+		CASE 9
+			;▼採集［採集を手伝う］
+			;PRINTFORMW 
+		CASE 10
+			;▼釣り［一緒に釣りをする］
+			;TFLAG:193,-1=釣魚竿がなくて見てるだけ
+			;PRINTFORMW 
+		CASE 11
+			;▼実験［実験を手伝う］
+			;PRINTFORMW 
+		CASE 12
+			;▼のんびり［一緒にのんびりする］
+			;PRINTFORMW 
+		CASE 13
+			;▼晩酌［晩酌に付き合う］
+			;※酒耐性0以上のみ
+			;PRINTFORMW 
+		CASE 14
+			;▼買い物［買い物を手伝う］
+			;PRINTFORMW 
+		CASE 15
+			;▼説教［様子をうかがう］
+			;※神霊・蓬莱人は除く
+			;TFLAG:193,-1
+			;PRINTFORMW 
+		CASE 16
+			;▼落とし穴［いたずらに付き合う］or［様子をうかがう］
+			;※三月精・琪露諾・皮絲のみ
+			;それ以外は落ちる側
+			;PRINTFORMW 
+		CASE 17
+			;▼雪だるま作り［一緒に雪作り］
+			;※冬の月のみ
+			;PRINTFORMW 
+		CASE 18
+			;▼炬燵でのんびり［炬燵でくつろぐ］
+			;※冬の月のみ
+			;PRINTFORMW 
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;402,就寝
+;TFLAG:193(0=通常 1=子供と一緒に川の字で寝る)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_402
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_402
+;就寝にTRAIN_MESSAGEは無い
+CALL M_KOJO_EGG_MESSAGE_COM_K53_402_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_402_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;403,休憩
+;CFLAG:TARGET:睡眠(1=TARGETが寝てる隣で休憩
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_403
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_403
+	;Rest.
+CALL D_LINE
+SIF CFLAG:53:睡眠
+	RETURN 0
+SIF FLAG:70
+	RETURN 0
+LOCALS = 你和帝
+LOCALS:1 = 
+IF !RAND:2
+	LOCALS = 你
+	LOCALS:1 '= @"和帝一起"
+ENDIF
+PRINTFORMDL %LOCALS%%LOCALS:1%%SPLIT_G(@"懒散地待了一会儿:休息了一下:歇息了一会儿:休息了片刻:放松了一会儿:并排坐了一会儿")%……
+PRINTFORMDW
+PRINTFORMDW %SPLIT_G(@"帝在旁边躺着:你在和帝休息时给她讲了一点笑话:帝小睡了一会:你跟帝看着几只兔子玩闹着:帝打了个哈欠……:帝躺在地上踢着腿:帝有点要打瞌睡了:帝躺在地上一直吹弄着一片叶子:帝摇晃着脚丫子逗弄自己:帝在玩弄着手指布偶:帝在旁边滚了一会:帝开始唱歌了……:你和帝在休息时玩了一会词语接龙:帝紧坐在原地前后摇晃着身子:帝摇晃着耳朵逗弄自己:躺在帝的背上时，她念诵起了一段佛教经文，不过把里面的内容改口成了兔子相关的:帝无所事事着:帝想起来她还有杂务要办，但还是起不来")%
+WAIT
+RETURN 1
+
+;==================================================
+;405,出掛ける(同行時デート
+;条件が厄介なので、COMF405 出掛ける.ERBを参照のこと
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_405
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_405
+;出掛けるにTRAIN_MESSAGEは無い
+CALL M_KOJO_EGG_MESSAGE_COM_K53_405_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_405_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;TARGETとデート
+	IF CFLAG:同行
+	;TARGET以外とデート
+	ELSEIF CFLAG:MASTER:同行
+	;お出かけお見送り
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;410,掃除
+;FLAG:70(1=時間停止中
+;TFLAG:193(0=見てるだけ 1=一緒に掃除)
+;TFLAG:194(3=汚れ高 2=汚れ中 1=汚れ低 0=汚れ最小
+;OUTROOF(CFLAG:現在位置)(野外掃除（冬は雪かき
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_410
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_410
+	;Cleaning.
+CALL D_LINE
+IF CFLAG:53:睡眠 || FLAG:70
+	PRINTFORMDL 你把帝周围打扫干净……
+	PRINTFORMDW
+	RETURN 0
+ENDIF
+PRINTFORMDL 你开始打扫周围……
+PRINTFORMDW
+IF TFLAG:193 == 1
+	PRINTFORML 「%SPLIT_G(@"好啊，我来助你！:我要来帮你哦！:需要些帮助嘛？:我想我也能帮上忙！")%」
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORMDL 在帝的号令下，一群兔子突然来到了这里，和你一起清扫起来
+			PRINTFORMDL 帝看着它们，不动一根手指就……呃，她也算是帮上了忙吧
+		CASE 1
+			PRINTFORMDL 帝也开始动起手脚来帮你了。她这样还好么？
+			PRINTFORML 「……我要在这里也放一个……」
+			PRINTFORMDL 看起来她其实在搞恶作剧。不过说到底，还是起了点作用的
+		CASE 2
+			PRINTFORMDL 帝调动一只兔子前来收集垃圾
+			PRINTFORML 「去吧，兔兔！全清理干净哦！你是最可爱的！」
+			PRINTFORMDL ……那都不是妖怪兔。那只是只受了点训练的兔子
+			PRINTFORMDL 但它还真挺有用的……
+	ENDSELECT
+ELSEIF TFLAG:193 == 0
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORMDL 帝懒散地看着你努力清理她身旁的东西。她都不愿意动两步
+		CASE 1
+			PRINTFORML 「%SPLIT_G(@"你尽力了吗？:你要尽力哦～:你这样努力真是太感谢了～:做的好～:别放弃哦～")%」
+			PRINTFORMDL 帝就这样看着你清扫着，时不时说些老套话
+		CASE 2
+			PRINTFORML 「%SPLIT_G(@"哦，干得不错哦:你这样做觉得好玩吗？:你真用心……")%」
+			PRINTFORMDL 帝看你清扫着，就像是观赏着什么运动
+			PRINTFORML 「%SPLIT_G(@"嘿，你错过了一个地方！:你要是这样的话效率就会高些……:别慢下来哦，你很快就要成了！")%」
+			PRINTFORMDL 某种意义上说，她算是帮了忙吧
+	ENDSELECT
+ENDIF
+LOCAL = K53_CHILD("Learning manners-Independent","Devoted",,,"Here")
+IF LOCAL
+	PRINTFORMDL %CHILDNAME:53:LOCAL%也来做了帮手，干得还很不错。她笑着
+ELSE
+	LOCAL = K53_CHILD("Learning manners-Independent",,,,"Here")
+	SIF LOCAL
+		PRINTFORMDL %CHILDNAME:53:LOCAL%也来做了帮手
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;411,戦闘訓練
+;TFLAG:194(3=夏の昼間 2=ヤバい天気 1=悪天候 0=屋内or通常天気
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_411
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_411
+	;Combat Training.
+CALL D_LINE
+IF CFLAG:53:睡眠 || FLAG:70
+	PRINTFORMDL 你锻炼了一会儿……
+	PRINTFORMDW
+	RETURN 0
+ENDIF
+IF MARK:反発刻印 > 2 || CFLAG:ブチギレ
+	PRINTFORML 「你要训练吗？让我来帮一帮你吧～」
+	PRINTFORMDL 你在做热身运动时听到了一旁帝的声音
+	PRINTFORMDL %BREAKENG(@"你还没能把头转过去，手上和脚上就被什么东西夹住了。一对重如哑铃的金属袖套就这样被锁在你的手臂上！")%
+	PRINTFORML 「这些拿来强身健体可是很好用的！别担心，这是额外的防护措施——！」
+	PRINTFORMDL 帝出现在你身前，露出邪魅一笑……
+	PRINTFORMW 「现在，我们就开始训练吧！」
+	PRINTFORML 
+	PRINTFORMDL ……这真是场充满了弹雨、陷阱和兔子偷袭的艰苦挑战 
+	IF ABL:MASTER:戦闘能力 > ABL:TARGET:戦闘能力
+		PRINTFORMDL 然而，你也算是相对成功地度过去了……
+		EXP:MASTER:戦闘経験 += 2
+		CALL RECOVER(MASTER, -200, "体力", "遭到埋伏")
+	ELSE
+		PRINTFORMDL 然而，你不知怎的感觉这样真的很让你变得更强……
+		EXP:MASTER:戦闘経験 += 2
+		CALL RECOVER(MASTER, -800, "体力", "遭到埋伏")
+	ENDIF
+	RETURN 1
+ENDIF
+PRINTFORMDL 你和帝一边玩闹一边锻炼……
+PRINTFORMDW
+SELECTCASE RAND:7
+	CASE 0
+		PRINTFORML 「好啦，试着对我开火吧！」
+		PRINTFORMDL 帝在这一片地上到处乱窜，试着躲避你的攻击
+		IF ABL:MASTER:戦闘能力 < (ABL:TARGET:戦闘能力-1)
+			PRINTFORMDL 她太快了，你根本打不到她……
+		ELSEIF ABL:MASTER:戦闘能力 < ABL:TARGET:戦闘能力
+			PRINTFORMDL 她真快啊，你也只能做好不时赶上她。也许她就是故意让你接近的……
+		ELSEIF ABL:MASTER:戦闘能力 == ABL:TARGET:戦闘能力
+			PRINTFORMDL 她很快，并且似乎总是会往你意想不到的方向过去，不过你还是做到击中她了
+		ELSEIF ABL:MASTER:戦闘能力 > ABL:TARGET:戦闘能力+1
+			PRINTFORMDL 纵使她拥有绝佳的速度和运气，你们之间仍然实力悬殊
+			PRINTFORMDL 你玩弄着她，想出了新方法去出招困住她
+		ELSE
+			PRINTFORMDL 纵使她拥有绝佳的速度和运气，你富有技巧的射击还是跟上了她的踪迹。你在弹幕方面一定比她更强
+		ENDIF
+	CASE 1
+		PRINTFORML 「嘿嘿，让我练练你的躲避技巧！」
+		PRINTFORMDL 帝开始追赶着你，向你发射子弹
+		IF ABL:MASTER:戦闘能力 < (ABL:TARGET:戦闘能力-1)
+			PRINTFORMDL 你很快就不知所措……
+		ELSEIF ABL:MASTER:戦闘能力 < ABL:TARGET:戦闘能力
+			PRINTFORMDL 你擦过那些弹幕一会，可是最后还是撑不住倒下了
+		ELSEIF ABL:MASTER:戦闘能力 == ABL:TARGET:戦闘能力
+			PRINTFORMDL 你在她的火力下顽强抵抗着，成功来到了另一端
+		ELSEIF ABL:MASTER:戦闘能力 > ABL:TARGET:戦闘能力+1
+			PRINTFORMDL 纵使她拥有绝佳的速度和运气，你们之间仍然实力悬殊
+			PRINTFORMDL 你小小玩弄着她，有意盯着她的弹幕样式，想着怎么让它变得更有挑战性
+		ELSE
+			PRINTFORMDL 尽管她战术很聪明，你却比她更进一步。你完美无瑕地躲过了她的一切攻击
+		ENDIF
+	CASE 2
+		PRINTFORML 「爱美才能得到更强的魔力！接下来，我要训练你的\@ IS_MALE(MASTER) ? 男子 # 女子\@气概！」
+		IF IS_MALE(MASTER)
+			PRINTFORMDL 这样说着的帝命令你一边%SPLIT_G(@"打着赤膊:像举重一样举着兔子:显摆肌肉:吃着牛排:像绅士一样赞美她:像个真男人一样怒吼")%一边躲避她的子弹
+		ELSE
+			PRINTFORMDL 这样说着的帝命令你一边%SPLIT_G(@"屈膝:跟她唠嗑:练习插花:缝件可爱的小饰品:化妆:像个少女一样呵呵笑着:梳理头发")%一边躲避她的子弹
+		ENDIF
+		IF ABL:MASTER:戦闘能力 < (ABL:TARGET:戦闘能力-1)
+			PRINTFORMDL 这么做没有一点用……
+		ELSEIF ABL:MASTER:戦闘能力 < ABL:TARGET:戦闘能力
+			PRINTFORMDL 这附加的难度太大了。你撑不住多久就被打中了
+		ELSEIF ABL:MASTER:戦闘能力 == ABL:TARGET:戦闘能力
+			PRINTFORMDL 你不顾这些干扰尽力着
+		ELSEIF ABL:MASTER:戦闘能力 > ABL:TARGET:戦闘能力+1
+			PRINTFORMDL 纵使有着这样的阻碍，你们之间仍然实力悬殊
+			PRINTFORMDL 你让她明白一个真正%PRINT_MALE_CN("男人", MASTER)%的优越感，让她差点昏过去
+		ELSE
+			PRINTFORMDL 尽管受到了不少阻碍，你不可思议般做到了躲开帝的一切攻击
+		ENDIF
+	CASE 3
+		PRINTFORML 「%SPLIT_G(@"兔子可是有诸多武术传统的哦:事实上，我就是一种秘密兔子武术的传承人！:你可能不知道，世界上最强的武术家大多都是兔子！:讲究踢技的武术可是最强的，这就是为什么兔子干这个是最厉害的！")%」
+		PRINTFORMDL 你觉得那样说不太对，不过你还是接受了帝对你的训练
+		PRINTFORMDL 你听从着她的建议，%SPLIT_G(@"在一座“兔子塔”下冥想着（一只接一只兔子跳到你的头顶和肩上）:一边只用一只脚踩着一只兔子保持平衡一边冥思着:拿着槌子打了一会儿糯米团子:一边用手指支持着做俯卧撑，一边小心着手掌下的小兔子:仅凭双手练习抓住蹦起来的兔子:练习着用拳头打碎一根巨大的胡萝卜:不停地搬运着一摞兔子，而帝就在那最上面")%
+		PRINTFORMDL 不知为什么，你感觉这样让你变强了一点……
+	CASE 4
+		PRINTFORML 「要躲避飞弹，关键在于身体的灵活度和反应力！」
+		PRINTFORML 「那么，就尝尝这个吧！」
+		PRINTFORMDL 帝开始朝你抛掷一堆%SPLIT_G(@"兔子:胡萝卜:不知道干什么用的药水:竹片")%
+		IF ABL:MASTER:戦闘能力 < (ABL:TARGET:戦闘能力-1)
+			PRINTFORMDL 你被打倒在地，没能反应过来就被投掷物淹没了……
+		ELSEIF ABL:MASTER:戦闘能力 < ABL:TARGET:戦闘能力
+			PRINTFORMDL 你反应迅速，不至于一点防备都没有，可还是被击中了几下
+		ELSEIF ABL:MASTER:戦闘能力 == ABL:TARGET:戦闘能力
+			PRINTFORMDL 尽管事出突然，你也能经受住这即时的风暴
+		ELSEIF ABL:MASTER:戦闘能力 > ABL:TARGET:戦闘能力+1
+			PRINTFORMDL 即便遭到这样的突袭，你也轻易地通过了她的考验
+		ELSE
+			PRINTFORMDL 你准备好迎接她的攻击，费了点劲去躲闪
+		ENDIF
+	CASE 5
+		PRINTFORML 「让兔子贤者来告诉我们吧！」
+		PRINTFORMDL 帝手上端着一只长胡子的兔子
+		PRINTFORMDL 「要追求更强大的力量，秘密在于……%SPLIT_G(@"要收集七颗兔珠！:给兔子贤者捐一笔钱！:要收集三百万条女孩子的胖次！:一顿完全由煮胡萝卜组成的三餐！:很多很多的能量饮料！:这是个秘密！:要找到“蓬莱的玉枝”！")%」
+		PRINTFORML 「贤者发话了——！」
+		PRINTFORMDL ……你决定去做些常规训练
+	CASE 6
+		PRINTDATAL
+			DATAFORM 「去吧！战斗吧！永远不要放弃啊！」
+			DATAFORM 「在这结束前一定要拼尽全力！」
+			DATAFORM 「你能做到的！能做到的——！」
+			DATAFORM 「我们都站在你这边——！」
+			DATAFORM 「你可不是只有一个人哦！我会一直跟着你的——！」
+			DATAFORM 「去吧去吧！去吧去吧！」
+			DATAFORM 「%CALLNAME:MASTER%，最强的战士啊——！一定要成功啊——！」
+		ENDDATA
+		PRINTFORMDL 帝没有跟你一起训练，反而坐在一边为你喝彩着
+ENDSELECT
+LOCAL = K53_CHILD("Learning manners-Independent",,"Martial Arts",,"Here")
+IF LOCAL
+	PRINTFORMDL %CHILDNAME:53:LOCAL%也加入了你的训练，拼尽了全力。
+ELSE
+	LOCAL = K53_CHILD("Learning manners-Independent",,,,"Here")
+	SIF LOCAL
+		PRINTFORMDL %CHILDNAME:53:LOCAL%也过来看着你训练
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;412,勉強
+;ABL:教養(ABL:MASTER:教養より大=MASTERが教えてもらう ABL:MASTER:教養より小=TARGETが教えてもらう
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_412
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_412
+	;Study.
+CALL D_LINE
+IF CFLAG:53:睡眠 || FLAG:70
+	PRINTFORMDL 你只顾自己学习，把帝晾在一边……
+	PRINTFORMDW
+	RETURN 0
+ENDIF
+IF MARK:53:反発刻印 || CFLAG:53:ブチギレ
+	PRINTFORMDL 帝不理你，你就这样学了一会儿……
+	PRINTFORMDW
+	RETURN 0
+ENDIF
+LOCALS = 你和帝
+LOCALS:1 = 
+IF !RAND:2
+	LOCALS = 你
+	LOCALS:1 '= @"和帝一起"
+ENDIF
+IF ABL:MASTER:教養 > ABL:53:教養 && !RAND:2
+		;If you have more Knowledge, you can tutor her.
+	PRINTFORMDL 你%SPLIT_G(@"把自己知道的东西教给帝:辅导帝学习:和帝分享你的知识")%……
+	PRINTFORMDW
+ELSEIF ABL:MASTER:教養 < ABL:53:教養 && !RAND:2
+		;If she has more Knowledge, she can tutor you.
+	PRINTFORMDL 帝%SPLIT_G(@"辅导你学习:在你学习时给你提了些建议:凑过来盯着你学习")%……
+	PRINTFORMDW
+	PRINTFORML 「%SPLIT_G(@"哦，这题我会。答案是……」\n「……买我的补习课我就告诉你～:答案是这个，对吧？」\n「我怎么知道的？蒙的～:哦，我记得这题的答案……:我觉得应该这么理解吧……:什么，你连这都不会？诶————……")%」
+	SIF !RAND:4
+		PRINTFORMDL 不过她中途就腻了，开始偷起懒来……
+	WAIT
+	RETURN 1
+ELSE
+	PRINTFORMDL %LOCALS%%LOCALS:1%%SPLIT_G(@"学习:翻开课本一起读了起来:试着增进见闻")%……
+	PRINTFORMDW
+ENDIF
+SELECTCASE RAND:4
+	CASE 0
+		PRINTFORMW 「啊嗷！我不——懂啊～」
+	CASE 1
+		PRINTFORMW 「好无——聊啊。要不咱们还是出去玩玩吧——」
+	CASE 2
+		PRINTFORMW 「啊，你这么做就解决了，是吗？」
+	CASE 3
+		PRINTFORMW 「你这么上心啊……有那么重要吗？」
+ENDSELECT
+WAIT
+RETURN 1
+
+;==================================================
+;413,料理
+;TFLAG:194(100以上=禁断のメニュー 3=デザート 2=主食 1=軽食
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_413
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_413
+	;Cooking.
+IF CFLAG:53:睡眠 || FLAG:70
+	RETURN 0
+ENDIF
+IF MARK:53:反発刻印 || CFLAG:53:ブチギレ
+	PRINTFORML 「好吧，祝你好运——」
+	PRINTFORMDW 帝走了出去，脸上挂着一个消极的微笑
+	CFLAG:53:同行 = 0
+	CALL GETOUT(53)
+	RETURN 1
+ENDIF
+SELECTCASE RAND:3
+	CASE 0
+		IF ABL:TARGET:料理技能 > 2
+			PRINTFORML 「我越来越会做饭了。这感觉真好～」
+		ELSE
+			PRINTFORML 「%SPLIT_G(@"做饭很简单，不管身边有什么，只要把它加进去就是了。好好玩哦～:你会用胡萝卜代替缺少的食材，对吧？:要是菜烧起来了，就撒点盐上去，那样尝起来会很棒的～:为什么不把它们全部混起来喝下去呢？:不好，我加错东西了:啊哈哈，我全部搞错了～")%」
+			PRINTFORMDL 也许让帝来帮忙就是个错误
+		ENDIF
+	CASE 1
+		PRINTFORML 「秘方是%SPLIT_G(@"爱:胡萝卜:夜里捣出来的年糕:\@ IS_ENABLED(52) ? 铃仙的 # 我的 \@ 特制添加剂:团子！团子能让任何料理都变好吃:森林的恩赐:蘑菇——")%！」
+		PRINTFORMDL 你叮嘱她别往里面加什么奇怪的东西。
+	CASE 2
+		PRINTFORML 「%SPLIT_G(@"现在，开始入侵吧！:秘密的配方，会在哪里呢？——:不要啊，不要把我切成两半！Aiee——！:嘿嘿，我把它弄得跟你有点像了～:现在给它来一对兔耳朵～:拜托啊，把它弄可爱点嘛！")%」
+		PRINTFORMDL 帝一边做菜一边玩弄着食材
+ENDSELECT
+LOCAL = K53_CHILD("Learning manners-Independent",,"Cooking",,"Here")
+IF LOCAL
+	PRINTFORMDL %CHILDNAME:53:LOCAL%过来帮了帮你
+ELSE
+	LOCAL = K53_CHILD("Learning manners-Independent",,,,"Here")
+	SIF LOCAL
+		PRINTFORMDL %CHILDNAME:53:LOCAL%在一旁看着，耐心等待着
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;414,食事を取る
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:194(1=没穿内裤しゃぶしゃぶ 2=禁断のメニュー 31=ドーピングコンソメスープ 30=モッツァレラチーズとトマトのサラダ 34=ギンギー料理
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_414
+;成否判定
+;TFLAG:192(-2=コマンド終了(非TARGET時強制失敗)、-1＝強制失敗、0=COM依存(非TARGET時強制成功)、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_414
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_414
+	;Have a Meal.
+SIF CFLAG:睡眠
+	RETURN 0
+SIF FLAG:時間停止
+	RETURN 0
+IF DISHNAME == "にんじんトッポッキ"
+	SELECTCASE RAND:5
+		CASE 0
+			PRINTFORML 「你知道这道菜为什么好嘛？因为做起来很容易！」
+			PRINTFORMW 「你也知道的，兔子们不擅长做复杂些的菜……」
+		CASE 1
+			PRINTFORML 「你知道这道菜为什么好嘛？因为成本很低！」
+			PRINTFORMW 「有谁会只把钱花在吃饭上呢？」
+		CASE 2
+			PRINTFORML 「你知道这道菜为什么好嘛？因为它很脆！」
+			PRINTFORMW 「你可以%SPLIT_G(@"一点一点:用前牙:在走路时")%把一块啃下去～」
+		CASE 3
+			PRINTFORML 「你知道这道菜为什么好嘛？因为有胡萝卜！」
+			PRINTFORMW 「当然嘛，这是兔子吃的伙食！」
+		CASE 4
+			PRINTFORML 「你知道这道菜为什么好嘛？因为它很轻便！」
+			PRINTFORMW 「你随时随地都能吃，就连要工作的时候也是！」
+	ENDSELECT
+ELSEIF DISHNAME == "紅白膾"
+	PRINTFORML 「跟你一起吃下这个，你就会变得很幸运了～」
+ELSEIF STRCOUNT(DISH_TASTE, "胡蘿卜/")
+	PRINTFORML 「%SPLIT_G(@"哇，胡萝卜！你怎么知道我喜欢吃这个？～:噢，看看这些胡萝卜啊～:耶，胡萝卜！:哦，看起来很不错！:看着很美味呢！:诶嘿嘿，给我整点！:给我来点！给我！:感谢款待～:我要尝一尝～")%」
+ENDIF
+PRINTFORMDW %SPLIT_G(@"一拿到手，帝不顾礼节地吃起来:帝立马大口吃起来:帝一刻也等不及地吃起来:帝立刻向食物袭去:帝尝了尝……:帝尝了一点:帝一边张眼看着四周一边嚼着")%
+PRINTFORML
+IF TFLAG:193 == 1
+	PRINTFORML 「%SPLIT_G(@"好吃！真的、真的很好吃啊！:嗯？这个尝起来好香！:我很喜欢这个哦！很好吃！")%」
+ELSEIF TFLAG:193 == 0
+	PRINTFORML 「%SPLIT_G(@"嗯！不错呢～:好吃……好吃！:嗯！～")%」
+ELSEIF TFLAG:193 == -1
+	PRINTFORML 「.........」
+	IF TALENT:恋人
+		IF TALENT:MASTER:体型 < TALENT:53:体型
+			PRINTFORMDL 帝泪汪汪地俯视着你
+		ELSEIF TALENT:MASTER:体型 > TALENT:53:体型
+			PRINTFORMDL 帝泪汪汪地仰视着你
+		ELSE
+			PRINTFORMDL 帝泪汪汪地注视着你
+		ENDIF
+		IF !RAND:10
+			PRINTFORML 「要是我们都不下厨的话，我们的关系要怎么维系下去呢……？」
+		ENDIF
+	ELSE
+		PRINTFORML 「%SPLIT_G(@"……这是想开战了嘛:嘿……你很讨厌我嘛？:……真让人失望……呃……")%」
+	ENDIF
+	PRINTFORMDL 看来她不喜欢这道菜……
+ENDIF
+LOCAL = K53_CHILD("Learning manners-Independent",,"Cooking",,"Here")
+IF LOCAL
+	PRINTFORMDL %CHILDNAME:53:LOCAL%也跟着吃了些，好好享受了一番
+ELSE
+	LOCAL = K53_CHILD("Learning manners-Independent",,,,"Here")
+	SIF LOCAL
+		PRINTFORMDL %CHILDNAME:53:LOCAL%也跟着吃了些
+ENDIF
+IF CFLAG:52:現在位置 == CFLAG:53:現在位置 && !RAND:10
+	PRINTFORML 「嘿，铃仙，要来点我这份嘛？」
+	CALL CHARA_TEXT([[鈴仙]], "「嗯？……好吧，你要是不介意的话……」")
+	PRINTFORML 「开玩笑的～」
+	PRINTFORMDL 帝又往嘴里塞了一口饭。铃仙紧闭了会嘴后，也只好叹气了
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;415,食事をふるまう
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TCVAR:MASTER:308(bit0=濃い味 bit1=薄味 bit3=激辛 bit4=激甘 bit5=わさび bit6=激酸っぱ
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_415
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_415
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_415
+	;Serve a Meal.
+	;Redirect to Have a Meal.
+CALL M_KOJO_EGG_MESSAGE_COM_K53_414()
+RETURN 1
+
+;==================================================
+;416,演奏する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;TFLAG:使用楽器(1=電子琴 2=ピアノ 3=ギター 4=トランペット 5=ヴァイオリン)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_416
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+IF MARK:53:反発刻印 > 2 || CFLAG:53:ブチギレ
+	TFLAG:192 = -1
+	TFLAG:193 = -1
+ENDIF
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_416
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_416
+	;Musical Performance.
+IF MARK:53:反発刻印 > 2 || CFLAG:53:ブチギレ
+	PRINTFORMDL 帝对演奏着的你笑着
+	PRINTFORMDW ……然后，她一言不发地朝你扔了块大石头
+	CALL THROW_STONE(TARGET)
+ELSEIF TFLAG:193 < 0
+	IF TALENT:恋人
+		PRINTFORML 「%SPLIT_G(@"我对你的爱，快要消失了……:我为对你搞恶作剧感到抱歉……我为对你小气感到对不起……请你，别继续下去啦！……:……我想和你分手了:这就是所谓的家庭暴力吗？:我有点好奇我是怎么看上你的了……")%」
+		PRINTFORMDW 帝的话让你失去了完成这首歌的信心
+	ELSE
+		PRINTFORML 「%SPLIT_G(@"好差啊——！:你真是不会啊:啊哈哈，你搞得有够烂的——！:好难听啊:这还算是音乐吗？")%」
+		PRINTFORMDL 帝就这样不带任何掩饰地对你说着。你问她哪个部分很难听
+		PRINTFORML 「%SPLIT_G(@"这么做吧，首先，它很烂。其次，它搞得我的耳朵都要出血了。然后，我想死:这么说吧，开场很烂，中途很糟，我没能听到结尾，这大概是好事:是你正在演奏的部分，哦，还有你要让我燃起希望的部分:你应该知道哪一部分最难听……吧？你知道的吧，是全部吧？就是那里了")%」
+		PRINTFORMDW 她的评价没什么用……
+	ENDIF
+ELSE
+	LOCAL = K53_CHILD("Learning manners-Independent",,"Singing",,"Here")
+	IF LOCAL
+		PRINTFORMDL %CHILDNAME:53:LOCAL%也跟着唱起来
+	ELSE
+		LOCAL = K53_CHILD("Learning manners-Independent",,,,"Here")
+		SIF LOCAL
+			PRINTFORMDL %CHILDNAME:53:LOCAL%为你加油着
+	ENDIF
+	IF TFLAG:193 == 1
+		PRINTFORMDL 帝一蹦一跳，为你的表现兴奋不已。
+	ELSE
+		PRINTFORMDW 帝跟着歌曲拍着手
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;417,昼寝をする
+;TFLAG:193(0=MASTERを抱き枕にして寝ている 1=MASTERの膝を枕にして寝ている 2=寝顔に接吻された 3=寝顔をのぞき込まれた 4=MASTERが膝枕されてる 5=秘処orペニス揉み
+;CFLAG:添い寝中(1=一緒に寝ている
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_417
+RETURN 0
+
+@M_KOJO_EGG_SUCCESS_COM_K53_417
+IF MARK:53:反発刻印 > 2 || CFLAG:53:ブチギレ
+	TFLAG:192 = -1
+	TFLAG:193 = -1
+ENDIF
+
+@M_KOJO_EGG_MESSAGE_COM_K53_417
+CALL M_KOJO_EGG_MESSAGE_COM_K53_417_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_417_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;421,願掛けする
+;条件が複雑なので、COMF421 願掛け.ERBおよび、EVENT_MESSAGE_COM400.ERBの願掛けするの項を参照のこと
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_421
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_421
+CALL M_KOJO_EGG_MESSAGE_COM_K53_421_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_421_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;422～430は、特殊コマンドなのでテンプレでは対応しません
+;==================================================
+
+;==================================================
+;431,お風呂でくつろぐ
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
+;TFLAG:194(1=連続入浴不可(表示しない可能性あり？
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_431
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_431
+	;Relax in the Bath.
+RETURN 1
+
+;==================================================
+;432,お風呂でくつろぐ
+;表示タイミングは入浴後なので、お風呂上がりでの
+;TFLAG:209(4=人里の銭湯で番台ちゃんを怒らせている 1=銭湯に入った
+;TFLAG:211(4=地底の温泉で番台妖怪を怒らせている 1=温泉に入った
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_432
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_432
+CALL M_KOJO_EGG_MESSAGE_COM_K53_432_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_432_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;436,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_436
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_436
+	;Reading.
+RETURN 1
+
+;==================================================
+;440,待つ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_440
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_440
+CALL M_KOJO_EGG_MESSAGE_COM_K53_440_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_440_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;441,授業を受ける(慧音専用
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_441
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_441
+CALL M_KOJO_EGG_MESSAGE_COM_K53_441_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_441_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;442,伐採する（未実装
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_442
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_442
+	;Logging.
+LOCAL = K53_CHILD("Learning manners-Independent",,"Camping",,"Here")
+IF LOCAL
+	PRINTFORMDL %CHILDNAME:53:LOCAL%也拿起一把斧头并满怀热情帮起了忙
+ELSE
+	LOCAL = K53_CHILD("Learning manners-Independent",,,,"Here")
+	SIF LOCAL
+		PRINTFORMDL %CHILDNAME:53:LOCAL%也拿起一把斧头帮起了忙
+ENDIF
+SELECTCASE RAND:9
+	CASE 0
+		PRINTFORMDL 帝带领着一帮兔子伐木工过来，它们人手都拿着一把小斧头
+		PRINTFORMDW 不过看起来还不够强力……
+	CASE 1
+		PRINTFORMDL 帝爬到树顶，在树干倒下时又滑下来
+		PRINTFORMDW 她在它落地前欢笑着一跳……
+	CASE 2
+		PRINTFORMDL 在这颗树倒下后，帝递给你一瓶提神饮料
+		PRINTFORMDW 你在确认它没有掺药后喝了下去
+	CASE 3
+		PRINTFORMDL 虽然帝没帮上什么忙，但是有她在身边，树就会倒下得更容易些
+		PRINTFORMDW 看起来你一砍就能砍到树的要害……
+	CASE 4
+		PRINTFORMDL 帝在你劳动的时候在树旁玩耍着
+		PRINTFORMDW 在树要倒下来的时候，她就让着路跳走了
+	CASE 5
+		PRINTFORMDW 帝在你砍倒的树干旁玩耍着，从一边蹦到另一边
+	CASE 6
+		PRINTFORMDW 帝在你砍倒的树桩上懒散着
+	CASE 7
+		PRINTFORMDL 树倒下后，帝就命令一群兔子来把它锯开
+		PRINTFORMDW 它们都拿着小小的钢锯，一点点地把它分成数块……
+	CASE 8
+		PRINTFORMDW 帝站在树桩上保持平衡，四下张望着还有没有合适的树……
+		IF HAS_PENIS(MASTER) && BASE:MASTER:勃起 > 999
+			PRINTFORML 「%SPLIT_G(@"啊，这里也有木头！!:发现木头！!又找到了一点木头！!:硬木，追踪！:发现硬木！")%」
+			PRINTFORMDW 她指了指你鼓胀的下部
+		ENDIF
+ENDSELECT
+WAIT
+RETURN 1
+
+;==================================================
+;445,採集する
+;TFLAG:193(採集物のID, 0=『何も見つからなかった…』
+;TFLAG:194(今回採集した個数
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_445
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_445
+	;Forage.
+IF CFLAG:53:睡眠 || FLAG:70 || MARK:53:反発刻印 || CFLAG:53:ブチギレ
+	CALL TRAIN_MESSAGE
+	RETURN 1
+ENDIF
+PRINTFORML
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORML 「兔子队，%SPLIT_G(@"对这片地区实施扫荡:分队行動，占领这片区域:把这里的所有东西都翻出来:搜索这片区域:开始搜查:把看起来有用的东西都拿起来:行動:GO:集结:搜刮这片地区:不管找到什么都拿上:GO、GO、GO:找点好东西出来")%！」
+		PRINTFORMDL 一大群兔子冲进了这一片地区，它们是来帮助你进行采集的！而帝就这样无所事事地看着
+		PRINTFORMDL 不过，它们%SPLIT_G(@"大部分时间都在玩闹:似乎并不知道要寻找什么东西:在看到一只妖怪路过后就都跑掉然后躲起来了:中途忘记要做什么了:只凭双脚几乎站不起来:分散得太远，迷路了:最后被野兽抓住，需要支援:意外地把一半的收获都毁坏了")%……
+	CASE 1
+		PRINTFORML 「我会帮助你的，%SPLIT_G(@"就用这只木屐来算一算:就用这根探测棒:我会为你祈祷的:就用那概率学的估计:这根倒下来的棍子")%！」
+		PRINTFORMDL 你有些怀疑这到底能不能帮上忙……
+	CASE 2
+		PRINTFORML 「我感觉……%SPLIT_G(@"就在那边:在那个方向:在那边:那边")%会有些东西的！」
+		PRINTFORMDL 帝没有帮你一手，反而只是向你指着这个那个近乎随机的方向。跟着她会不会有好运呢？
+ENDSELECT
+LOCAL = K53_CHILD("Learning manners-Independent",,"Camping",,"Here")
+IF LOCAL
+	PRINTFORMDL %CHILDNAME:53:LOCAL%也相当热情地加入了采集
+ELSE
+	LOCAL = K53_CHILD("Learning manners-Independent",,,,"Here")
+	SIF LOCAL
+		PRINTFORMDL %CHILDNAME:53:LOCAL%也加入了采集
+ENDIF
+WAIT
+CALL TRAIN_MESSAGE
+IF TFLAG:193 > 0
+	PRINTFORMW 「%SPLIT_G(@"诶嘿嘿～:你瞧，我就说有用吧！:芜湖！:有拿到什么值钱的东西嘛？:不客气哦～")%」
+	IF !RAND:20
+		IF (CFLAG:MASTER:現在位置 / 100) == 4
+			PRINTFORMDW 就在你想着这里是不是就这些东西的时候，帝被一块裸露着辰砂的岩石绊倒了！真是走运！
+			ITEM:辰砂 += RAND(4,6)
+		ELSE
+			PRINTFORMDW 就在你想着这里是不是就这些东西的时候，帝被一团纠缠起来的苦根绊倒了！真是走运！
+			ITEM:苦根 += RAND(4,6)
+		ENDIF
+	ENDIF
+ELSE
+	PRINTFORMW 「%SPLIT_G(@"哼？我以为那样会有用的……:好吧，我们可不会一直幸运下去的。呃，我是说，只有你:真是浪费时间啊——！:有点无聊了……")%」
+	IF !RAND:20
+		IF (CFLAG:MASTER:現在位置 / 100) == 4
+			PRINTFORMDW 然而，就在你打算放弃的时候，帝被一块裸露着辰砂的岩石绊倒了！真是走运！
+			ITEM:辰砂 += RAND(4,6)
+		ELSE
+			PRINTFORMDW 然而，就在你打算放弃的时候，帝被一团纠缠起来的苦根绊倒了！真是走运！
+			ITEM:苦根 += RAND(4,6)
+		ENDIF
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;448,罠を仕掛ける／虫トラップ
+;TFLAG:193,
+;   -1=罠が壊れた
+;    0=罠を仕掛けた
+;    1=獲物が得られた
+;   10=虫トラップを仕掛けた
+;   11=虫トラップを破棄した
+;   12=ムシを捕まえた
+;FLAG:194,獲物の番号
+;ムシの名前は MUSHI_NAME で表示したり判別したりできます
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_448
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_448
+CALL M_KOJO_EGG_MESSAGE_COM_K53_448_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_448_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;449,虫捕り
+;TFLAG:193,
+;   -2=殺してでもうばいとる（取っ組み合いの末逃がす）
+;   -1=ゆずってくれ！→拒否
+;    0=捕獲失敗
+;    1=MASTERが捕まえた
+;    2=キャラが捕まえたのをMASTERが褒めた
+;    3=ゆずってくれ！→渋々オッケー
+;    4=ゆずってくれ！→オールオッケー
+;TRAINMESSAGEを省略する場合は虫カゴに入れる処理を忘れないように
+;ムシの名前は MUSHI_NAME で表示したり判別したりできます
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_449
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_449
+CALL M_KOJO_EGG_MESSAGE_COM_K53_449_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_449_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;483,ムシバトル
+;TFLAG:193,
+;    1=１対１の対戦
+;    2=３～４人戦
+;    3=２対２のチーム戦
+;TFLAG:194にMASTERの順位が入っています（MASTERが1ならキャラ負け）
+;バトル中の口上はイベント口上ファイルに入っています
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_483
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_483
+CALL M_KOJO_EGG_MESSAGE_COM_K53_483_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_483_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;484,スイカ割り
+;TFLAG:193,
+;   -1=失敗
+;    0=成功
+;    1=大成功
+;    2=木刀で大成功（ボーナス点）
+;TFLAG:194
+;    0=正直者
+;    1=ウソつき
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_484
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_484
+CALL M_KOJO_EGG_MESSAGE_COM_K53_484_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_484_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;490,アイテム
+;TFLAG:193(使用アイテムのID
+;TFLAG:194(対象 0=MASTER,1=TARGET
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_490
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_490
+
+
+;==================================================
+;構文を映姫口上からお借りしました。お礼申し上げます
+;491,ホワイトデー
+;TFLAG:193(0=返礼品を制作 1～7=渡した返礼品の種類
+;CFLAG:バレンタイン(1～4= 受け取ったチョコの種類 +100で返礼品贈呈済、周回以外でフラグリセットされない
+;未実装アイテムあり？
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_491
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_491
+	;White Day Gift.
+SIF CFLAG:53:睡眠 || FLAG:70 || MARK:53:反発刻印 || CFLAG:53:ブチギレ
+	RETURN 0
+PRINTFORML 
+IF TALENT:恋人
+	PRINTFORMW 「呀——，是白色情人节！」
+	PRINTDATAW
+		DATAFORM 「能有你这么负责的恋人真让我高兴！～」
+		DATAFORM 「亲爱的～啾%UNICODE(0x2764)%」
+		DATAFORM 「现在我就应该不会忘记下一个情人节了」
+	ENDDATA
+ELSE
+	PRINTFORMW 「%SPLIT_G(@"欸——？你还记得今天是白色情人节吗？:哇，这是白色情人节的礼物吗？:白色情人节！我都要忘记了——！")%」
+	PRINTFORMW 「%SPLIT_G(@"嘿嘿，谢啦！真的很感谢你哦！:嘿嘿，感谢啦～:我很高兴哦～ 嗷～")%」
+ENDIF
+PRINTFORMDW 帝一脸幸福地看着你
+PRINTFORML 
+CALL CHANGE_CFLAG(2, TARGET, 15)
+WAIT
+RETURN 1
+
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;デート系コマンド
+;デート系口上は文字通り外出先で発生
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+[SKIPSTART]
+;現状未実装
+;==================================================
+;600,デート会話
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_600
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_600
+CALL M_KOJO_EGG_MESSAGE_COM_K53_600_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_600_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;601,デートスキンシップ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_601
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_601
+CALL M_KOJO_EGG_MESSAGE_COM_K53_601_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_601_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;602,デート接吻
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_602
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_602
+CALL M_KOJO_EGG_MESSAGE_COM_K53_602_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_602_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+[SKIPEND]
+;==================================================
+;603,手を繋ぐ
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗でもふりほどかれたりはしません
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_603
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_603
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_603
+	;Hold Hands.
+IF FIRSTTIME("TewiHoldHands")
+	PRINTFORML 「牵、牵手？那、那样会不会太、太过分了？」
+	PRINTFORMDL 帝红起脸，一边羞涩地笑着摸起脸颊。她是在开玩笑对吧？
+	PRINTFORML 「我都不知道你这么不正常……」
+	IF TALENT:MASTER:体型 == -5
+		PRINTFORMDL 在你骑上帝的肩膀后，帝把手伸到你面前，你抓住她的手指后，她就发出一声糟糕的呻吟
+	ELSEIF TALENT:MASTER:体型 == 5
+		PRINTFORMDL 在帝骑上你的肩膀后，你把手伸到帝面前，她抓住你的手指后，就发出一声糟糕的呻吟
+	ELSE
+		PRINTFORMDL 你伸手过去，让五指跟帝的交缠在一起，接着她就发出一声糟糕的呻吟
+	ENDIF
+	PRINTFORML 「要温柔点哦……」
+	PRINTFORMDW 她在嘲笑你啊……
+	RETURN 1
+ENDIF
+SELECTCASE TFLAG:193
+	CASE -1
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORMDW 你试着握帝的手，可是她甚至都没有注意到你这动作就跑远了……
+			CASE 1
+				PRINTFORMDL 你一举起帝的手，她就挣脱了你走到了另一边
+				PRINTFORMW 「啧——」
+				PRINTFORMDW 她对你吐着舌头……
+			CASE 2
+				IF IS_CHILD(MASTER)
+					IF IS_MALE(MASTER)
+						PRINTFORML 「呀，男孩子在摸我！」
+					ELSE
+						PRINTFORML 「不——行，我们可都是女孩子！」
+					ENDIF
+				ELSE
+					PRINTFORML 「啊，有奇怪的%PRINT_MALE("男人", MASTER)%！」
+				ENDIF
+				PRINTFORMDW 帝假装惊慌失措地从你身边跑开了……
+			CASE 3
+				PRINTFORML 「才不要！」
+				PRINTFORMDW 帝双手枕在脑后，自顾自地走在你前头……
+		ENDSELECT
+	CASE 0
+		SELECTCASE RAND:4
+			CASE 0
+				IF TALENT:MASTER:体型 == -5
+					PRINTFORMDL 在你骑上帝的肩膀后，帝把手伸到你面前，你就抓住她的手指
+					PRINTFORMW 「嘿嘿，我们这样子好怪啊」
+				ELSEIF TALENT:MASTER:体型 == -2
+					PRINTFORMW 「嘿嘿，我们这样子真可爱呢～」
+				ELSEIF TALENT:MASTER:体型 == 5
+					PRINTFORMDL 在帝骑上你的肩膀后，你把手伸到帝面前，她就抓住你的手指
+					PRINTFORMW 「嘿嘿，我们这样子好怪啊」
+				ELSEIF TALENT:MASTER:体型 > -2
+					IF TALENT:MASTER:年齢 == 1
+						IF TALENT:MASTER:動物耳 == 2
+							PRINTFORML 「嘿嘿，你这样看起来就像是我爸爸」
+							PRINTFORMDW 你在想这样到底好不好……
+						ELSE
+							PRINTFORMDW 帝在你身旁跳上跳下摇晃着你的手
+						ENDIF
+					ELSEIF TALENT:MASTER:年齢 == 2
+						IF TALENT:MASTER:動物耳 == 2
+							PRINTFORML 「嘿嘿，你这样看起来就像是我爷爷」
+							PRINTFORMDW 你在想这样到底好不好……
+						ELSE
+							PRINTFORMDW 帝在你身旁跳上跳下摇晃着你的手
+						ENDIF
+					ELSE
+						IF TALENT:MASTER:動物耳 == 2
+							PRINTFORML 「我们要去哪里呀，大哥哥？～」
+							PRINTFORMDW 你在想你们到底像不像一对兄妹
+						ELSE
+							PRINTFORMDW 帝在你身旁跳上跳下摇晃着你的手
+						ENDIF
+					ENDIF
+				ENDIF
+			CASE 1
+				IF TALENT:MASTER:体型 == -5
+					PRINTFORMDL 在你骑上帝的肩膀后，帝把手伸到你面前，你就抓住她的手指
+				ELSEIF TALENT:MASTER:体型 == 5
+					PRINTFORMDL 在帝骑上你的肩膀后，你把手伸到帝面前，她就抓住你的手指
+				ENDIF
+				PRINTFORMDW 她低声哼着什么，观赏着沿路的风景
+			CASE 2
+				IF TALENT:MASTER:体型 == -5
+					PRINTFORMDL 在你骑上帝的肩膀后，帝把手伸到你面前，你就抓住她的手指
+					PRINTFORMDW 她一边走着一边用手指挤压着你的小手
+				ELSEIF TALENT:MASTER:体型 == 5
+					PRINTFORMDL 在帝骑上你的肩膀后，你把手伸到帝面前，她就抓住你的手指
+					PRINTFORMDW 你走着，她整个人都卧在你手上
+				ELSE
+					PRINTFORMDW 帝一边跟你走一边拉着你的手
+				ENDIF
+			CASE 3
+				IF TALENT:MASTER:体型 == -5
+					PRINTFORMDL 在你骑上帝的肩膀后，帝把手伸到你面前，你就抓住她的手指
+					PRINTFORMDW 她在路上蹦蹦跳跳，紧紧抓着你，免得你摔下去
+				ELSEIF TALENT:MASTER:体型 == 5
+					PRINTFORMDL 在帝骑上你的肩膀后，你把手伸到帝面前，她就抓住你的手指
+					PRINTFORMDW 她在你肩上摇晃这身子，一边看着路上的风景一边靠你的手保持着稳定
+				ELSE
+					PRINTFORMDW 帝在你身旁蹦跳着，用力拉着你的手臂
+				ENDIF
+		ENDSELECT
+	CASE 1
+		SELECTCASE RAND:4
+			CASE 0
+				IF TALENT:MASTER:体型 == -5
+					PRINTFORMDL 在你骑上帝的肩膀后，帝把手伸到你面前，你就抓住她的手指
+				ELSEIF TALENT:MASTER:体型 == 5
+					PRINTFORMDL 在帝骑上你的肩膀后，你把手伸到帝面前，她就抓住你的手指
+				ENDIF
+				IF TALENT:恋人
+					PRINTFORML 「嘿嘿，现在我们看起来就真的很像一对恋人了，对吧？」
+				ELSEIF TALENT:愛欲
+					IF HAS_PENIS(MASTER)
+						PRINTFORML 「你说会有人发觉到你会骑%UNICODE(0x2764)%着我么？～」
+					ELSE
+						PRINTFORML 「你说会有人发觉到我们做%UNICODE(0x2764)%起来有多疯么？～」
+					ENDIF
+				ELSE
+					PRINTFORML 「嘿嘿，我们看起来就像对恋人了对吧？」
+				ENDIF
+			CASE 1
+				IF TALENT:MASTER:体型 == -5
+					PRINTFORMDL 在你骑上帝的肩膀后，帝把手伸到你面前，你就抓住她的手指
+				ELSEIF TALENT:MASTER:体型 == 5
+					PRINTFORMDL 在帝骑上你的肩膀后，你把手伸到帝面前，她就抓住你的手指
+				ENDIF
+				PRINTFORMDW 她低声哼着什么，享受着和你的触感
+			CASE 2
+				IF TALENT:MASTER:体型 == -5
+					PRINTFORMDL 在你骑上帝的肩膀后，帝把手伸到你面前，你就抓住她的手指
+					PRINTFORMDW 她一边走着路一边用头歪挤着你的身体
+				ELSEIF TALENT:MASTER:体型 == 5
+					PRINTFORMDL 在帝骑上你的肩膀后，你把手伸到帝面前，她就抓住你的手指
+					PRINTFORMDW 她在你走路的同时把身体斜着贴紧你的头和脖子
+				ELSE
+					PRINTFORMDW 帝和你擦肩走着
+				ENDIF
+			CASE 3
+				IF TALENT:MASTER:体型 == -5
+					PRINTFORMDL 在你骑上帝的肩膀后，帝把手伸到你面前，你就抓住她的手指
+					PRINTFORMDW 她在路上轻轻地跳走着，让你不至于感到太颠簸
+				ELSEIF TALENT:MASTER:体型 == 5
+					PRINTFORMDL 在帝骑上你的肩膀后，你把手伸到帝面前，她就抓住你的手指
+					PRINTFORMDW 她玩弄着你的食指，捏起它上下摆玩
+				ELSE
+					PRINTFORMDW 帝在你身旁蹦跳着，一边跟你的手端平一边靠近你
+				ENDIF
+		ENDSELECT
+ENDSELECT
+WAIT
+RETURN 1
+
+;==================================================
+;604,散策する
+;约会中の場合、CFLAG:現在位置に移動先の場所が既に入ってる
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_604
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_604
+;散策するにはTRAIN_MESSAGEが無い
+CALL M_KOJO_EGG_MESSAGE_COM_K53_604_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_604_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;605,寄り道する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文無し
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_605
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_605
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_605
+;寄り道するにはTRAIN_MESSAGEが無い
+CALL M_KOJO_EGG_MESSAGE_COM_K53_605_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_605_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;610,食事に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_610
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_610
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_610
+CALL M_KOJO_EGG_MESSAGE_COM_K53_610_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_610_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;==================================================
+;613,お金稼ぎする（オミットされました
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_613
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_613
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_613
+CALL M_KOJO_EGG_MESSAGE_COM_K53_613_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_613_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;614,食材の買い出し
+;TFLAG:193(1=購入＆約會経験アップ 0=購入 -1=非購入)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_614
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_614
+CALL M_KOJO_EGG_MESSAGE_COM_K53_614_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_614_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;615,お弁当を食べる
+;実行可能場所　地蔵小路,倒垂的柳樹下,霧之湖,玄武之澤,大蛤蟆之池,絶景之丘,山之湖,天界
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;ABL:料理技能(2未満=微妙な出来 4未満=そこそこ美味しい 4以上=絶品)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_615
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_615
+CALL M_KOJO_EGG_MESSAGE_COM_K53_615_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_615_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;617,甘味処に誘う
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐は大成功のみ追加
+;==================================================
+@M_KOJO_EGG_SUCCESS_COM_K53_617
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_617
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_617
+CALL M_KOJO_EGG_MESSAGE_COM_K53_617_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_617_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;618,花屋（口上は表示されない模様？
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_618
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_618
+CALL M_KOJO_EGG_MESSAGE_COM_K53_618_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_618_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;620,鈴奈庵
+;TFLAG:193(1=貸し出しOK 0=貸し出し不可
+;ITEM:10X (X=1戦術指南書 X=2調理指南書 X=3字引 X=4御伽草子
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_620
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_620
+CALL M_KOJO_EGG_MESSAGE_COM_K53_620_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_620_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;621,釣りをする
+;COM_STR（釣れたもの　"釣れない","ローター","木片","紙切れ", またはアイテム名、魚の種類）
+;TFLAG:194(1000以上ならTARGETが釣った)
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_621
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_621
+CALL M_KOJO_EGG_MESSAGE_COM_K53_621_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_621_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;626,土産屋
+;TFLAG:194(行動結果(-2=ひやかし -1=ウィンドウショッピング 1=400点未満（BAD） 2=～699点（NOMAL） 3=700点以上（GOOD）
+;CFLAG:性格傾向による地の文分岐あり
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_626
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_626
+CALL M_KOJO_EGG_MESSAGE_COM_K53_626_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_626_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	SELECTCASE TFLAG:194
+		;ひやかし
+		CASE -2
+		
+		;やっぱりやめる（見送り）
+		CASE -1
+		
+		;400点未満（BAD）
+		CASE 1
+		
+		;400点～699点（NOMAL）
+		CASE 2
+		
+		;700点以上（GOOD）
+		CASE 3
+		
+	ENDSELECT
+ENDIF
+RETURN 1
+;==================================================
+;660,読書
+;TFLAG:193(選択肢文学(1=忍殺(文学？) 2=失敗 3=文学),選択肢実用書(4=失敗 5=実用書),選択肢エッチな本(6=薄い高い本 7=保健体育 8=カーマスートラ))
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_660
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_660
+CALL M_KOJO_EGG_MESSAGE_COM_K53_660_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_660_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;698,部屋に入る
+;TARGETの部屋に入る場合のみ表示
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_698
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_698
+CALL M_KOJO_EGG_MESSAGE_COM_K53_698_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_698_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;699,外に出る
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_699
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_COM_K53_699
+CALL M_KOJO_EGG_MESSAGE_COM_K53_699_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_COM_K53_699_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;派生コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;60,耳かき
+;前ターン膝枕後スキンシップコマンド
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(失敗するのはTARGET
+;==================================================
+@M_KOJO_EGG_SUCCESS_SCOM_K53_60
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_60
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_60
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_60_1
+RETURN RESULT
+@M_KOJO_EGG_MESSAGE_SCOM_K53_60_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;61,抱きまくら
+;(TARGET睡眠時間or衰弱)添い寝中、前ターン抱きつく後就寝コマンド
+;分岐無し
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_61
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_61
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_61_1
+RETURN RESULT
+@M_KOJO_EGG_MESSAGE_SCOM_K53_61_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;62,デコちゅー
+;前ターン頭撫で後接吻する
+;TFLAG:193(1=大成功 0=成功 -1=失敗)(地の文分岐無し
+;ABL:欲望(5以上=物足りない
+;ABL:親密(5以上=照れる
+;==================================================
+@M_KOJO_EGG_SUCCESS_SCOM_K53_62
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_62
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_62
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_62_1
+RETURN RESULT
+@M_KOJO_EGG_MESSAGE_SCOM_K53_62_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1
+;==================================================
+;63,もっと接吻する
+;前ターン接吻する後接吻する
+;分岐条件はEVENT_MESSAGE_COM500.ERB参照
+;==================================================
+@M_KOJO_EGG_SUCCESS_SCOM_K53_63
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_63
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_63
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_63_1
+RETURN RESULT
+@M_KOJO_EGG_MESSAGE_SCOM_K53_63_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	IF FLAG:70
+	ELSE
+	ENDIF
+ENDIF
+RETURN 1
+;==================================================
+;80,手を引く
+;デート出発後目的地に着くまでの間
+;TFLAG:193(1=大成功 0=成功 -1=失敗)
+;==================================================
+@M_KOJO_EGG_SUCCESS_SCOM_K53_80
+;成否判定
+;TFLAG:192(-2=コマンド終了、-1＝強制失敗、0=COM依存、1=強制成功or大成功
+TFLAG:192 = 0
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_80
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_80
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_80_1
+RETURN RESULT
+@M_KOJO_EGG_MESSAGE_SCOM_K53_80_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+
+ENDIF
+RETURN 1

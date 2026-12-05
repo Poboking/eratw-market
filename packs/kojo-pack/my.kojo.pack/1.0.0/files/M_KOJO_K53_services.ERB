@@ -1,0 +1,2041 @@
+﻿;Functions related to Tewi's special services.
+
+@KOJO_EGG_COM_NAME_K53_0
+RESULTS = 兔子服务
+
+@KOJO_EGG_COM_ABLE_K53_0
+SIF !FLAG:70 && !CFLAG:53:睡眠 && !CFLAG:53:诶嘿嘿 && !TCVAR:53:泥酔 && TALENT:53:心情 > -1 && !MARK:53:反発刻印 && !CFLAG:53:ブチギレ
+	RETURN 1
+
+@KOJO_EGG_COM_K53_0
+#DIM DYNAMIC nCleanPrice = 2000, 8
+#DIM DYNAMIC nWaterPrice = 10000, 70
+CALL SET_KOJO_COLOR(53)
+IF TALENT:53:恋人
+	nCleanPrice:0 /= 2
+	nCleanPrice:1 /= 2
+	nWaterPrice:0 /= 2
+	nWaterPrice:1 /= 2
+ENDIF
+CALL D_LINE
+CALL SET_KOJO_COLOR(53)
+IF FIRSTTIME("TewiServices",0,53)
+	PRINTFORMW 「为了办点基础服务还得跑到危险的地方去，挺辛苦的吧？」
+	PRINTFORMDW 帝朝你咧嘴一笑，熟练地推销起来。
+	PRINTFORMW 「放心吧！我们把业务扩展了，你想要什么都能在一处搞定！连魅力值也收！」
+	PRINTFORMW 「专业的兔子们会满足你的一切需求，价格还比同行更低！你再也不用去别家了！」
+	PRINTFORMDW 她说「专业」这个词时的语气让你起了疑心，可在你的审视下，帝那副公事公办的表情丝毫没变。
+	PRINTFORMDW 她凑近过来，睁大的眼睛直勾勾地盯着你……
+	PRINTFORMW 「那么，我们能为您做点什么呢？～」
+ELSE
+	PRINTFORML 「%SPLIT_G(@"想要什么都行，价格低到吓你一跳！:相信我们的服务！把辛苦赚来的钱交给永远亭的兔子们吧！:今天需要点什么呢？～:你需要什么？～:有特别想要的东西吗？:兔子们随时为您效劳！:只要您一句话！:我马上就让人去办！:告诉我你需要什么，我们立刻开工！:只要价钱合适，我们什么都做！:交给兔子，就能得到好运的结果！:交给兔子，才能得到想要的结果！:别听那些谣言！我们一定办得妥妥当当！")%」
+ENDIF
+PRINTFORMDL
+PRINTFORMDL  金钱：%金額表示(MONEY)% / %三桁区切(MONEY:2)%CM
+PRINTFORMDL
+PRINTFORMDL [0] 给某人下药
+IF (MONEY < K53_CLEANSE_MISFORTUNE_PRICE() && MONEY:2 < K53_CLEANSE_MISFORTUNE_PRICE(1)) || (TFLAG:幸運補正 > -1 && !IS_FALLEN(53)) || TFLAG:幸運補正 > 0
+	SETCOLOR 50,50,50
+	IF (TFLAG:幸運補正 > -1 && !IS_FALLEN(53)) || TFLAG:幸運補正 > 0
+		PRINTFORML [X] 祛除厄运 --（需要身负厄运）
+	ELSE
+		PRINTFORML [X] 祛除厄运 -- %金額表示(K53_CLEANSE_MISFORTUNE_PRICE())% / %三桁区切(K53_CLEANSE_MISFORTUNE_PRICE(1))%CM
+	ENDIF
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [1] 祛除厄运 -- %金額表示(K53_CLEANSE_MISFORTUNE_PRICE())% / %三桁区切(K53_CLEANSE_MISFORTUNE_PRICE(1))%CM
+ENDIF
+IF MONEY < K53_RFS_CALCULATE_PRICE() && MONEY:2 < K53_RFS_CALCULATE_PRICE(1) && !CFLAG:53:K53C_RFS_LOCATION
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 兔子采集服务 -- %金額表示(K53_RFS_CALCULATE_PRICE())% / %三桁区切(K53_RFS_CALCULATE_PRICE(1))%CM
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	IF CFLAG:53:K53C_RFS_LOCATION
+		PRINTFORMDL [2] 兔子采集服务
+	ELSE
+		PRINTFORMDL [2] 兔子采集服务 -- %金額表示(K53_RFS_CALCULATE_PRICE())% / %三桁区切(K53_RFS_CALCULATE_PRICE(1))%CM
+	ENDIF
+ENDIF
+IF MONEY < nCleanPrice:0 && MONEY:2 < nCleanPrice:1 && !TCVAR:K53TC_RABBIT_CLEANING_SERVICE
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 兔子清洁服务 -- %金額表示(nCleanPrice:0)% / %三桁区切(nCleanPrice:1)%CM
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	IF !TCVAR:K53TC_RABBIT_CLEANING_SERVICE
+		PRINTFORMDL [3] 兔子清洁服务 -- %金額表示(nCleanPrice:0)% / %三桁区切(nCleanPrice:1)%CM
+	ENDIF
+ENDIF
+IF MONEY < nWaterPrice:0 && MONEY:2 < nWaterPrice:1 && !FLAG:澆水代行
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 兔子浇水服务 -- %金額表示(nWaterPrice:0)% / %三桁区切(nWaterPrice:1)%CM
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	IF !FLAG:澆水代行
+		PRINTFORMDL [4] 兔子浇水服务 -- %金額表示(nWaterPrice:0)% / %三桁区切(nWaterPrice:1)%CM
+	ENDIF
+ENDIF
+IF !ONCE("PrankService",1,53)
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 搞恶作剧（每天一次）
+	CALL SET_KOJO_COLOR(53)
+ELSEIF K53_TSUN()
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 搞恶作剧（需与帝关系友好）
+	CALL SET_KOJO_COLOR(53)
+ELSEIF GET_TARGETNUM() < 2
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 搞恶作剧（需要有目标在场）
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [5] 搞恶作剧
+ENDIF
+PRINTFORMDL [6] 算了
+$LOOP
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		CALL K53_DRUG
+	CASE 1
+		SIF (MONEY < K53_CLEANSE_MISFORTUNE_PRICE() && MONEY:2 < K53_CLEANSE_MISFORTUNE_PRICE(1)) || (TFLAG:幸運補正 > -1 && !IS_FALLEN(53)) || TFLAG:幸運補正 > 0
+			GOTO LOOP
+		CALL K53_CLEANSE_MISFORTUNE
+	CASE 2
+		SIF MONEY < K53_RFS_CALCULATE_PRICE() && MONEY:2 < K53_RFS_CALCULATE_PRICE(1) && !CFLAG:53:K53C_RFS_LOCATION
+			GOTO LOOP
+		CALL K53_RFS
+	CASE 3
+		SIF MONEY < nCleanPrice:0 && MONEY:2 < nCleanPrice:1 && !TCVAR:K53TC_RABBIT_CLEANING_SERVICE
+			GOTO LOOP
+		CALL K53_RCS
+	CASE 4
+		SIF MONEY < nWaterPrice:0 && MONEY:2 < nWaterPrice:1 && !FLAG:澆水代行
+			GOTO LOOP
+		CALL K53_RWS
+	CASE 5
+		SIF K53_TSUN() || GET_TARGETNUM() < 2
+			GOTO LOOP
+		CALL K53_PRANK
+	CASE 6
+		TIME += 10
+		RETURN 0
+	CASEELSE
+		GOTO LOOP
+ENDSELECT
+
+@K53_CLEANSE_MISFORTUNE
+IF FIRSTTIME("TewiCleanseMisfortune",0,53)
+	PRINTFORMW 「你大概以为我能给你带来好运吧，不过那可是维持不了多久的哦？」
+	PRINTFORMW 「想在倒霉的日子里抓住幸福，就得用最直接的办法把厄运赶走！」
+	PRINTFORMDW 等等，帝到底打算干什么？
+	PRINTFORMW 「与其一整天都背着诅咒，不如让坏事一次性全发生完，对吧？」
+	PRINTFORMW 「运气有来有去。交给我们，保证让下一分钟成为你今天最倒霉的一分钟！」
+	PRINTFORMW 「别担心，就像拔掉一根刺一样干脆！」
+	PRINTFORMDW ……这话能让你安心吗……？
+ELSE
+	PRINTFORML 「你想让我干点坏事？」
+ENDIF
+PRINTFORMDL
+PRINTFORMDL  金钱：%金額表示(MONEY)% / %三桁区切(MONEY:2)%CM
+PRINTFORMDL
+IF MONEY < K53_CLEANSE_MISFORTUNE_PRICE()
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 支付 %金額表示(K53_CLEANSE_MISFORTUNE_PRICE())%
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [0] 支付 %金額表示(K53_CLEANSE_MISFORTUNE_PRICE())%
+ENDIF
+IF MONEY:2 < K53_CLEANSE_MISFORTUNE_PRICE(1)
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 支付 %三桁区切(K53_CLEANSE_MISFORTUNE_PRICE(1))%CM
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [1] 支付 %三桁区切(K53_CLEANSE_MISFORTUNE_PRICE(1))%CM
+ENDIF
+PRINTFORMDL [2] 不用了
+$LOOP
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		SIF MONEY < K53_CLEANSE_MISFORTUNE_PRICE()
+			GOTO LOOP
+		CALL PAY_MONEY_YEN(K53_CLEANSE_MISFORTUNE_PRICE(), 2)
+	CASE 1
+		SIF MONEY:2 < K53_CLEANSE_MISFORTUNE_PRICE(1)
+			GOTO LOOP
+		CALL PAY_MONEY_CM(K53_CLEANSE_MISFORTUNE_PRICE(1), 2)
+	CASE 2
+		RETURN 0
+	CASEELSE
+		GOTO LOOP
+ENDSELECT
+IF HAS_PENIS(MASTER) && GETBIT(CFLAG:53:既成事実,1) && RAND:12 < MIN(ABL:53:サドっ気+1,11) && GET_TARGETNUM() == 1 && !WITH_MOB() && !DATE_HITOGOMI(CFLAG:MASTER:現在位置)
+	IF FIRSTTIME("TewiMisfortunePenis")
+		PRINTFORMW 「诶嘿嘿，谢——啦！」
+		PRINTFORMDW 帝开心地和你握手，就在那时，两根绳子分别套上了你的脚踝和脖子！
+		PRINTFORMDW 绳子把你拽倒在地，一群兔子迅速把你捆了个结实。转瞬之间你就动弹不得了。
+		PRINTFORMW 「好啦，这就让你尝尝什么叫倒霉——～」
+		PRINTFORMDW 帝一把抓住你的%SHOW_BOTTOM(MASTER,9)%扯了下来，其他兔子则趁机四散逃开……
+		PRINTFORMDW 你的肉棒露了出来，明明身处险境却还是精神抖擞地挺立着。她到底要干什么……？
+		PRINTFORMW 「嘿——！」
+		PRINTFORMDW 帝抬起她那只小小的光脚，狠狠踩在你的鸡巴上。
+		IF IS_MALE(MASTER)
+			PRINTFORMDW 她的脚跟碾在你的睾丸上，来回扭动了几下，又抬起再狠狠踩下。
+		ELSE
+			PRINTFORMDW 她的脚跟碾在根部，来回扭动了几下，又抬起再狠狠踩下。
+		ENDIF
+		PRINTFORMW 「嘿——！」「嘿——！」「嘿——！」「嘿——！」「嘿————！」
+		PRINTFORMDW 就像在臼里捣年糕一样，她把你的鸡巴碾得稀烂。疼痛难以忍受，更别提那份\@ IS_MALE(MASTER) ? 对睾丸的恐惧 # 羞耻\@了。
+		PRINTFORMDW 这段折磨仿佛漫长得没有尽头，直到你不受控制地射了出来，她才住手。
+		CALL DIALOGUE_SEX(0,53,0,5,-2,OUTROOF(CFLAG:MASTER:現在位置),2)
+		CALL RECOVER(MASTER, -500, "体力", "Critical hit")
+		PRINTFORMW 「啊哈哈，你居然因为这个就射了？！好恶——心！～」
+		PRINTFORMDW 接着，在你缓过劲来的那段时间里，她又好好取笑了一番……
+	ELSE
+		PRINTFORMW 「谢谢惠顾——！」
+		PRINTFORMDL
+		PRINTFORMDW .........
+		PRINTFORMDW %SPLIT_G(@"为什么每次都是这个结果？:不知怎么的，你早有预感又会是这样。:又来了……:你又一次被撂倒了。接下来会怎样你心里有数。:兔子们又把你按倒了。你正在得到自己花钱买的东西……:又来了……:你很清楚接下来会发生什么。")%
+		PRINTFORMW 「嘿——！」「嘿——！」「嘿——！」「嘿——！」「嘿————！」
+		PRINTFORMDW 你那可怜又脆弱的阴茎被帝的脚残忍蹂躏着。她的每一击都毫不留情、毫不犹豫，还带着全身的重量。
+		PRINTFORMDW 她带着施虐的快意咧嘴笑着，尽情享受着你的每一个反应。
+		PRINTFORMDW 这场折磨持续得太久，直到你终于射了出来。
+		CALL DIALOGUE_SEX(0,53,0,5,-2,OUTROOF(CFLAG:MASTER:現在位置),2)
+		CALL RECOVER(MASTER, -500, "体力", "Critical hit")
+		PRINTFORMW 「变——态！～受——虐狂！～」
+		PRINTFORMDW 之后又持续了好一阵子……
+	ENDIF
+ELSE
+	$TOP
+	SELECTCASE RAND:6
+		CASE 0
+			PRINTFORMW 「嘿——！」
+			PRINTFORMDW 一拿到你的钱，帝就跳起来双脚踹向你，把你踹得向后倒去。
+			PRINTFORMDW 脚下的地面塌了下去，你掉进了一个深坑！
+			CALL RECOVER(MASTER, -1000, "体力", "重重落地")
+			PRINTFORMW 「嗯，手到擒来～你没注意到那儿有个坑吧？呀哈哈！」
+			PRINTFORMDW 你从冲击中缓过神来，帝在一旁嘲笑着你……
+		CASE 1
+			PRINTFORMW 「嘿——！」
+			PRINTFORMDW 一拿到你的钱，帝就\@ IS_MALE(MASTER) ? 朝你的要害踢了一脚 # 朝你的胸部打了一拳\@。
+			CALL RECOVER(MASTER, -1000, "体力", "Critical hit")
+			PRINTFORMDW 剧痛让你蜷成一团动弹不得。与此同时，帝开始嘲笑起你来。
+			PRINTFORMW 「呀哈哈！怎么，你没料到吗？我都说了会很倒霉的～」
+			PRINTFORMDW 你被接着嘲弄了一通，直到你的\@ IS_MALE(MASTER) ? 要害 # 胸部\@缓过来……
+		CASE 2
+			PRINTFORMW 「钱我收下啦！拜——！」
+			PRINTFORMDW 帝跑掉了。
+			PRINTFORMDW .........
+			PRINTFORMDW 她说得对，确实够倒霉的。
+			CFLAG:53:同行 = 0
+			CALL GETOUT(53)
+		CASE 3
+			SIF MONEY < 999
+				GOTO TOP
+			PRINTFORMDW 你一把钱递给帝，另一只兔子就蹿上来抢走了你的钱包！
+			PRINTFORMDW 你在后面追，她却把钱包往旁边一扔，趁机逃之夭夭。
+			PRINTFORMDW 可惜，她顺走了一部分钱……
+			CALL PAY_MONEY_YEN(MIN(MIN(RAND:10000,MONEY),1000), 2)
+			CFLAG:53:同行 = 0
+			CALL GETOUT(MASTER)
+		CASE 4
+			SIF !OUTROOF(CFLAG:MASTER:現在位置)
+				GOTO TOP
+			PRINTFORMW 「谢谢惠顾——！对了，你知道自己正站在流沙里吗？」
+			PRINTFORMDW 你低头一看，震惊地发现自己正迅速往地里陷。
+			PRINTFORMDW 你拼命挣扎着想脱身，帝则在一旁看着大笑……
+			PRINTFORMDW 等你终于脱身，浑身已经脏得不成样子。
+			EX:MASTER:上次的入浴時间 = 0
+		CASE 5
+			PRINTFORMW 「谢谢惠顾——！」
+			PRINTFORMDW 帝正和你握手，突然有什么东西扣到你头上，遮住了你的视线。
+			PRINTFORMDW 一股湿漉漉的感觉顺着身子往下淌，还听见了哗啦一声。你想挪动双脚，却猛地绊了一下。
+			PRINTFORMDW 你摔在地上，耳边传来兔子们的嘲笑声。
+			PRINTFORMDW 「太容易了！」「太轻松了！」「一点警觉性都没有！」「%HE_SHE_CN(MASTER,1)%居然还付了钱！」
+			PRINTFORMD 「哈哈哈哈哈！」「啊哈哈哈！」
+			PRINTFORM 「嘿嘿嘿嘿！」
+			PRINTFORMDW 「哈哈哈哈！」「哇哈哈哈哈哈！」
+			PRINTFORMDW 扣在你头上的是个水桶。等你把它拿下来，才发现自己被浇了一身泥水。
+			PRINTFORMDW 你的脚踝上缠着一根绳子，另外四只兔子正在上头咯咯坏笑。
+			PRINTFORMDW 你解开绳子站起来，它们一哄而散，只剩下帝冲你咧嘴笑着。
+			EX:MASTER:上次的入浴時间 = 0
+	ENDSELECT
+ENDIF
+IF IS_FALLEN(53)
+	IF !RAND:10
+		TFLAG:幸運補正 = 5
+		PRINTFORMDW 你莫名觉得神清气爽。说不定要走好运了？
+	ELSEIF !RAND:10
+		TFLAG:幸運補正 = 3
+		PRINTFORMDW 不知怎么的，你有点兴奋。说不定从现在开始会走运了呢。
+	ELSE
+		TFLAG:幸運補正 = 1
+		PRINTFORMDW 你觉得也许自己变幸运了……
+	ENDIF
+ELSE
+	TFLAG:幸運補正 = 0
+	PRINTFORMDW 也许你现在稍微走运了一点……？
+ENDIF
+
+
+@K53_CLEANSE_MISFORTUNE_PRICE(ARG=0)
+#FUNCTION
+IF ARG
+	LOCAL = 5
+	IF TALENT:53:恋人
+		LOCAL = 3
+	ELSEIF IS_FALLEN(53)
+		LOCAL = 4
+	ENDIF
+ELSE
+	LOCAL = 1000
+	IF TALENT:53:恋人
+		LOCAL = 500
+	ELSEIF IS_FALLEN(53)
+		LOCAL = 750
+	ENDIF
+ENDIF
+RETURNF LOCAL
+
+@K53_DRUG
+IF FIRSTTIME("TewiDrugService",0,53)
+	PRINTFORMW 「对自己的下药手艺没信心？交给专家就行！」
+	PRINTFORMW 「只要一点小钱，不管是什么东西，我们都能立刻送进目标体内！」
+	PRINTFORMW 「我们为您准备了一份专属菜单。价格按选择而定，药品由我们提供。」
+	PRINTFORMW 「出于安全考虑，我们只用自家存货！那么，有看上的选项吗？」
+ELSE
+	PRINTFORML 「你想用哪种药？」
+ENDIF
+IF MONEY < 6000
+	SETCOLOR 50,50,50
+	PRINTFORML [X] %ITEMNAME_TR(41)% -- ¥6,000
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [0] %ITEMNAME_TR(41)% -- ¥6,000
+ENDIF
+IF MONEY < 10000
+	SETCOLOR 50,50,50
+	PRINTFORML [X] %ITEMNAME_TR(250)% -- ¥10,000
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [1] %ITEMNAME_TR(250)% -- ¥10,000
+ENDIF
+IF MONEY < 6000
+	SETCOLOR 50,50,50
+	PRINTFORML [X] %ITEMNAME_TR(252)% -- ¥6,000
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [2] %ITEMNAME_TR(252)% -- ¥6,000
+ENDIF
+IF MONEY < 20000
+	SETCOLOR 50,50,50
+	PRINTFORML [X] %ITEMNAME_TR(71)% -- ¥20,000
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [3] %ITEMNAME_TR(71)% -- ¥20,000
+ENDIF
+IF MONEY < 10000
+	SETCOLOR 50,50,50
+	PRINTFORML [X] %ITEMNAME_TR(72)% -- ¥10,000
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [4] %ITEMNAME_TR(72)% -- ¥10,000
+ENDIF
+PRINTFORMDL [5] 算了
+$LOOP
+INPUT
+LOCAL = RESULT
+SIF (GROUPMATCH(LOCAL,0,2) && MONEY < 6000) || (GROUPMATCH(LOCAL,1,4) && MONEY < 10000) || (LOCAL == 3 && MONEY < 20000)
+	GOTO LOOP
+SIF LOCAL == 5
+	RETURN -1
+PRINTFORML 「你想用在谁身上？」
+RESETCOLOR
+SIF FLAG:並び替え
+	CALL CHARASORT_EX
+FOR LOCAL:2, 1, EX_CHARANUM + 1
+	IF FLAG:並び替え
+		LOCAL:1 = RESULT:(LOCAL:2)
+		SIF LOCAL:1 < 0
+			CONTINUE
+	ELSE
+		LOCAL:1 = LOCAL:2
+		SIF LOCAL:1 >= CHARANUM
+			BREAK
+	ENDIF
+	SIF CFLAG:(LOCAL:1):出禁
+		CONTINUE
+	PRINTFORMLC [{LOCAL:1, 3}] %CALLNAME:(LOCAL:1)%
+	RESETCOLOR
+NEXT
+PRINTFORML 
+DRAWLINE
+PRINTFORML [999] 算了
+INPUT
+LOCAL:1 = RESULT
+SIF !INRANGE(LOCAL:1,1,CHARANUM)
+	RETURN -1
+IF LOCAL:1 == 53 && !IS_FALLEN(53)
+	PRINTFORMW 「嘿嘿，想得美！」
+	RETURN -1
+ENDIF
+SELECTCASE LOCAL
+	CASE 0
+		TCVAR:(LOCAL:1):媚薬 += 180
+		PALAM:(LOCAL:1):欲情 += 2500
+		SOURCE:(LOCAL:1):逸脱 = 1000
+	CASE 1
+		TCVAR:(LOCAL:1):催情薬 = 210
+	CASE 2
+		TCVAR:(LOCAL:1):睡眠薬強度 = 2
+		TCVAR:(LOCAL:1):睡眠薬茶使用 = 1
+	CASE 3
+		CALLF FUTAME(LOCAL:1)
+	CASE 4
+		IF !IS_MALE(LOCAL:1)
+			MAXBASE:(LOCAL:1):射精 = 0
+			TALENT:(LOCAL:1):濃厚精液 = 0
+			TALENT:(LOCAL:1):形状 = 0
+			TALENT:(LOCAL:1):性別 = 1
+		ENDIF
+ENDSELECT
+CALL SET_KOJO_COLOR(53)
+PRINTFORMDL
+IF LOCAL:1 == 53
+	PRINTFORML 「哈，我？……好——吧～」
+	PRINTFORMDW 帝不情不愿地应下，把药吃了下去……
+ELSEIF IS_HERE(LOCAL:1)
+	PRINTFORML 「明白！我这就开始行动！」
+	PRINTFORMDW 帝走到%CALLNAME:(LOCAL:1)%身边，你看着她说服%HE_SHE_CN(LOCAL:1)%喝下了那杯茶……
+ELSE
+	PRINTFORML 「明白！我们这就开始行动！」
+	PRINTFORMDW 帝朝远处一指，一只%SPLIT_G(@"戴着滑雪面罩:戴着特工面罩:穿着作战服:戴着盗贼头套:一身怪盗装扮:穿着潜行服:穿着迷彩服:穿着吉利服")%的兔子冲了出去……
+ENDIF
+
+@K53_RFS
+#DIM DYNAMIC PRICE
+#DIM DYNAMIC PRICECM
+IF CFLAG:53:K53C_RFS_LOCATION
+	PRINTFORML 「\@CFLAG:53:K53C_RFS_STATE > 3?怎么了？#要更换采集地点吗？\@」
+	PRINTFORMDL
+	PRINTFORMDL [0] \@CFLAG:53:K53C_RFS_STATE > 3?我要更换采集地点#好\@
+	PRINTFORMDL [1] \@CFLAG:53:K53C_RFS_STATE > 3?算了#不用\@
+	SIF CFLAG:53:K53C_RFS_STATE > 3
+		PRINTFORMDL [2] \@ CFLAG:53:K53C_RFS_RABBIT_SEX > 0?我想让兔子们别再来找我做了#我想和送货的兔子做爱\@
+	$LOOP
+	INPUT
+	SELECTCASE RESULT
+		CASE 0
+			CALL K53_RFS_SELECT_REGION(0,0)
+		CASE 1
+			RETURN -1
+		CASE 2
+			SIF CFLAG:53:K53C_RFS_STATE < 4
+				GOTO LOOP
+			IF CFLAG:53:K53C_RFS_RABBIT_SEX > 0
+				PRINTFORML 「哈，真的吗？好，我会转告它们的。」
+			ELSE
+				PRINTFORML 「哦，你愿意啊？～」
+				PRINTFORMDL 帝对你的请求窃笑起来。
+				PRINTFORML 「嘛，既然有人有兴趣，我就帮你传个话，说你很欢迎。」
+			ENDIF
+			PRINTFORMW 「谢谢你陪它们玩～」
+			CFLAG:53:K53C_RFS_RABBIT_SEX = CFLAG:53:K53C_RFS_RABBIT_SEX*-1
+			SIF CFLAG:53:K53C_RFS_RABBIT_SEX == 0
+				CFLAG:53:K53C_RFS_RABBIT_SEX = 1
+		CASEELSE
+			GOTO LOOP
+	ENDSELECT
+ELSE
+	IF FIRSTTIME("TewiRabbitsForagingService",0,53)
+		PRINTFORMW 「兔子们可擅长找东西了。真的！」
+		PRINTFORMW 「只要一点小钱，我们就能去你想的任何地方搜寻，把这个月剩下的每一天找到的东西都给你送来！」
+		PRINTFORMW 「准时，从不缺席。每天早上必定有成果！别家服务你都用不着了！」
+		IF TALENT:53:恋人
+			PRINTFORMW 「既然我们是恋人……那就给你打个折吧。没错，只给你一个人，打对折！」
+			PRINTFORMW 「这可是亏本买卖，不过嘛，我就是这么大方～」
+		ENDIF
+	ENDIF
+	PRICE = K53_RFS_CALCULATE_PRICE()
+	PRICECM = K53_RFS_CALCULATE_PRICE(1)
+	PRINTFORML 「价格是%金額表示(PRICE)%，或者%三桁区切(PRICECM)%CM。要订阅吗？」
+	PRINTFORMDL  金钱：%金額表示(MONEY)% / %三桁区切(MONEY:2)%CM
+	PRINTFORMDL
+	IF MONEY < K53_RFS_CALCULATE_PRICE()
+		SETCOLOR 50,50,50
+		PRINTFORML [X] 用日元支付
+		CALL SET_KOJO_COLOR(53)
+	ELSE
+		PRINTFORMDL [0] 用日元支付
+	ENDIF
+	IF MONEY:2 < K53_RFS_CALCULATE_PRICE(1)
+		SETCOLOR 50,50,50
+		PRINTFORML [X] 用魅力值支付
+		CALL SET_KOJO_COLOR(53)
+	ELSE
+		PRINTFORMDL [1] 用魅力值支付
+	ENDIF
+	PRINTFORMDL [2] 不用了
+	$LOOP1
+	INPUT
+	SELECTCASE RESULT
+		CASE 0
+			SIF MONEY < K53_RFS_CALCULATE_PRICE()
+				GOTO LOOP1
+			CALL K53_RFS_SELECT_REGION(PRICE,0)
+		CASE 1
+			SIF MONEY:2 < K53_RFS_CALCULATE_PRICE(1)
+				GOTO LOOP1
+			CALL K53_RFS_SELECT_REGION(0,PRICECM)
+		CASE 2
+			PRINTFORMW 「真遗憾。你要是改主意了，我随时恭候！」
+			RETURN 1
+		CASEELSE
+			GOTO LOOP1
+	ENDSELECT
+
+ENDIF
+RETURN 1
+
+@K53_RFS_SELECT_REGION(PRICE,PRICECM)
+#DIM DYNAMIC PRICE
+#DIM DYNAMIC PRICECM
+#DIM DYNAMIC REGION
+PRINTFORML 「我们要去哪儿找？」
+$REGION_LIST
+FOR LOCAL, 0, 11
+	SIF LOCAL == 2
+		CONTINUE
+	PRINTFORMDL [{LOCAL,2}] - %GET_MAPNAME(LOCAL)%
+NEXT
+PRINTFORMDL [100] - 返回
+DO
+	INPUT
+	SELECTCASE RESULT
+		CASE 0 TO 10
+			REGION = RESULT
+			IF CFLAG:53:K53C_RFS_STATE == 0
+				PRINTFORML 「%GET_MAPNAME(REGION)%，明白！我这就记进行程！」
+				PRINTFORMDL 帝收下钱数了起来，你则在想兔子们真会有那种行程表吗。
+				PRINTFORMW 「没事，我不会忘的～」
+				CFLAG:53:K53C_RFS_STATE++
+			ELSE
+				PRINTFORMW 「%GET_MAPNAME(REGION)%%SPLIT_G(@"，明白！我们这就去办！:！收到！:，知道了。我们会重点搜那片区域！:……好，我记住了！:，好的！")%」
+			ENDIF
+			IF PRICE
+				CALL PAY_MONEY_YEN(PRICE, 2)
+			ELSEIF PRICECM
+				CALL PAY_MONEY_CM(PRICECM, 2)
+			ENDIF
+			CFLAG:53:K53C_RFS_LOCATION = REGION + 1
+			RETURN 1
+		CASE 100
+			RETURN 1
+		CASEELSE
+			PRINTFORMW 「……在哪儿？」
+			CONTINUE
+	ENDSELECT
+LOOP 1
+
+@K53_RFS_GATHER()
+#DIM DYNAMIC cStart
+#DIM DYNAMIC cEnd
+#DIM DYNAMIC SpotID
+#DIM DYNAMIC pCount
+#DIM DYNAMIC SelectedSubmap
+#DIM DYNAMIC GatheringSpots, 30
+#DIM DYNAMIC ItemFound
+#DIM DYNAMIC QuantityFound
+#DIM DYNAMIC SpotArray
+CFLAG:53:K53C_RFS_GATHER_COUNT++
+PRINTFORMDL
+IF DAY:2 == 3 && DAY:3 == 30
+	PRINTFORMDL
+	PRINTFORMDW 你听见敲门声……
+	PRINTFORMDW 门外站着一群兔子，打扮从长着兔耳的幽灵到兔耳木乃伊、兔耳吸血鬼应有尽有。
+	PRINTFORMDW 「不给糖就捣——蛋～！」
+	PRINTFORMDW 这些是采集服务的姑娘们……不该是她们给你东西吗？
+	PRINTFORMDW 「快给糖，不然我们可要捣蛋了！」
+	PRINTFORMDW 她们一样材料都没带，现在反倒威胁起你来。真是厚脸皮。
+	PRINTFORMDW 你翻出些零食打发她们走。
+	RETURN 1
+ELSEIF DAY:2 == 4 && DAY:3 == 25
+	PRINTFORMDL
+	PRINTFORMDW 门外传来了歌声……
+	PRINTFORMDW 门外站着一群兔子，全都穿着圣诞老人装，手里攥着歌谱。
+	PRINTFORMDW 它们齐声歌唱，尖细的嗓音交织成一段细腻的和声。
+	PRINTFORMDW 意外地好听。彼此配合得很好，一曲终了，你竟有些感动。
+	PRINTFORMDW 「感谢聆听兔子采集服务的演出！圣诞快乐～！」
+	PRINTFORMDW 那么，材料总该有吧？
+	PRINTFORMDW 「您这话是什么意思？我们今天的服务就是唱歌呀！」
+	PRINTFORMDW 也就是说没有。
+	RETURN 1
+ELSEIF CFLAG:53:K53C_RFS_STATE == 1
+	CFLAG:53:K53C_RFS_STATE++
+	PRINTFORMDW 兔子采集服务本该把第一次的采集成果送来了……
+	PRINTFORMDW 可你往门外一瞧，什么也没有。
+	PRINTFORMDW ……你该不会是被骗了吧？
+	RETURN 1
+ELSEIF CFLAG:53:K53C_RFS_STATE < 4 && CFLAG:53:K53C_RFS_GATHER_COUNT > 14
+	CFLAG:53:K53C_RFS_STATE = 4
+	LOCAL = 0
+	PRINTFORMDL
+	PRINTFORMDW 你听见敲门声……
+	PRINTFORMDW 门外站着一只戴眼镜、抱着写字板的兔子。
+	PRINTFORMDW 「打扰了，我是兔子采集服务的。您订阅也有一段时间了，我想请教一下……」
+	PRINTFORMDW 「您觉得我们的服务如何？还满意吗？方便的话，请给一份详细的评价。」
+	PRINTFORMDL
+	PRINTFORMDL [0] 服务扎实，五星好评
+	PRINTFORMDL [1] 我喜欢兔子们
+	PRINTFORMDL [2] \@ CFLAG:53:K53C_RFS_DELIVERIES_RECEIVED ?送货总是不来#我一次正经的送货都没收到过\@
+	PRINTFORMDL [3] 这是诈骗
+	PRINTFORMDL [4] 这是我做过最糟的一笔买卖
+	$LOOP
+	INPUT
+	SELECTCASE RESULT
+		CASE 0
+			PRINTFORMDW 这简直无可挑剔。你毫无怨言，还对这出色的服务心怀感激。
+			PRINTFORMDW \@ TALENT:53:恋人 ?顺带资助恋人帝更是锦上添花！#难得收到几次货，也根本不算什么。\@
+			PRINTFORMDW 「……原来如此。」
+			PRINTFORMDW 她挑了挑眉，却没再往下说。
+		CASE 1
+			PRINTFORMDW 「……兔子们？」
+			PRINTFORMDW 没错，就是兔子们。兔子们非常好。你喜欢兔子们。
+			PRINTFORMDW 「您喜欢它们哪一点呢？能说得更具体些吗？」
+			PRINTFORMDL
+			PRINTFORMDL [0] 很可爱
+			PRINTFORMDL [1] 很有趣
+			PRINTFORMDL [2] 我想和它们做爱
+			PRINTFORMDL [3] 以上都是
+			$LOOP1
+			INPUT
+			SELECTCASE RESULT
+				CASE 0
+					PRINTFORMDW 有什么能比每天在门口看到一只可爱的兔子更棒？没有！这钱花得太值了。
+					PRINTFORMDW 它们要是每次都带东西来当然好，可人不能什么都要，对吧？
+					PRINTFORMDW 「原来如此，原来如此……」
+				CASE 1
+					PRINTFORMDW 每天都有乐子送到家门口。有什么不满意的？
+					PRINTFORMDW 这些兔子是你雇过最棒的一帮小丑！你恨不得推荐给所有朋友！
+					PRINTFORMDW 「可、可是……呃，是、是的，我明白了，当然……」
+				CASE 2,3
+					LOCAL = -1
+					$SEXRABBITS
+					CFLAG:53:K53C_RFS_RABBIT_SEX = 1
+					PRINTFORMDW 听了你的回答，兔子涨红了脸，手也开始发抖。
+					PRINTFORMDW 「做、做爱……您是说……？」
+					PRINTFORMDL
+					PRINTFORMDL [0] 把她拽进门扔到床上
+					PRINTFORMDL [1] 郑重地点点头
+					$LOOP2
+					INPUT
+					SELECTCASE RESULT
+						CASE 0
+							PRINTFORMDW 客套话就免了。
+							PRINTFORMDW 「什、什——？！」
+							PRINTFORMDW 「啊、啊，你那眼神……！」
+							PRINTFORMDW 「不、不行，别弄那里……啊……%UNICODE(0x2764)% 啊啊啊！%UNICODE(0x2764)%%UNICODE(0x2764)% 别那么粗暴……！」
+							PRINTFORMDW 「嗯嗯……%UNICODE(0x2764)% 再快点……！啊！啊啊啊！%UNICODE(0x2764)% 啊啊啊！%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%」
+							PRINTFORMDW 「啊啊啊——！啊啊啊——！嗯嗯——！啊啊啊嗯——！%UNICODE(0x2764)%」
+							PRINTFORMDW 「嗯——————啊——！%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%」
+							CALL DIALOGUE_SEX(0,-2,0,0,3)
+							PRINTFORMDL
+							PRINTFORMDW .........
+							PRINTFORMDW 过了一会儿，那只光着身子的兔子坐在床沿，在写字板上奋笔疾书……
+							PRINTFORMDW 「好的，我已收到您的评价。您的建议我一定会转达给其他同事。」
+							PRINTFORMDW 「感谢使用我们的服务，祝您度过美好的一天。」
+							PRINTFORMDW 兔子一边努力保持镇定，一边穿好衣服走出了门……
+							RETURN 1
+						CASE 1
+							PRINTFORMDW 「我、我明白了……」
+							SIF LOCAL > 0
+								GOTO SURVEYEND
+						CASEELSE
+							GOTO LOOP2
+					ENDSELECT
+				CASEELSE
+					GOTO LOOP1
+			ENDSELECT
+		CASE 2
+			PRINTFORMDW 这算什么荒唐服务？说好每天送货，结果根本不是那么回事！
+			PRINTFORMDW 「明白了。也就是说，您对本服务的稳定性不满意，对吗？」
+			PRINTFORMDW 倒不如说根本就没有服务可言……
+		CASE 3
+			PRINTFORMDW 帝答应过每天送材料来，可你根本没收到。兔子们没顺手从你家偷东西就算你走运了。
+			PRINTFORMDW 说到底，这破调查是来干嘛的？她不可能不知道。这从头到尾就是个骗局吧？
+			PRINTFORMDW 「嗯，我明白了。您的不满我了解了。」
+		CASE 4
+			PRINTFORMDW 不光收不到货，每天早上还有这帮烦人的兔子跑来胡闹。
+			PRINTFORMDW 这还不够，你连钱都拿不回来。简直像是花钱请人来嘲笑自己。
+			PRINTFORMDW 这家组织该为自己的行径感到羞耻。零星。
+			PRINTFORMDW 「嗯，我明白了。您的不满我了解了。」
+		CASEELSE
+			GOTO LOOP
+	ENDSELECT
+	PRINTFORMDW 兔子在写字板上记了一笔……
+	PRINTFORMDW 「您是否使用过其他采集服务？如果有，与我们相比体验如何？」
+	PRINTFORMDL
+	PRINTFORMDL [0] 这家更好
+	PRINTFORMDL [1] 这家更差
+	PRINTFORMDL [2] 我没用过别家
+	$LOOP3
+	INPUT
+	SELECTCASE RESULT
+		CASE 0
+			PRINTFORMDW 作为采集服务它确实烂透了，可它还有其他让人乐在其中的地方。
+			PRINTFORMDW 员工们活力十足，每天都充满惊喜。毕竟，生活的刺激更重要嘛。
+		CASE 1
+			PRINTFORMDW 这也配叫采集服务？简直是笑柄。
+			PRINTFORMDW 别说是采集服务了，这恐怕比你用过的任何服务都差。
+		CASE 2
+			PRINTFORMDW 你的参照范围太窄，做不出什么有意义的比较。
+			PRINTFORMDW 话虽如此，这服务到底有没有比同行强，实在令人怀疑……
+		CASEELSE
+			GOTO LOOP3
+	ENDSELECT
+	PRINTFORMDW 「嗯……我明白了。」
+	PRINTFORMDW 兔子面无表情地又记了一笔。
+	PRINTFORMDW 「您对我们服务的改进有什么建议吗？」
+	PRINTFORMDL
+	PRINTFORMDL [0] 没有建议，这样挺好
+	PRINTFORMDL [1] 不如先把我花钱买的东西给我
+	PRINTFORMDL [2] 漏送的话能不能退款？
+	SIF !LOCAL
+		PRINTFORMDL [3] 我想和兔子们做爱
+	$LOOP4
+	INPUT
+	SELECTCASE RESULT
+		CASE 0
+			PRINTFORMDW 说真的，艺术不该被干涉。兔子们做自己就好。
+			PRINTFORMDW 「做……自己……」
+		CASE 1
+			PRINTFORMDW 一项\@ CFLAG:53:K53C_RFS_DELIVERIES_RECEIVED ?几乎没什么服务 # 完全没有服务\@可言的业务，她居然还来问改进建议，一定是在开玩笑。
+			PRINTFORMDW 明明承诺过每天送货。为什么她不先把基础做好，反倒做起这种调查来了？
+			PRINTFORMDW 「先……做好……基础……」
+		CASE 2
+			PRINTFORMDW 没能送货就该退钱，这是最基本的礼貌，可你连一日元都没拿回来。
+			PRINTFORMDW 要是兔子们连这点都做不到，你还不如去找别家。
+			PRINTFORMDW 「提供……退款……」
+		CASE 3
+			SIF LOCAL
+				GOTO LOOP4
+			LOCAL = 1
+			GOTO SEXRABBITS
+		CASEELSE
+			GOTO LOOP4
+	ENDSELECT
+	$SURVEYEND
+	PRINTFORMDW 又记了一笔后，兔子收起笔，抬头看你，推了推眼镜。
+	PRINTFORMDW 「感谢配合，我已收到您的评价。将由管理层处理。」
+	PRINTFORMDW 也就是说兔子们真会听你的反馈吗？
+	PRINTFORMDW 「将由管理层处理。」
+	PRINTFORMDW 说完这句一模一样的话，兔子鞠了一躬，转身迈着僵硬却利落的步子走了。
+	PRINTFORMDW ……你可不打算屏息以待。
+	RETURN 1
+ENDIF
+LOCAL = 0
+PRINTFORMDW 你听见敲门声……
+
+cStart = 1 + (CFLAG:53:K53C_RFS_LOCATION - 1) * 100
+cEnd = 99 + (CFLAG:53:K53C_RFS_LOCATION - 1) * 100
+SpotArray = 0
+FOR LOCAL, cStart, cEND
+	SpotID = GATHERING_SPOT(LOCAL, 1)
+	SIF SpotID
+		GatheringSpots:(SpotArray++) = SpotID
+NEXT
+
+DO
+	SelectedSubmap = GatheringSpots:(RAND:10)
+	SIF SelectedSubmap
+		BREAK
+LOOP 1
+
+FOR LOCAL,0,15
+	LOCAL:1 = 8 + TALENT:53:採集Lv * 4 + ABL:53:教養 * 3 + TFLAG:幸運補正 * 15
+	IF TALENT:53:恋慕
+		LOCAL:1 = LOCAL:1*3
+	ELSEIF IS_FALLEN(53)
+		LOCAL:1 = LOCAL:1*2
+	ENDIF
+	CALL Gathering_Drawing(SelectedSubmap, LOCAL:1)
+	ItemFound = RESULT:0
+	QuantityFound = RESULT:1
+	SIF QuantityFound
+		BREAK
+NEXT
+IF !QuantityFound
+	$FAIL
+	IF !ITEM:奇跡之石 && GETBIT(FLAG_DAILY_EV23, 0) && MONEY >= DAILY_EV23_ミラダ_安値 && !RAND:20
+		SETBIT FLAG_DAILY_EV23, 0
+		SETBIT FLAG_DAILY_EV23, 4
+		FLAG_DAILY_EV23_販売員 = 2
+		CALL PRINT_IMAGE_EV23("服_通常")
+		PRINTFORMDW 是那只可爱的兔耳推销员，兔耳还一晃一晃的！
+		PRINTFORMD 「您好！我代表
+		CALL COLORMESSAGE("兔子采集服务", C_YELLOW, 0, 1)
+		PRINTFORMDW 而来！我给您找到了一笔大买卖！」
+		PRINTFORMD 「您猜是什么？是一桩罕见得难以置信的优惠，
+		CALL COLORMESSAGE("独占色欲的米拉达千年石", C_D_PINK, 0, 1)
+		PRINTFORMDW !」
+		PRINTFORMD 「现在，仅限这一次特惠，只要
+		CALL COLORMESSAGE("半价", C_RED, 0, 1)
+		PRINTFORMDW !!」
+		PRINTFORMDW 你问，这里不是采集服务吗？
+		CALL PRINT_IMAGE_EV23("服_笑顔")
+		PRINTFORMDW 「呼呼，您是说这种好事可不是随处都有的吧？一点没错，亲爱的顾客！」
+		PRINTFORMD 「这是一件
+		CALL COLORMESSAGE("奇迹般的产品", C_YELLOW, 0, 1)
+		PRINTFORMDW ，能让您一步直达终点！」
+		PRINTFORMDW 「而且它连内向的人都适用！知道那个漂亮姑娘心里想着您，您就能信心十足地把她抱上床！」
+		PRINTFORMD 「所以，请务必抓紧把握这次
+		CALL COLORMESSAGE("千载难逢的机会", C_RED, 0, 1)
+		PRINTFORMDW ，错过就不再有！这样的机会您可能再也遇不上了！」
+		PRINTFORMDW 她眼睛闪闪发亮地凑近过来……
+		PRINTFORMD 「现在正是您入手
+		CALL COLORMESSAGE("独占色欲的米拉达千年石", C_D_PINK, 0, 1)
+		PRINTFORMDW !!!」
+		PRINTFORMDL
+		PRINTFORMDL  金钱：%金額表示(MONEY)% / %三桁区切(MONEY:2)%CM
+		PRINTFORMDL [0] Buy it for %金額表示(DAILY_EV23_ミラダ_安値/2)%
+		PRINTFORMDL [1] 拒绝
+		PRINTFORMDL [2] 要求退款
+		IF GETBIT(FLAG_DAILY_EV23, 4)
+			PRINTFORMDL [3] 把她按倒
+		ELSE
+			PRINTFORMDL [3] 买下来用在她身上
+		ENDIF
+		$LOOP5
+		INPUT
+		SELECTCASE RESULT
+			CASE 0
+				$BUY
+				PRINTFORMDW 「非常感谢您的购买！」
+				PRINTFORMDW 推销员抓住你的双手上下摇晃了一阵，才把石头递给你。
+				MONEY -= (DAILY_EV23_ミラダ_安値/2)
+				CALL GET_ITEM("奇跡之石", 1, 1)
+				PRINTFORMDW 「您觉得我们的采集服务如何？请一定给管理层留个好评！祝您度过美好的一天！」
+				PRINTFORMDW 你还没来得及回答，她就脚尖一转跑掉了……
+			CASE 1
+				$REFUSE
+				PRINTFORMDW 没东西可给就请回吧。谢绝推销。
+				PRINTFORMD 「可是，亲爱的顾客，请您想想这
+				CALL COLORMESSAGE("机会", C_RED, 0, 1)
+				PRINTFORMDW 的——」
+				PRINTFORMDW 你当着她的面关上了门。她还在不停说着，隔着门传来闷闷的声音……
+				PRINTFORMDW ……过了好一会儿她才停口走掉。
+			CASE 2
+				PRINTFORMDW 推销怎么能冒充服务。你早就付过钱给帝了，现在她必须拿出点东西来。
+				PRINTFORMDW 你这么一说，她开始冒汗，还举起双手做出安抚的手势。
+				PRINTFORMDW 「哎呀呀，亲爱的顾客，您是不是太着急了？这可是天大的便宜啊！您该往好处看嘛！」
+				PRINTFORMD 「正是如此！您不光能拿到一件了不起的产品，还能获得
+				CALL COLORMESSAGE("全新的视角", C_RED, 0, 1)
+				PRINTFORMDW 的——」
+				PRINTFORMDW 你打断了她新一轮的推销词，要求她要么给东西，要么把你付的钱退回来。
+				PRINTFORMDW 「啊……那个，嗯，因为流程上的原因，我这边办不了退款……」
+				PRINTFORMDW 换句话说，帝是拿着钱跑了，把兔子们丢在这儿自生自灭。
+				PRINTFORMDW 「另外由于人手不足，目前很难从您指定的区域采购到材料……」
+				PRINTFORMDW 换句话说，兔子们都在偷懒，唯一肯干活的只有一名推销员。
+				PRINTFORMDW 「不过！这次折扣省下的钱，应该足以补偿给您添的麻烦了！这么一想的话……」
+				PRINTFORMDW 换句话说，她拿不出别的东西。她不过是只被推出来顶罪的替罪兔。
+				PRINTFORMDW 不过，也许她还有别的办法可以补偿……
+				PRINTFORMDL
+				PRINTFORMDL  金钱：%金額表示(MONEY)% / %三桁区切(MONEY:2)%CM
+				PRINTFORMDL [0] 认了，以%金額表示(DAILY_EV23_ミラダ_安値/2)%买下
+				PRINTFORMDL [1] 要她用身体来抵
+				PRINTFORMDL [2] 赶她走
+				$LOOP6
+				INPUT
+				SELECTCASE RESULT
+					CASE 0
+						GOTO BUY
+					CASE 1
+						LOCAL = 0
+						GOTO SEX
+					CASE 2
+						GOTO REFUSE
+					CASEELSE
+						GOTO LOOP6
+				ENDSELECT
+			CASE 3
+				LOCAL = 0
+				IF GETBIT(FLAG_DAILY_EV23, 4)
+					PRINTFORMDW 她以为你不知道她其实是来干什么的吗？这大概就是兔子们没找到东西的补偿吧。
+					CALL PRINT_IMAGE_EV23("服_赤面")
+					PRINTFORMDW 「啊，亲爱的顾客，我不懂您在说什么……啊……！」
+				ELSE
+					LOCAL = 1
+					PRINTFORMDW 「非常感谢您的购买！」
+					PRINTFORMDW 推销员抓住你的双手上下摇晃了一阵，才把石头递给你。
+					MONEY -= (DAILY_EV23_ミラダ_安値/2)
+					PRINTFORMDW 「您觉得我们的采集服务如何？请一定给管理层留个好评！祝您度过——」
+					PRINTFORMDW 她要走之前，你叫她等等。这东西怎么用？
+					PRINTFORMDW 「这一点我没考虑到，请恕我失礼。」
+					PRINTFORMDW 「您一边用尽全力握住它，一边在心里想着某个人的脸……」
+					PRINTFORMDW 「然后它就会开始发光！」
+					PRINTFORMDW 你紧紧握住石头，在脑中想象眼前这位推销员的脸……石头开始发光了。
+					PRINTFORMDW 啊，原来是这么用的。
+					SETBIT FLAG_DAILY_EV23, 4
+					PRINTFORMDW 「哦哦～！感谢您立刻试用！」
+					PRINTFORMDW 「您心里想的是谁？目标是哪位大人物？博丽神社的巫女？还是那个间隙妖怪？」
+					PRINTFORMDW 「……诶？我？！……这可不行～我会挨骂的～」
+					CALL PRINT_IMAGE_EV23("服_赤面")
+					PRINTFORMDW 「等、等一下，亲爱的顾客……！啊……！」
+				ENDIF
+				$SEX
+				PRINTFORMDW 她还没来得及跑，你就把手按了上去，开始脱她的衣服。她没有反抗。
+				CALL PRINT_IMAGE_EV23("服_LOVE")
+				PRINTFORMDW 「啊，亲爱的顾客……！」
+				CALL PRINT_IMAGE_EV23("裸_LOVE")
+				PRINTFORMDW 「您太下流了……这也太大胆了……！」
+				PRINTFORMDW 你把她拉进屋里，吮着她柔嫩的粉色乳头，手指探进她的小穴，让她彻底举手投降。
+				PRINTFORMDW 「啊……轻、轻一点……！」
+				PRINTFORMDW 「啊……！嗯嗯……！啊啊啊——！啊啊啊——！」
+				PRINTFORMDW 她毫不压抑自己的声音。等你把她挑弄得浑身发烫，就把她扔到床上，掏出了肉棒。
+				IF GETBIT(FLAG_DAILY_EV23, 4)
+					PRINTFORMDW 她本来就是为这个来的吧？你问她想不想让你插进去。
+					CALL PRINT_IMAGE_EV23("裸_赤面")
+					PRINTFORMDW 「是、是的……请……我、我已经等不及了……！」
+					PRINTFORMDW 她总算说实话了。你总算让她那套花言巧语停了下来。
+				ELSE
+					LOCAL = 1
+					CALL PRINT_IMAGE_EV23("裸_赤面")
+					PRINTFORMDW 「拜、拜托了，亲爱的顾客，我……」
+					PRINTFORMDW 看来她还在做些无谓的抵抗……
+					PRINTFORMDW ……嗯？你在她脱下的衣物中发现了一样东西。
+					PRINTFORMDW 是她刚才拿的那块小石头……也就是她想卖给你的那件商品。
+					PRINTFORMDW 你把它捡起来，看向推销员，心想这东西到底管不管用……
+					PRINTFORMDW 你一握紧，它就开始发光了。
+					SETBIT FLAG_DAILY_EV23, 4
+					PRINTFORMDW 「不、不行，等等！我……！」
+					PRINTFORMDW 她的语气开始变了，你逼近时，她死死盯着你的肉棒。
+					PRINTFORMDW 你问她想不想让你把这个放进去。
+					PRINTFORMDW 「是、是的……请放进来～」
+					PRINTFORMDW 这就对了。她总算对自己诚实了。
+				ENDIF
+				PRINTFORMDW 你压到她身上，在她畏缩又呻吟的时候把肉棒送了进去。
+				LOCALS = 在试用了米拉达之石后，你陷入被上门女推销员趁着色欲混乱拐走的状态。
+				CALL SET_DOUTEILOSS_MASTER(LOCALS)
+				PRINTFORMDW 你吻住她的唇，就这样连在一起开始抽插。她闷在喉间的声音越来越绝望。
+				CALL SET_FIRSTKISS_CUSTOM(MASTER, LOCALS)
+				PRINTFORMDW 她挺起腰肢，把脸贴到你面前，和你一样只顾着沉溺于快感。
+				PRINTFORMDW 你们用尽一切方式紧紧相拥，像是要把对方吞下肚去。怎么都不够，仿佛要一直持续到永远。
+				CALL PRINT_IMAGE_EV23("裸_LOVE")
+				PRINTFORMDW 「啊啊啊……！啊啊啊啊——！啊啊啊啊啊啊————！～」
+				PRINTFORMDW 尽管如此，一切还是结束得太快——你们一同攀上顶峰，她的深处被你的精液染成了一片白。
+				CALL DIALOGUE_SEX(0,-2,0,0,1)
+				PRINTFORMDW 你抽出来时，她一动不动地躺着，整个人都脱了力。这么活泼的姑娘，耐力倒是不怎么样。
+				IF LOCAL
+					PRINTFORMDW 不过她很快就缓过神来，一醒就鼓起腮帮子冲你噘起了嘴。
+					CALL PRINT_IMAGE_EV23("裸_憤怒")
+					PRINTFORMW 「亲爱的顾客，您这样真的不行哦～？」
+					PRINTFORMW 「我生气了，您知道吗。您在听吗？」
+					CALL PRINT_IMAGE_EV23("裸_LOVE")
+					PRINTFORMW 「啊——真是的！够了！……我还得跑别家呢，您知道吧。不过就算这样，也不是说我们就再也见不到了。」
+					PRINTFORMW 「……刚才很厉害，舒服得不得了。可我不能原谅你……就是不能。」
+					PRINTFORMW 「你再说一遍。那我就原谅你。」
+					IF HAS_PENIS(MASTER)
+						PRINTFORMW 「还有，请让我用一下淋浴。我浑身都是精液的味道。」
+					ELSE
+						PRINTFORMW 「还有，请让我用一下淋浴。我浑身都是那种汁水的味道。」
+					ENDIF
+					CALL PRINT_IMAGE_EV23("服_赤面")
+					CALL HPH_PRINT("「那好吧，我得走了。你若决定再买，我会很开心HPH」", "W")
+					PRINTFORMDW 你成了这位兔妖上门推销员的炮友。
+				ELSE
+					PRINTFORMDW 不过她很快就缓过神来，害羞地把衣服穿了回去。
+					CALL PRINT_IMAGE_EV23("服_赤面")
+					CALL HPH_PRINT("「啧～……这实在太过分了，亲爱的客人……HPH」", "W")
+					CALL PRINT_IMAGE_EV23("服_LOVE")
+					PRINTFORMW 「……我改天再来，好吗？」
+					PRINTFORMDW 她还有活要干，匆忙告辞，临走前又给了你一个吻。
+				ENDIF
+			CASEELSE
+				GOTO LOOP5
+		ENDSELECT
+	ELSEIF RAND:100 < CFLAG:53:K53C_RFS_RABBIT_SEX || (CFLAG:53:K53C_RFS_RABBIT_SEX > 0 && !RAND:10)
+		PRINTFORMDW 门外站着一只兔子，两手空空……
+		CALL K53_RFS_SEX_GREETING
+		PRINTFORMDL
+		PRINTFORMDL [0] 把她带进屋
+		PRINTFORMDL [1] 拒绝
+		$LOOP7
+		INPUT
+		SELECTCASE RESULT
+			CASE 0
+				CALL K53_RFS_RABBIT_SEX
+			CASE 1
+				PRINTFORMDW 现在不太方便，谢谢。你送走了那只失望的兔子。
+			CASEELSE
+				GOTO LOOP7
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:12
+			CASE 0
+				PRINTFORMDW 门外站着一只兔子，满脸笑容。
+				PRINTFORMDW 「%SPLIT_G(@"尊敬的顾客您好！很遗憾地通知您，兔子采集服务今天没能为您找到任何东西！:您好，我是兔子采集服务的！对不起，今天没有东西给您！:您好！今天我们什么都没找到。对不起！")%」
+				PRINTFORMDW 既然这样那也没办法。那总该退款吧？
+				PRINTFORMDW 「%SPLIT_G(@"……不行。:不行！:抱歉，我不能多说！还有活要干！拜拜——！～:这事请找管理层！拜～！")%」
+				PRINTFORMDW 兔子跑掉了……
+			CASE 1
+				PRINTFORMDW 门外一只兔子正跪在地上土下座，身子剧烈地发着抖。
+				PRINTFORMDW 「非、非常非常抱歉地通知您，我、我们今天没能为您找到任、任何材料，尊、尊敬的顾客！」
+				PRINTFORMDW 「对不起！真的真的对不起！请原谅我————！」
+				PRINTFORMDW 她号啕大哭到浑身抽搐，身下积起了一滩眼泪。你试着安慰她……
+				PRINTFORMDW 「呜啊啊啊啊啊啊—————！」
+				PRINTFORMDW 过了好一阵她才平复到能回家。你看着她抽噎着走了。
+				PRINTFORMDW ……等等，她不是该给你退款吗？
+			CASE 2
+				SIF !IS_MET_ENABLED(27)
+					GOTO FAIL
+				PRINTFORMDW 你一开门，发现门外放着兔子采集服务的一封信。
+		        PRINTFORMDL 上面写着：
+				IF !RAND:2
+					CALL CHARA_TEXT(27,@"\@ ABL:27:教養 > 2 ?抱歉，我们什么都没找到。#不、不好意思。我、我们什么都没找、找到。\@","l")
+					CALL CHARA_TEXT(27,@"\@ ABL:27:教養 > 2 ?我们实在太不中用了，您还是退订去找虫子服务吧。#我、我们太菜了。你、你该退、退订去用虫、虫子服务。\@","l")
+				ELSE
+					CALL CHARA_TEXT(27,@"\@ ABL:27:教養 > 2 ?今天没有货！我们骗了你！哈哈！#今、今天没货。我、我们骗你。哈哈。\@","l")
+				ENDIF
+				IF ABL:27:教養 > 2
+					CALL CHARA_TEXT(27,@"-帝","w")
+				ELSE
+					CALL CHARA_TEXT(27,@"-\@ !RAND:10 ?Usa！#阿帝\@","w")
+				ENDIF
+				PRINTFORMDW ……这不是帝的笔迹。
+			CASE 3
+				PRINTFORMDW 可你一开门，外头一个人也没有。是你的错觉吗？
+				PRINTFORMDW ……看来兔子采集服务今天忘了送货。
+			CASE 4
+				PRINTFORMDW 门外站着兔子采集服务的一只兔子。
+				PRINTFORMDW 「您好！我是来收材料的。」
+				PRINTFORMDW 不该是她给你材料吗？
+				PRINTFORMDW 「天哪，当然不是！是您把材料交给我们，我们再谈价钱。说好的就是这样！」
+				PRINTFORMDW 你很确定这不对，可你一开口，兔子就急了。
+				PRINTFORMDW 「您可别想骗我，%PRINT_MALE("先生:女士", MASTER)%！我们可是公平交易，没想到您居然两手空空就来了！」
+				PRINTFORMDW 「那我一刻也不多留了！祝您愉快，%PRINT_MALE("先生:女士", MASTER)%！」
+				PRINTFORMDW 兔子气呼呼地走了……
+			CASE 5
+				PRINTFORMDW 门外站着兔子采集服务的一只兔子。你问她有没有带材料来。
+				PRINTFORMDW 「什么？」
+				PRINTFORMDW ……你又问了一遍她有没有材料给你。
+				PRINTFORMDW 「什么？！」
+				PRINTFORMDW 你又问——
+				PRINTFORMDW 「麻烦您大声点，我这只耳朵有点背！」
+				PRINTFORMDW 你大声问她到底有没有材料给你？！
+				PRINTFORMDW 「哦，材料啊！是是是，那个啊。没有，我没带。」
+				PRINTFORMDW 「那么，聊得很愉快，再见！」
+				PRINTFORMDW 兔子跑掉了……
+			CASE 6
+				PRINTFORMDW 门外站着兔子采集服务的一只兔子。你问她有没有——
+				PRINTFORMDW 「嘘。」
+				PRINTFORMDW 兔子把一根手指按在唇上，四下张望了一番，然后凑过来塞给你一张名片。
+				PRINTFORMDW 接着她跑掉了……你看了看那张名片。
+				PRINTFORMDW ……%SPLIT_G(@"是一张室内装修的名片……？:看来这只兔子是个律师。你差点想去光顾，毕竟你八成是被骗了……:「送货兔」……话说回来，她这差事当得也不怎么样。:是一张外界公寓楼的售房广告。这也是诈骗吗……？:看来她是位牙医。为什么要这么神秘……？")%
+			CASE 7
+				PRINTFORMDW 门外站着一只兔子，站得笔直笔直的。
+				PRINTFORMDW 「立正！兔子采集服务今天不提供材料！」
+				PRINTFORMDW 那可真遗憾。你问她能不能说说原因。
+				PRINTFORMDW 「是这样的，%SPLIT_G(@"我忘了去采集:我跑去睡午觉了:老板还没给我发工资:出于经济原因:我觉得太无聊就不干了:我找到了特别棒的东西，想自己留着:我决定罢工了")%！」
+				PRINTFORMDW ……那能退款吗？
+				PRINTFORMDW 「%SPLIT_G(@"不行！:失陪，我得走了！:让我去问问管理层！:严格来说嘛，嗯，不行！")%」
+				PRINTFORMDW 兔子跑掉了……
+			CASE 8
+				PRINTFORMDW 门外站着一只兔子，手里抱着一个鼓鼓囊囊的竹叶包。
+				PRINTFORMDW 「我是兔子采集服务的。对不起，我们没能找到任何材料！」
+				PRINTFORMDW 你指了指她抱着的东西。那又是什么？
+				PRINTFORMDW 「%SPLIT_G(@"这些是我找到、想自己留着的材料！:……这是我的午饭。我、我吃朱砂的。:哦，这是……别人的材料！对！:这些是帝姐吩咐我要保密的材料！:哦，这些只是帝姐说太贵重、不能交出去的宝石！:什么是什么？")%」
+				PRINTFORMDW 「.........」
+				PRINTFORMDW 被你的眼神吓到，兔子跑掉了……
+			CASE 9
+				PRINTFORMDW 门外站着一只身穿僧衣、挂着念珠的兔子。
+				PRINTFORMDW 「向您问安。我来自兔子采集服务。」
+				PRINTFORMDW 你忍不住注意到她身上一样材料都没带……
+				PRINTFORMDW 「您想从物质中求得幸福吗？您早晚会明白这有多愚蠢。」
+				PRINTFORMDW 「与其追逐无常之物，不如静心冥想来磨练自己的心性，您说呢？」
+				PRINTFORMDW 兔子带着安详而慈悲的微笑向你张开双臂。
+				PRINTFORMDW 「放下您的财物，过简朴的生活。把它们都交给我们，这样您在追求精神的路上就不会分心了！」
+				PRINTFORMDW 你关上门，等她自己走掉。
+			CASE 10
+				PRINTFORMDW 门外站着一只兔子。她给你带来了材料！
+				PRINTFORMDW ……等等，这个包裹%SPLIT_G(@"是空的:装满了石头:里面是张欠条:装着一封没写名字的情书:全是树叶:全是水:只有啃了一半的植物茎")%。
+				PRINTFORMDW 你一抬头，兔子已经跑远了……
+			CASE 11
+				PRINTFORMDW 门外站着一只兔子。她给你带来了材料！
+				PRINTFORMDW 包裹里装着一些%SPLIT_G(@"朱砂:苦根:凤凰尾:曼德拉草:恶之花乳胶")%……等等。
+				PRINTFORMDW 这不是软糖吗……？材料是假的！
+				PRINTFORMDW 你一抬头，兔子已经跑远了……
+		ENDSELECT
+	ENDIF
+ELSE
+	CFLAG:53:K53C_RFS_DELIVERIES_RECEIVED++
+	LOCALS = %ITEMNAME:(ItemFound)%
+	IF RAND:100 < CFLAG:53:K53C_RFS_RABBIT_SEX || (CFLAG:53:K53C_RFS_RABBIT_SEX > 0 && !RAND:10)
+		PRINTFORMDW 门外站着一只兔子，她给你带来了材料！
+		CALL K53_RFS_SEX_GREETING
+		PRINTFORMDL
+		PRINTFORMDL [0] 把她带进屋
+		PRINTFORMDL [1] 拒绝
+		$LOOP8
+		INPUT
+		SELECTCASE RESULT
+			CASE 0
+				CALL K53_RFS_RABBIT_SEX
+			CASE 1
+				PRINTFORMDW 现在不太方便，谢谢。你收下材料，送走了那只失望的兔子。
+			CASEELSE
+				GOTO LOOP8
+		ENDSELECT
+	ELSEIF IS_MET_ENABLED(52) && !RAND:20
+		PRINTFORMDW 铃仙在门外，她给你带来了材料！她看起来有点不高兴……
+	ELSEIF !RAND:20
+		PRINTFORMDW 帝在门外，她给你带来了材料！
+	ELSEIF !RAND:20 && IS_MET_ENABLED(27)
+		PRINTFORMDW 门外站着一只兔子。她给你带来了材料！
+		PRINTFORMDW 可就在她要交给你之前……
+		CALL CHARA_TEXT(27,@"「呀啊啊——！」","w")
+		PRINTFORMDW 莉格露飞了过来，一脚踹在她的%SPLIT_G(@"后背:脖子:后脑勺")%上，把她踹倒在地，随后扑了上去。
+		CALL CHARA_TEXT(27,@"「%SPLIT_G(@"敢来抢我的生意是吧？！:别再抢我的生意了，你……！:你老大在哪儿？！我这就去撂倒她！:以为能从我这儿偷东西？！想尝尝这个吗？！:那是你从我这儿偷走的，你这骗子兔子！:把我的虫子找到的材料还给我！还给我！")%」","w")
+		PRINTFORMDW 莉格露的拳头如雨点般落在那只可怜的兔子身上，她躺在下面只能用胳膊护住脸……
+		PRINTFORMDW 你默默捡起掉在地上的包裹，回了屋。
+	ELSEIF !RAND:30
+		PRINTFORMDW %SPLIT_G(@"门外站着古戈尔普勒克斯只兔子。它们:门外站着 10^12431 只兔子。它们:门外站着一只长着上百张尖叫面孔的兔子，每张脸都像你认识的人。它:门外站着一只和摩天大楼一样高的兔子。她:门外站着一百只脸上只有一个漆黑空洞的兔子。它们:门外站着一只长着帝的脸的巨型蜗牛。她:门外站着一只兔子形状的巨型机器人。它:门外站着一根会说话的巨型胡萝卜。它")%给你带来了材料！
+		PRINTFORMDL
+		PRINTFORMDW .........
+		PRINTFORMDW 你醒了过来。真是个奇怪的梦……
+		PRINTFORMDW 门口传来了敲门声……
+		PRINTFORMDW 门外站着一只兔子。她给你带来了材料！
+	ELSE
+		PRINTFORMDW %SPLIT_G(@"一群兔子:一队兔子:一伙兔子:一对兔子:三只兔子:大约十几只兔子:一只骑在另一只更大的兔子背上的兔子:一队戴着丛林帽的兔子大军:一只母兔和一大群小兔崽子:三只胸部大得晃眼的兔子:一小群兔子:一大群兔子:一支兔子探险队:一架兔子叠的罗汉:帝带着一群兔子:一小群兔子:一对老是回头张望、神经兮兮的兔子:一帮全都举着长刀的兔子:一群醉醺醺的兔子:五只兔子和一只伪装得很拙劣的狸猫:一群看起来很累的兔子:一群友好的兔子:一群百无聊赖的兔子:三个戴着假兔耳的人类女孩:一群戴着假胡子和礼帽的兔子绅士俱乐部:十三只兔子:一只骑在狗背上的兔子:一群兔子:几只兔子:几只兔子")%在门外。它们给你带来了材料！
+	ENDIF
+	PRINTFORMDL
+	CALL GET_ITEM(LOCALS, QuantityFound, 2)
+ENDIF
+PRINTFORMDL
+
+@K53_RFS_SEX_GREETING
+IF CFLAG:53:K53C_RFS_RABBIT_SEX < 6
+	PRINTFORMDW 她凑过来对你耳语……
+	PRINTFORMDW 「我听%SPLIT_G(@"调查问卷的姑娘提起过你:你喜欢兔子:你很会和兔子相处:你在某些方面挺有一套:你对我们的业务有些建议:你想要点额外服务")%……」
+	PRINTFORMDW 她嘴角慢慢绽开一抹坏笑。她是在暗示什么。
+ELSE
+	SELECTCASE RAND:12
+		CASE 0
+			PRINTFORMDW 「嗯，你知道吗，这里还有别的东西可以采哦%UNICODE(0x2764)%」
+			PRINTFORMDW 兔子撩起裙子，露出了没穿内裤的下身……
+			PRINTFORMDW 确实，那地方看起来很有开采价值。也许你该深入探一探。
+		CASE 1
+			IF HAS_PENIS(MASTER)
+				PRINTFORMDW 「我去找硬木了，可怎么都找不到。说不定这里面就有？%UNICODE(0x2764)%」
+				PRINTFORMDW 兔子走上前，把手按在你的胯间……
+			ELSE
+				PRINTFORMDW 「我去找新鲜牛奶了，可怎么都找不到。说不定这里面就有？%UNICODE(0x2764)%」
+				PRINTFORMDW 兔子走上前，把手按在你的胸部……
+			ENDIF
+		CASE 2
+			PRINTFORMDW 「那个，我也能在这一带采一采吗？%UNICODE(0x2764)%」
+			PRINTFORMDW 兔子走上前，把手按在你的胯间……
+		CASE 3
+			PRINTFORMDW 兔子贴到你身侧，把胸口压在你身上……
+			PRINTFORMDW 「嗯，我们进去吧？%UNICODE(0x2764)%」
+		CASE 4
+			PRINTFORMDW 兔子指了指你的胯间，又%SPLIT_G(@"指了指她自己:朝你屋里指了指")%。
+			PRINTFORMDW 她的眼神在问你一个问题……
+		CASE 5
+			PRINTFORMDW 「做爱？」
+			PRINTFORMDW 兔子问了你一个简单的问题……
+		CASE 6
+			PRINTFORMDW 「那么，你要请我进去吗？」
+			PRINTFORMDW 兔子朝你笑了笑……
+		CASE 7
+			PRINTFORMDW 「那么，我能进去吗？」
+			PRINTFORMDW 兔子朝你笑了笑……
+		CASE 8
+			PRINTFORMDW 「你忙吗？」
+			PRINTFORMDW 兔子朝你笑了笑……
+		CASE 9
+			PRINTFORMDW 「嘿……我现在正发情呢%UNICODE(0x2764)%%UNICODE(0x2764)%」
+			PRINTFORMDW 兔子贴着你的胳膊，脸红得厉害……
+		CASE 10
+			PRINTFORMDW 「我现在有点空闲哦……%UNICODE(0x2764)%」
+			PRINTFORMDW 兔子羞答答地看了你一眼……
+		CASE 11
+			PRINTFORMDW 「拜托，让我进去嘛！你知道我是来干什么的！」
+			PRINTFORMDW 兔子缠得相当起劲……
+	ENDSELECT
+ENDIF
+
+@K53_RFS_RABBIT_SEX
+CFLAG:53:K53C_RFS_RABBIT_SEX++
+PRINTFORMDW %SPLIT_G(@"早上就该活动活动筋骨。:正需要好好热个身。:有只漂亮的兔子上门，这一天就完美了。:看来今天的早餐是兔子。:有这么可爱的兔子大清早上门，谁还会不高兴？")%
+PRINTFORMDW 「%SPLIT_G(@"哈哈，我就知道你会高兴见我:来嘛来嘛，快点:快一点，我赶时间:我、我有点紧张……:嘿嘿:你那眼神有点危险啊:我不会让你付抚养费的，尽管来吧……:帮我把这个脱掉好吗？:让我来帮你脱:床不错嘛……弄乱它吧:啊，你已经开始了？！:这次慢一点:啊～啊，让我先把裙子脱了！:对我温柔点:我就交给你了:别把我弄坏，我很脆弱:嗯哼～")%%UNICODE(0x2764)%」
+SELECTCASE RAND:2
+	CASE 0
+		PRINTFORMDW 「%SPLIT_G(@"嗯～……啊——，就是那里:啊，别弄那儿:就那儿，就那儿:你的手——啊——～:嗯嗯，继续嘛……:啊啊啊，你在摸哪里啊")%%UNICODE(0x2764)%」
+		PRINTFORMD 「
+		LOCAL = 0
+		FOR LOCAL, 0, RAND:6
+			PRINTFORMD %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%UNICODE(0x2764)%:")% 
+		NEXT
+		PRINTFORMDW %MOAN_CN("m",3,RAND(2,4))%...%UNICODE(0x2764)%」
+		CALL DIALOGUE_SEX(0,-2,1,0,-1)
+	CASE 1
+		PRINTFORMDW 「%SPLIT_G(@"来，把这个脱掉……:我就不客气了:来，让我来:我现在嘴里想含点东西:让我尝尝这里:味道有点冲……尝起来怎么样？")%%UNICODE(0x2764)%」
+		PRINTFORMD 「
+		LOCAL = 0
+		FOR LOCAL, 0, RAND:7
+			PRINTFORMD %SPLIT_G(@"%FSYN_CN("嘴唇闷音")%:%RANDKISS_CN("吸")%")%...%SPLIT_G(@"%UNICODE(0x2764)%:")% 
+		NEXT
+		PRINTFORMDW %SPLIT_G(@"%FSYN_CN("嘴唇闷音")%:%RANDKISS_CN("吸")%")%...%UNICODE(0x2764)%」
+		CALL DIALOGUE_SEX(0,-2,0,2,-1)
+ENDSELECT
+PRINTFORMDW 「%SPLIT_G(@"啊……:呼啊……:哈啊……:嗯……:哦……:嗯……？:啊……")%」
+SIF HAS_PENIS(MASTER)
+	PRINTFORMDW 「%SPLIT_G(@"啊啊，你这就插进来了？！:好……进来吧%UNICODE(0x2764)%:好了，这下要动真格了%UNICODE(0x2764)%:等等……我想让它进来%UNICODE(0x2764)%:别再绕弯子了，快点%UNICODE(0x2764)%:啊……进来了……！:快点，我等不及了……！:我想让它进来……快点插进来……！:这次让我在上面……%UNICODE(0x2764)%:在我上面做吧……%UNICODE(0x2764)%:过来……我准备好了%UNICODE(0x2764)%:我想要它进这里……求你了……%UNICODE(0x2764)%:来嘛，插进来……别让我求你……:就放这儿吧……%UNICODE(0x2764)%")%」
+LOCAL = 0
+PRINTFORMD 「
+FOR LOCAL, 0, RAND:6
+	PRINTFORMD %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%UNICODE(0x2764)%:")% 
+NEXT
+PRINTFORMDW %MOAN_CN("m",3,RAND(2,4))%...%UNICODE(0x2764)%」
+LOCAL = 0
+PRINTFORMD 「
+FOR LOCAL, 0, RAND:6
+	PRINTFORMD %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%UNICODE(0x2764)%:")%%SPLIT_G(@"%UNICODE(0x2764)%:")% 
+NEXT
+PRINTFORMDW %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%UNICODE(0x2764)%:")%%UNICODE(0x2764)%」
+LOCAL = 0
+PRINTFORMD 「
+FOR LOCAL, 0, RAND:6
+	PRINTFORMD %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%UNICODE(0x2764)%:")%%SPLIT_G(@"%UNICODE(0x2764)%:")%%SPLIT_G(@"%UNICODE(0x2764)%:")% 
+NEXT
+PRINTFORMDW %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%UNICODE(0x2764)%:")%%SPLIT_G(@"%UNICODE(0x2764)%:")%%UNICODE(0x2764)%」
+PRINTFORMDW 「%SLUR("啊啊啊啊啊",-2)%———！～」
+CALL DIALOGUE_SEX(0,-2,0,0,1)
+PRINTFORMDL
+PRINTFORMDW .........
+PRINTFORMDW %SPLIT_G(@"缓过劲来:你筋疲力尽:她的力气用尽:高潮退去、她恢复了过来:你完事了:她喘匀了气")%之后，兔子%SPLIT_G(@"准备离开:朝门外走去:往屋外走去")%。
+PRINTFORMDW 「%SPLIT_G(@"我还会再来:下次见:我会回来的:不错嘛，不错嘛:回头见:拜拜～:嘛，还行吧:诶嘿嘿，谢谢你陪我开心:谢谢你的款待:又是辛苦工作的一天:谢啦，我很开心:下次见:拜——～:下次也要好好疼我哦？")%%UNICODE(0x2764)%」
+PRINTFORMDW %SPLIT_G(@"你目送她离开:她走路的姿势有点怪:她跑不动了，只能慢慢走:她蹦蹦跳跳地走了:她哼着小曲走了:她张开双臂跑着，一路上笑个不停:她走了几步便回头看了你好几次:她满脸通红地一溜烟跑了:她欢快地蹦跳着离开了")%……
+
+@K53_RFS_CALCULATE_PRICE(Charisma=0)
+#FUNCTION
+#DIM DYNAMIC Price
+#DIM DYNAMIC Charisma
+Price = 10000
+SIF TALENT:53:恋人
+	Price = Price / 2
+SIF MARK:53:反発刻印 > 0
+	Price = Price * MARK:53:反発刻印 + 1
+SIF Charisma
+	Price = Price / 200
+RETURNF Price
+
+@K53_RFS_SUBSCRIBE
+#DIM DYNAMIC RFS_COST
+#DIM DYNAMIC RFS_COST_CM
+IF CFLAG:53:K53C_RFS_LOCATION
+	PRINTFORMDL
+	PRINTFORMDW 与兔子采集服务的合约已经到期。
+	PRINTFORMDW 要申请续约吗？
+	PRINTFORMDL  金钱：%金額表示(MONEY)% / %三桁区切(MONEY:2)%CM
+	RFS_COST = K53_RFS_CALCULATE_PRICE()
+	RFS_COST_CM = K53_RFS_CALCULATE_PRICE(1)
+	PRINTFORMDL
+	IF MONEY < K53_RFS_CALCULATE_PRICE()
+		SETCOLOR 50,50,50
+		PRINTFORML [X] 续费 %金額表示(RFS_COST)%
+		CALL SET_KOJO_COLOR(53)
+	ELSE
+		PRINTFORMDL [0] 用%金額表示(RFS_COST)%续费
+	ENDIF
+	IF MONEY:2 < K53_RFS_CALCULATE_PRICE(1)
+		SETCOLOR 50,50,50
+		PRINTFORML [X] 以%三桁区切(RFS_COST_CM)%CM续约
+		CALL SET_KOJO_COLOR(53)
+	ELSE
+		PRINTFORMDL [1] 以%三桁区切(RFS_COST_CM)%CM续约
+	ENDIF
+	PRINTFORMDL [2] 取消
+	$LOOP
+	INPUT
+	SELECTCASE RESULT
+		CASE 0
+			SIF MONEY < K53_RFS_CALCULATE_PRICE()
+				GOTO LOOP
+			CALL PAY_MONEY_YEN(RFS_COST, 2)
+		CASE 1
+			SIF MONEY:2 < K53_RFS_CALCULATE_PRICE(1)
+				GOTO LOOP
+			CALL PAY_MONEY_CM(RFS_COST_CM, 2)
+		CASE 2
+			CFLAG:53:K53C_RFS_LOCATION = 0
+			RETURN -1
+		CASEELSE
+			GOTO LOOP
+	ENDSELECT
+	PRINTFORMDW 合约已续签。
+	PRINTFORMDL
+	PRINTFORMDL 你目前正在从%GET_MAPNAME(CFLAG:53:K53C_RFS_LOCATION - 1)%收取材料。
+	PRINTFORMDW 想更换地点的话，请和帝说。
+ENDIF
+
+@K53_RCS
+#DIM DYNAMIC nCleanPrice = 2000, 8
+CALL SET_KOJO_COLOR(53)
+IF TALENT:53:恋人
+	nCleanPrice:0 /= 2
+	nCleanPrice:1 /= 2
+ENDIF
+PRINTFORMDL
+IF FIRSTTIME("TewiCleaningService",0,53)
+	PRINTFORMW 「打扫卫生很无聊吧？～」
+	PRINTFORMW 「人多好办事，你运气不错，我们兔子可多的是！」
+	PRINTFORMW 「我们帮您把整片区域打扫干净，您什么都不用干，价格还便宜！您觉得怎么样？」
+ELSE
+	PRINTFORMDL 要请兔子们打扫%GET_MAPNAME(MAIN_MAP)%吗？
+ENDIF
+PRINTFORMDL
+PRINTFORMDL  金钱：%金額表示(MONEY)% / %三桁区切(MONEY:2)%CM
+IF MONEY < nCleanPrice:0
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 支付 %金額表示(nCleanPrice:0)%
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [0] 支付 %金額表示(nCleanPrice:0)%
+ENDIF
+IF MONEY:2 < nCleanPrice:1
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 支付 %三桁区切(nCleanPrice:1)%CM
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [1] 支付 %三桁区切(nCleanPrice:1)%CM
+ENDIF
+PRINTFORMDL [2] 不用了
+$LOOP
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		SIF MONEY < nCleanPrice:0
+			GOTO LOOP
+		CALL PAY_MONEY_YEN(nCleanPrice:0, 2)
+	CASE 1
+		SIF MONEY:2 < nCleanPrice:1
+			GOTO LOOP
+		CALL PAY_MONEY_CM(nCleanPrice:1, 2)
+	CASE 2
+		RETURN -1
+	CASEELSE
+		GOTO LOOP
+ENDSELECT
+PRINTFORMW 「太好了！我们明天之前就搞定！」
+TCVAR:K53TC_RABBIT_CLEANING_SERVICE = 1
+RETURN 1
+
+@K53_RWS
+#DIM DYNAMIC nWaterPrice = 10000, 50
+CALL SET_KOJO_COLOR(53)
+IF TALENT:53:恋人
+	nWaterPrice:0 /= 2
+	nWaterPrice:1 /= 2
+ELSE
+	nWaterPrice:0 = DIVIDE(nWaterPrice:0, 135)
+	nWaterPrice:1 = DIVIDE(nWaterPrice:1, 135)
+ENDIF
+PRINTFORMDL
+IF FIRSTTIME("TewiWateringService",0,53)
+	PRINTFORMW 「厌倦了手动给菜园或农田浇水？这些活我们全包了，价格还便宜！」
+	PRINTFORMW 「我们纤细又勤快的兔子园艺师会帮您腾出工夫，让您坐着等收成就行！」
+	PRINTFORMW 「省下来的时间会更加宝贵！有兴趣和我们签约吗？」
+ELSE
+	PRINTFORMDL 要请兔子们为这个月的菜园浇水吗？
+ENDIF
+PRINTFORMDL
+PRINTFORMDL  金钱：%金額表示(MONEY)% / %三桁区切(MONEY:2)%CM
+IF MONEY < nWaterPrice:0
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 支付 %金額表示(nWaterPrice:0)%
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [0] 支付 %金額表示(nWaterPrice:0)%
+ENDIF
+IF MONEY:2 < nWaterPrice:1
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 支付 %三桁区切(nWaterPrice:1)%CM
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [1] 支付 %三桁区切(nWaterPrice:1)%CM
+ENDIF
+PRINTFORMDL [2] 不用了
+$LOOP
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		SIF MONEY < nWaterPrice:0
+			GOTO LOOP
+		CALL PAY_MONEY_YEN(nWaterPrice:0, 2)
+	CASE 1
+		SIF MONEY:2 < nWaterPrice:1
+			GOTO LOOP
+		CALL PAY_MONEY_CM(nWaterPrice:1, 2)
+	CASE 2
+		RETURN -1
+	CASEELSE
+		GOTO LOOP
+ENDSELECT
+PRINTFORMW 「好，就这么定了。我们不会让您失望的！」
+PRINTFORMW 「等您睡下之后我们就会去浇水，所以看着干巴巴的也别担心。我们真的在干活！」
+FLAG:澆水代行 = 1
+RETURN 1
+
+@K53_RWS_SUBSCRIBE
+#DIM DYNAMIC nWaterPrice = 10000, 50
+SIF !FLAG:澆水代行
+	RETURN 0
+IF TALENT:53:恋人
+	nWaterPrice:0 /= 2
+	nWaterPrice:1 /= 2
+ENDIF
+PRINTFORMDL
+PRINTFORMDW 与兔子浇水服务的合约已经到期。
+PRINTFORMDW 要申请续约吗？
+PRINTFORMDL  金钱：%金額表示(MONEY)% / %三桁区切(MONEY:2)%CM
+IF MONEY < nWaterPrice:0
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 支付 %金額表示(nWaterPrice:0)%
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [0] 支付 %金額表示(nWaterPrice:0)%
+ENDIF
+IF MONEY:2 < nWaterPrice:1
+	SETCOLOR 50,50,50
+	PRINTFORML [X] 支付 %三桁区切(nWaterPrice:1)%CM
+	CALL SET_KOJO_COLOR(53)
+ELSE
+	PRINTFORMDL [1] 支付 %三桁区切(nWaterPrice:1)%CM
+ENDIF
+PRINTFORMDL [2] 不用了
+$LOOP
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		SIF MONEY < nWaterPrice:0
+			GOTO LOOP
+		CALL PAY_MONEY_YEN(nWaterPrice:0, 2)
+	CASE 1
+		SIF MONEY:2 < nWaterPrice:1
+			GOTO LOOP
+		CALL PAY_MONEY_CM(nWaterPrice:1, 2)
+	CASE 2
+		FLAG:澆水代行 = 0
+		RETURN -1
+	CASEELSE
+		GOTO LOOP
+ENDSELECT
+PRINTFORMDW 合约已续签。
+
+@K53_RWS_EVENT
+#DIM DYNAMIC TOTAL_PLOTS
+#DIM DYNAMIC CROPS_STOLEN
+#DIM DYNAMIC CARROTS_PLANTED
+#DIM DYNAMIC THEFT_COUNTER
+#DIM DYNAMIC CARROT_COUNTER
+#DIM DYNAMIC THEFT_CHANCE = 30
+#DIM DYNAMIC CARROT_CHANCE = 30
+#DIM DYNAMIC EMPTY_FIELDS
+
+SELECTCASE TFLAG:幸運補正
+	CASE IS > 4
+		THEFT_CHANCE = 100
+		CARROT_CHANCE = 10
+	CASE IS >= 0
+		THEFT_CHANCE = 40
+		CARROT_CHANCE = 20
+	CASE IS >= -4
+		THEFT_CHANCE = 20
+		CARROT_CHANCE = 40
+	CASEELSE
+		THEFT_CHANCE = 10
+		CARROT_CHANCE = 100
+ENDSELECT
+SIF !RAND:THEFT_CHANCE
+	THEFT_COUNTER = RAND:3+1
+SIF !RAND:CARROT_CHANCE
+	CARROT_COUNTER = RAND:3+1
+
+TOTAL_PLOTS = GETUNELENGTH418()
+FOR LOCAL,0,TOTAL_PLOTS
+	IF PLANT_TYPE:LOCAL && THEFT_COUNTER
+		PLANT_TYPE:LOCAL = 0
+		PLANT_DAYS:LOCAL = 0
+		PLANT_DRY:LOCAL = 1
+		PLANT_GROW:LOCAL = 0
+		THEFT_COUNTER--
+		CROPS_STOLEN++
+	ELSEIF !PLANT_TYPE:LOCAL && CARROT_COUNTER
+		PLANT_TYPE:LOCAL = 182
+		HATAKE_NAME:LOCAL = 胡萝卜
+		PLANT_DRY:LOCAL = 0
+		CARROT_COUNTER--
+		CARROTS_PLANTED++
+	ENDIF
+	SIF !PLANT_TYPE:LOCAL
+		EMPTY_FIELDS++
+NEXT
+IF EMPTY_FIELDS == TOTAL_PLOTS && TFLAG:幸運補正 == 5 && IS_FALLEN(53) && !RAND:3
+	FOR LOCAL,0,TOTAL_PLOTS
+		PLANT_TYPE:LOCAL = 182
+		HATAKE_NAME:LOCAL = 胡萝卜
+		PLANT_DRY:LOCAL = 0
+		CARROTS_PLANTED++
+	NEXT
+ENDIF
+IF CROPS_STOLEN
+	PRINTFORMDL 你的作物少\@ CROPS_STOLEN > 1 ? 了几株 # 了一株 \@。
+	PRINTFORMDL %SPLIT_G(@"菜园里散落着被啃得乱七八糟的残渣:菜园里有兔子的脚印:你在菜园里发现一只兔子。你一靠近，她就跑掉了:菜园里被挖得满是坑:菜园里被挖了个陷阱坑。你花了点时间把它填掉:有人把菜园弄得一团糟。你花了点时间收拾干净")%……
+ENDIF
+IF CARROTS_PLANTED
+	IF CARROTS_PLANTED == TOTAL_PLOTS
+		PRINTFORMDL 不知为何，空荡荡的菜园里种满了胡萝卜。
+	ELSE
+		PRINTFORMDL 你发现菜园里长出了\@ CARROTS_PLANTED > 1 ? 几根新胡萝卜 # 一根新胡萝卜\@。\@ CARROTS_PLANTED > 1 ? 之前可没有这些 # 之前可没有这个\@……
+	ENDIF
+ENDIF
+SIF CROPS_STOLEN || CARROTS_PLANTED
+	WAIT
+
+@K53_SERVICE_AFTERTRA
+IF TCVAR:K53TC_RABBIT_CLEANING_SERVICE
+	CALL D_LINE
+	PRINTFORMDW 兔子们如约上门打扫了。
+	PRINTFORMW ...
+	PRINTFORMW ......
+	PRINTFORMDW 等它们离开时，你的房间已经堆满了垃圾……
+	PRINTFORMDW 床底下、衣柜里，甚至连门外都堆着……
+	PRINTFORMDW 看来%GET_MAPNAME(MAIN_MAP)%里的垃圾全被偷懒地堆到了附近。
+	FOR LOCAL,MINROOM(),MAXROOM
+		IF LOCAL == CFLAG:MASTER:初期位置 || CAN_MOVE(CFLAG:MASTER:初期位置, LOCAL)
+			YOGORE:LOCAL += 5000
+		ELSE
+			YOGORE:LOCAL /= 4
+		ENDIF
+	NEXT
+ENDIF
+
+@M_KOJO_EGG_EVENT_K53_AFTERTRAIN_BEGIN(ARGS,ARG,ARG:1)
+CALL K53_SERVICE_AFTERTRA
+
+@M_KOJO_EGG_EVENT_K53_MONTH_CHANGE(ARGS,ARG,ARG:1)
+CALL K53_RFS_SUBSCRIBE
+CALL K53_RWS_SUBSCRIBE
+
+@M_KOJO_EGG_EVENT_K53_BEFORETRAIN_END(ARGS,ARG,ARG:1)
+SIF CFLAG:53:K53C_RFS_LOCATION
+	CALL K53_RFS_GATHER
+SIF FLAG:澆水代行
+	CALL K53_RWS_EVENT
+
+@K53_PRANK
+#DIM DYNAMIC PrankTarget
+#DIMS DYNAMIC PrankTargetName
+PRINTFORML 「%SPLIT_G(@"好啊，捉弄谁？:我们要捉弄谁呢？:你在打什么主意？:你想捉弄谁吗？")%」
+$TARGET_SELECT
+PRINTFORML
+PRINTFORMDL [0] 算了
+FOR LOCAL,1,CHARANUM
+	SIF !IS_HERE(LOCAL)
+		CONTINUE
+	SIF LOCAL == 53
+		CONTINUE
+	PRINTFORMDL [{LOCAL}] %CALLNAME:LOCAL%
+NEXT
+$LOOP
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		RETURN
+	CASE 53
+		PRINTFORML 「少得意了！我根本就不在选项里！」
+		PRINTFORMW 「掉进自己挖的坑里，那可就只有自作自受了！」
+		GOTO TARGET_SELECT
+	CASE 62
+		PRINTFORMW 「抱歉，我可不想捉弄公主大人。」
+		GOTO TARGET_SELECT
+	CASE 72
+		PRINTFORMW 「别对师傅下手，好吗？」
+		GOTO TARGET_SELECT
+	CASEELSE
+		LOCAL = RESULT
+		SIF !INRANGE(LOCAL,1,CHARANUM-1)
+			GOTO TARGET_SELECT
+		SIF !IS_HERE(LOCAL)
+			GOTO LOOP
+		IF IS_MALE(LOCAL)
+			PRINTFORMW 「我才不要。」
+			GOTO TARGET_SELECT
+		ENDIF
+		IF CFLAG:LOCAL:睡眠
+			PRINTFORMW 「她在睡觉呢，让她好好休息吧。」
+			GOTO TARGET_SELECT
+		ENDIF
+		PrankTarget = LOCAL
+		PrankTargetName '= CALLNAME:LOCAL
+ENDSELECT
+PRINTFORML 「%SPLIT_G(@"你想怎么做？:我们要对她做什么？:你有什么点子？:有计划了吗？:说说看，我们该做什么？:我们该做什么？:你想怎么做？:你的计划是什么？")%」
+$PRANK_SELECT
+PRINTFORMDL
+PRINTFORMDL [0] 换个目标
+PRINTFORMDL [1] 制造离奇场面
+PRINTFORMDL [2] 把她搬到别处
+PRINTFORMDL [3] 用越来越过分的要求把她套住
+IF GROUPMATCH(PrankTarget,91,93,158)
+		;Tojiko, Wakasagihime, and Mizuchi don't have legs.
+	PRINTFORMDL [4] 把她绑在地上
+ELSE
+	PRINTFORMDL [4] 把她的双脚绑在一起
+ENDIF
+SIF OUTROOF(CFLAG:MASTER:現在位置)
+	PRINTFORMDL [5] 把她引进陷阱坑
+PRINTFORMDL [6] 假装当场揭穿帝来救她
+IF CFLAG:53:K53C_RAPE_ASSISTANT > 0
+	SIF !CFLAG:PrankTarget:291
+		PRINTFORMDL [7] 偷走她的小裤裤
+	PRINTFORMDL [8] 把她剥个精光
+	IF ITEM:縄 && ITEM:【捕縛技能】
+		SIF GET_TARGETNUM() == 2 && !WITH_MOB() && !DATE_HITOGOMI(CFLAG:MASTER:現在位置)
+			PRINTFORMDL [9] 强奸她
+		SIF CFLAG:MASTER:現在位置 != CFLAG:MASTER:初期位置
+			PRINTFORMDL [10] 把她带回家强奸
+	ENDIF
+ENDIF
+$LOOP8
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		GOTO TARGET_SELECT
+	CASE 1
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORMW 「兔子大战～！」
+				PRINTFORMDW 帝朝你扔来一只兔子，你侧身躲开。
+				PRINTFORMDW 就在这时，一大群兔子涌了进来，把这一带淹了个遍！
+				PRINTFORMDW 你急中生智，抓起几只朝帝扔了回去，一边挪向%PrankTargetName%。
+				SELECTCASE PrankTarget
+					CASE 51
+						CALL CHARA_TEXT(51,@"「哇、哇啊！」","w")
+						PRINTFORMDW 荷取被兔子的弹幕压倒在地，最后只看得见她的背包从兔堆里冒出来。
+						CALL CHARA_TEXT(51,@"「炮火覆盖！卧倒隐蔽！哇啊啊！」","w")
+					CASE 52
+						CALL CHARA_TEXT(52,@"「什、什么？兔子？！」","w")
+						PRINTFORMDW 好几只兔子撞上铃仙的脸和胸口，把她撞倒在地。她很快就被兔群埋了……
+						CALL CHARA_TEXT(52,@"「啊啊啊，到底怎么回事？！」","w")
+					CASEELSE
+						CALL CHARA_TEXT(PrankTarget,@"「……什么——」","w")
+						PRINTFORMDW 她还没弄清怎么回事，一只兔子就砸在了%PrankTargetName%的脸上。
+						PRINTFORMDW 被夹在交火之中，她只能一边躲闪，一边看着你们俩你来我往地扔着兔子……
+				ENDSELECT
+				PRINTFORMDW 最后，你和帝一起跑掉了，只留下一脸茫然的她。
+				CFLAG:PrankTarget:同行 = 0
+				CALL GETOUT(MASTER)
+				CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+			CASE 1
+				PRINTFORMDW 你藏起来，帝一打信号，一只戴着%SPLIT_G(@"礼帽:派对尖帽:武士盔:歌舞伎面具:螺旋桨小帽:另一只更小的兔子当帽子")%的兔子蹦到她面前。
+				PRINTFORMDW 帝把它抱起来，冲到%PrankTargetName%身边塞进她怀里。
+				PRINTFORMW 「帮我拿一下这个。我待会儿来取。会给你好处的。别弄丢了。」
+				SELECTCASE PrankTarget
+					CASE 51
+						CALL CHARA_TEXT(51,@"「它为什么戴着个——」","w")
+					CASE 52
+						CALL CHARA_TEXT(52,@"「这、这是什么？兔子？」","w")
+					CASEELSE
+						CALL CHARA_TEXT(PrankTarget,@"「……什么——」","w")
+				ENDSELECT
+				PRINTFORMW 「没工夫解释。你要是告密或者坑我，我就把你当目标。说到做到！」
+				PRINTFORMDW 说完帝就一溜烟跑了。没过多久，你现身问%PrankTargetName%有没有看见帝刚从这边跑过去。
+				SELECTCASE PrankTarget
+					CASE 51
+						CALL CHARA_TEXT(51,@"「呃……没有？」","w")
+						PRINTFORMDW 她确定吗？你上前一步，用审视的目光盯着她。
+						CALL CHARA_TEXT(51,@"「……好吧，她往那边跑了！这事跟我一点关系都没有！」","w")
+						PRINTFORMDW 在你的注视下冒出了冷汗，荷取终于招了。你立刻大喊着追了过去……
+					CASE 52
+						CALL CHARA_TEXT(52,@"「嗯，看见了，可是——」","w")
+						PRINTFORMDW 不等她说完，你就大喊着追了出去……
+					CASEELSE
+						PRINTFORMDW 她一头雾水地指了个方向，你大喊着追了出去……
+				ENDSELECT
+				PRINTFORMDW 之后你绕回来偷看，正好看到%PrankTargetName%盯着怀里的兔子一脸茫然的样子。
+				PRINTFORMDW 帝偷偷跟你击了个掌，两人捂着嘴偷笑起来……
+			CASE 2
+				PRINTFORMDW 在%PrankTargetName%的注视下，一队兔子举着小小的竹枪列队走过……
+				PRINTFORMDW 走在中间的是你，端坐在兔子们拉着的板车上的王座里。经过时你望向%PrankTargetName%，朝她点了点头。
+				PRINTFORMDW 你信赖的谋士帝凑近过来，你一边朝%PrankTargetName%的方向点头，一边低声说了句什么……
+				SELECTCASE PrankTarget
+					CASE 51
+						CALL CHARA_TEXT(51,@"「哈？她在说什么？你们俩是在说我吗？！」","w")
+					CASE 52
+						CALL CHARA_TEXT(52,@"「……帝，这又是什么把戏？」","w")
+					CASEELSE
+						CALL CHARA_TEXT(PrankTarget,@"「……什么——」","w")
+				ENDSELECT
+				PRINTFORMDW 你朝她露出一个意味深长的微笑，没有回答，径自向前去了。
+				PRINTFORMDW %PrankTargetName%被留在原地，搞不清这一切到底是什么意思。你和帝一起笑了好一阵……
+			CASE 3
+				PRINTFORMW 「兔子叠罗汉！」
+				IF TALENT:MASTER:動物耳 == 2
+					IF TALENT:MASTER:体型 < -1
+						PRINTFORMDW 帝一声令下，一群兔子冲过来叠成一摞，你和帝站在最上面！
+					ELSE
+						PRINTFORMDW 帝一声令下，一群兔子冲过来叠成一摞，你在最底下，帝在最上面！
+					ENDIF
+					PRINTFORMW 「嘿嘿，我们现在比你高了！认输吧！」
+				ELSE
+					PRINTFORMDW 帝一声令下，一群兔子冲过来叠成一摞，帝在最上面！
+					IF TALENT:MASTER:体型 < -1
+						PRINTFORMW 「快上来吧！名誉兔子！」
+						PRINTFORMDW 在帝的邀请下，你和她一起爬到了罗汉梯顶端。
+						PRINTFORMW 「嘿嘿，我们现在比你高了！认输吧！」
+					ELSE
+						PRINTFORMW 「接下来是合体！兔子大剑！」
+						PRINTFORMDW 你给最底下那只兔子装上剑柄，举起整摞兔子当剑挥了起来。
+					ENDIF
+					SELECTCASE PrankTarget
+						CASE 51
+							CALL CHARA_TEXT(51,@"「这就是兔子科技啊……」","w")
+						CASE 52
+							CALL CHARA_TEXT(52,@"「……你们到底在干什么？准备开战吗？」","w")
+						CASEELSE
+							CALL CHARA_TEXT(PrankTarget,@"「……什么——」","w")
+					ENDSELECT
+				ENDIF
+				PRINTFORMDW 最后，%PrankTargetName%也不得不承认你这架罗汉梯确实了得。
+				PRINTFORMDW 兔子们心满意足地散去了，只剩下她在琢磨刚才到底有什么意义……
+		ENDSELECT
+		TALENT:53:心情 = 1
+		CALL CHANGE_CFLAG(2, 53, 40)
+		CFLAG:PrankTarget:同行 = 0
+		CALL GETOUT(MASTER)
+		CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+	CASE 2
+		PRINTFORMDW 帝一打信号，一大群白兔就把这一带淹没了！
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「哇啊啊！你们都是从哪儿冒出来的？！」","w")
+			CASE 52
+				CALL CHARA_TEXT(52,@"「哈、哈啊？兔子？！」","w")
+			CASEELSE
+				CALL CHARA_TEXT(PrankTarget,@"「……什么——」","w")
+		ENDSELECT
+		PRINTFORMDW %PrankTargetName%还没反应过来，兔子们就把她按倒，齐刷刷举过头顶抬着走了。
+		PRINTFORMD 你和帝跟在她旁边大喊，
+		PRINTFORMW 「这边！这边！」
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「兔子入侵啦！它们要绑架我！啊啊啊啊！」","w")
+			CASE 52
+				CALL CHARA_TEXT(52,@"「怎么回事？！到底怎么回事？！帝！」","w")
+			CASEELSE
+				PRINTFORMDW %PrankTargetName%惊叫出声，搞不清到底发生了什么。
+		ENDSELECT
+		PRINTFORMDW 最后她被丢在了别的地方。你和兔子们四散跑开，只剩她一人一脸茫然。
+		PRINTFORMDW 你们躲在附近，对着她的表情咯咯偷笑……
+		CALL GETOUT(MASTER)
+		CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+		CFLAG:PrankTarget:現在位置 = CFLAG:MASTER:現在位置
+		TALENT:53:心情 = 1
+		CALL CHANGE_CFLAG(2, 53, 40)
+	CASE 3
+		PRINTFORMDW 你叫住%PrankTargetName%，请她帮个重要的忙。
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「哈？好啊，什么事？」","w")
+			CASE 52
+				CALL CHARA_TEXT(52,@"「嗯？好吧……」","w")
+		ENDSELECT
+		PRINTFORMDW 她好奇地跟着你，来到帝正等着的地方——一摞高高的兔子罗汉梯顶端。
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「……这是什么工程项目吗？」","w")
+			CASE 52
+				CALL CHARA_TEXT(52,@"「……帝，这是什么？」","w")
+			CASEELSE
+				CALL CHARA_TEXT(PrankTarget,@"「……什么——」","w")
+		ENDSELECT
+		PRINTFORMW 「这是兔子罗汉梯！帮我们扶稳了，这次要叠个大的！」
+		PRINTFORMDW 你不知怎么说服了%PrankTargetName%扶住梯子，你往上抛兔子，帝则在上面摆。
+		PRINTFORMDW 与此同时，底下的兔子们开始跟%PrankTargetName%搭话……
+		PRINTFORMDW %BREAKENG(@"「%SPLIT_G(@"喂，小姐，我饿了……:能帮我把脚挪一下吗？:啊，请把你的手移开……:小心，我要歪了……")%」「%SPLIT_G(@"我背上痒……:想找人给我按按……:能帮我翻个身吗？:陪我说说话吧，我一个人好寂寞……")%」「%SPLIT_G(@"能给我讲个故事吗？:能把我跟上面那只兔子换个位置吗？:我上趟厕所，你能替我顶一会儿吗？:我想找人咨询感情问题！:猜个谜语吧！")%」「%SPLIT_G(@"我想学微积分……:能给我家孩子起个名字吗？:要不要买房子？:能借我二十八万四千文吗？:帮我送封信吧！:跟我一起踏上讨伐魔王的旅程吧！")%」")%
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「嗯，好……行，我来帮你……等等，等等……慢、慢一点！别一起说啊！」","w")
+			CASE 52
+				CALL CHARA_TEXT(52,@"「啊，好……是，我帮你就是了……哈……？等等，你想要什么？！」","w")
+		ENDSELECT
+		PRINTFORMDW 她手忙脚乱地应付着这些要求，直到整座塔倾倒、兔子们全砸到她身上，她才反应过来。
+		PRINTFORMW 「哇哦哦～！」
+		PRINTFORMDW 帝从%PrankTargetName%的头上弹开，你和兔子们一哄而散，只留她搞不清这一切到底有什么意义。
+		CFLAG:PrankTarget:同行 = 0
+		CALL GETOUT(MASTER)
+		CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+		TALENT:53:心情 = 1
+		CALL CHANGE_CFLAG(2, 53, 40)
+	CASE 4
+		IF GROUPMATCH(PrankTarget,91,93,158)
+			PRINTFORMDW 你和%PrankTargetName%说话时，帝在她身后倒了一滩胶水，你顺势把她推了进去。
+		ELSE
+			PRINTFORMDW 你和%PrankTargetName%说话时，帝悄悄绕过去，用绳子缠住了她的脚踝。
+		ENDIF
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「啊！什、什么？！」","w")
+				CALL CHARA_TEXT(51,@"「卑鄙的兔子手段！你以为这样就能困住我吗？！啊啊啊，快放开我！」","w")
+			CASE 52
+				CALL CHARA_TEXT(52,@"「哈？！什——帝！」","w")
+			CASE 93
+				CALL CHARA_TEXT(93,@"「哇啊！」","w")
+				CALL CHARA_TEXT(93,@"「……哈？我、我动不了了！」","w")
+			CASEELSE
+				CALL CHARA_TEXT(PrankTarget,@"「……什么——」","w")
+		ENDSELECT
+		PRINTFORMDW 你们俩大笑着跑开，留下她在那儿挣扎着想脱身。
+		CFLAG:PrankTarget:同行 = 0
+		CALL GETOUT(MASTER)
+		CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+		TALENT:53:心情 = 1
+		TALENT:PrankTarget:心情 = -1
+		CALL CHANGE_CFLAG(2, 53, 50)
+		CALL CHANGE_CFLAG(2, PrankTarget, -30)
+	CASE 5
+		SIF !OUTROOF(CFLAG:MASTER:現在位置)
+			GOTO LOOP8
+		PRINTFORMDW 帝早就在附近挖好了陷阱。你站好位置，朝%PrankTargetName%喊了一声……
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「什么？%SPLIT_G(@"黄瓜:尻子玉:一台稀有机器")%？！」","w")
+				CALL CHARA_TEXT(51,@"「呜耶——！」","w")
+				PRINTFORMDW 荷取轻易就中计掉进了陷阱。你和帝在坑顶看着她捂着屁股在地上打滚。
+			CASE 52
+				CALL CHARA_TEXT(52,@"「哈？让我过去？……为什么？」","w")
+				PRINTFORMW 「过来就是了，到时候你就知道了～」
+				PRINTFORMDW 铃仙狐疑地打量着你和帝，随后视线往下一沉。你们之间的地面颜色不太一样……
+				PRINTFORMDW 铃仙的脸上浮现出一丝得意的笑。
+				CALL CHARA_TEXT(52,@"「省省吧，你们俩的招数早就被我看穿了！」","w")
+				PRINTFORMDW 为了证明这点，铃仙得意地绕开了那块变色的地面……结果一脚踩进了旁边挖好的陷阱。
+				CALL CHARA_TEXT(52,@"「呀啊——！」","w")
+				PRINTFORMDW 她脚下的地面塌了下去，一路摔到了坑底。你和帝在坑顶看着她捂着屁股在地上打滚。
+				CALL CHARA_TEXT(52,@"「可恶，你们俩太过分了……！」","w")
+			CASE 66
+				CALL CHARA_TEXT(66,@"「新鲜的团子？哎呀，那我就不客气了！」","w")
+				CALL CHARA_TEXT(66,@"「哇啊！」","w")
+				PRINTFORMDW 幽幽子轻易就中计掉进了陷阱。你和帝在坑顶看着她捂着屁股在地上打滚。
+			CASEELSE
+				CALL CHARA_TEXT(PrankTarget,@"「……？」","w")
+				PRINTFORMDW 因为开口的是你而不是帝，她没那么起疑，径直走了过来。
+				CALL CHARA_TEXT(PrankTarget,@"「哇啊！」","w")
+				PRINTFORMDW 她脚下的地面塌了下去，一路摔到了坑底。你和帝在坑顶看着她捂着屁股在地上打滚。
+		ENDSELECT
+		PRINTFORMDW 你和帝把她好好嘲笑了一番，赶在她冲出来报复之前跑掉了。
+		CFLAG:PrankTarget:同行 = 0
+		CALL GETOUT(MASTER)
+		CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+		TALENT:53:心情 = 1
+		TALENT:PrankTarget:心情 = -1
+		CALL CHANGE_CFLAG(2, 53, 60)
+		CALL CHANGE_CFLAG(2, PrankTarget, -50)
+	CASE 6
+		PRINTFORMW 「%PrankTargetName%，过来一下～」
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「哈？有什么事？」","w")
+			CASE 52
+				CALL CHARA_TEXT(52,@"「帝？怎么了？」","w")
+			CASEELSE
+				CALL CHARA_TEXT(PrankTarget,@"「嗯？」","w")
+		ENDSELECT
+		PRINTFORMDW %PrankTargetName%刚要往前走，你却出声提醒她前面有陷阱坑！
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「哈、哈啊？！兔子的阴谋？！」","w")
+			CASE 52
+				CALL CHARA_TEXT(52,@"「什么？又来？！」","w")
+			CASEELSE
+				CALL CHARA_TEXT(PrankTarget,@"「什么？」","w")
+		ENDSELECT
+		PRINTFORMDW 一发打向地面的弹幕揭开了那个陷阱。你们俩一起用责难的目光瞪着帝……
+		PRINTFORMW 「嘿嘿，失手了～」
+		PRINTFORMDW 帝掉头就跑。%PrankTargetName%松了口气。
+		PRINTFORMDW 她带着感激的微笑向你道谢，而背景里，帝正从藏身处朝你比了个大拇指。
+		CFLAG:53:同行 = 0
+		CALL GETOUT(53)
+		CALL CHANGE_CFLAG(2, PrankTarget, 30)
+	CASE 7
+		SIF CFLAG:53:K53C_RAPE_ASSISTANT < 1 || CFLAG:(TARGET:2):291
+			GOTO LOOP8
+		PRINTFORMDW 你一边和%PrankTargetName%搭话，帝一边悄悄绕到她身后……
+		PRINTFORMW 「就是现在！」
+		IF STRLENS(SHOW_BOTTOM(PrankTarget,1))
+			PRINTFORMDW 被帝的喊声吓了一跳，%PrankTargetName%还没反应过来，你就把她的%SHOW_BOTTOM(PrankTarget,1)%撩了起来！
+		ELSE
+			PRINTFORMDW 被帝的喊声吓了一跳，%PrankTargetName%还没反应过来，你就一把扯下了她的%SHOW_BOTTOM(PrankTarget,4)%！
+		ENDIF
+		PRINTFORMDW 同一瞬间，帝跳起来扯下她的%PANTSNAME(EQUIP:PrankTarget:下半身内衣２,PrankTarget)%，带着%IT_THEM_PANTIES(PANTSNAME(EQUIP:PrankTarget:下半身内衣２,PrankTarget))%一溜烟跑了！
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(51,@"「哇、哇、哇啊啊啊啊啊？！」","w")
+			CASE 52
+				CALL CHARA_TEXT(PrankTarget,@"「呀啊——！帝？！」","w")
+			CASEELSE
+				CALL CHARA_TEXT(PrankTarget,@"「什——？！」","w")
+		ENDSELECT
+		PRINTFORMDW 有那么一瞬间，她的小穴暴露在你眼前。你把那画面连同她震惊的表情一起刻进了脑海。
+		PRINTFORMDW 接着，趁她还没来得及报复，你们俩带着战利品逃之夭夭……
+		CFLAG:PrankTarget:同行 = 0
+		CALL GETOUT(MASTER)
+		CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+		TALENT:53:心情 = 1
+		TALENT:PrankTarget:心情 = -1
+		CFLAG:PrankTarget:ブチギレ = 1
+		CALL CHANGE_CFLAG(2, 53, 60)
+		IF !(TALENT:PrankTarget:愛欲 && ABL:PrankTarget:露出癖 > 2) && !(ABL:PrankTarget:露出癖 > 4)
+			CALL CHANGE_CFLAG(2, PrankTarget, -100)
+			CALL CHANGE_CFLAG(4, PrankTarget, -50)
+		ENDIF
+		CALL PANTS_GET(PrankTarget,"もらう")
+		CFLAG:53:K53C_RAPE_ASSISTANT ++
+	CASE 8
+		SIF CFLAG:53:K53C_RAPE_ASSISTANT < 1
+			GOTO LOOP8
+		PRINTFORMDW 你一边和%PrankTargetName%搭话，帝一边悄悄绕到她身后……
+		PRINTFORMW 「就是现在！」
+		PRINTFORMDW 被帝的喊声吓了一跳，%PrankTargetName%还没反应过来，你们俩就把她的衣服一件件扒了下来！
+		IF GET_TARGETNUM() > 2 || WITH_MOB() || DATE_HITOGOMI(CFLAG:MASTER:現在位置)
+			PRINTFORMDW 她赤裸的身体暴露在众人面前。所有人的目光立刻都集中到了她身上……
+		ELSE
+			PRINTFORMDW 她赤裸的身体暴露无遗，你趁她愣神的时候好好欣赏了一番。
+		ENDIF
+		IF TALENT:PrankTarget:愛欲 && ABL:PrankTarget:露出癖 > 2 || ABL:PrankTarget:露出癖 > 5
+			PRINTFORMDW 然而，即便她回过神来，也没有反抗。她只是红着脸，被这突如其来的暴露弄得兴奋起来……
+		ELSE
+			SELECTCASE PrankTarget
+				CASE 51
+					CALL CHARA_TEXT(PrankTarget,@"「哇啊啊啊啊啊————！」","w")
+				CASE 52
+					CALL CHARA_TEXT(PrankTarget,@"「呀啊——！帝？！」","w")
+				CASEELSE
+					CALL CHARA_TEXT(PrankTarget,@"「什——？！」","w")
+			ENDSELECT
+			IF ABL:PrankTarget:露出癖 > 3
+				PRINTFORMDW 她捂住了私密处……但也仅此而已。也许她并没有那么讨厌这样……
+				MARK:PrankTarget:反発刻印 = 1
+				CFLAG:PrankTarget:ブチギレ = 1
+			ELSE
+				PRINTFORMDW 一秒之后，她捂住私密处尖叫起来，同时还射出了弹幕。
+				MARK:PrankTarget:反発刻印 = 3
+				TALENT:PrankTarget:心情 = -1
+				CFLAG:PrankTarget:ブチギレ = 1
+			ENDIF
+		ENDIF
+		PRINTFORMDW 你把她的衣服扔到一边，和帝一起逃走，留下她先穿好衣服，而不是追上来。
+		CFLAG:PrankTarget:同行 = 0
+		CALL GETOUT(MASTER)
+		CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+		TALENT:53:心情 = 1
+		CALL CHANGE_CFLAG(2, 53, 60)
+		IF !(TALENT:PrankTarget:愛欲 && ABL:PrankTarget:露出癖 > 2) && !(!TALENT:PrankTarget:愛欲 && ABL:PrankTarget:露出癖 > 5)
+			CALL CHANGE_CFLAG(2, PrankTarget, -200)
+			CALL CHANGE_CFLAG(4, PrankTarget, -200)
+		ENDIF
+		CFLAG:53:K53C_RAPE_ASSISTANT ++
+	CASE 9,10
+		LOCAL = 0
+		SIF RESULT == 9
+			LOCAL = 1
+		IF CFLAG:53:K53C_RAPE_ASSISTANT < 1 || !ITEM:縄 || !ITEM:【捕縛技能】 || (LOCAL == 1 && (GET_TARGETNUM() != 2 || WITH_MOB() || DATE_HITOGOMI(CFLAG:MASTER:現在位置))) || (LOCAL == 0 && (CFLAG:MASTER:現在位置 == CFLAG:MASTER:初期位置))
+			LOCAL = 0
+			GOTO LOOP8
+		ENDIF
+		PRINTFORMW 「嘿嘿嘿……」
+		PRINTFORMDW 帝又备好了一份永琳做的超强催情药。你们俩一起蹑手蹑脚地绕到背对着你的%PrankTargetName%身后……
+		PRINTFORMW 「就是现在！」
+		PRINTFORMDW 你扑向%PrankTargetName%，想用绳子把她绑起来！
+		SELECTCASE PrankTarget
+			CASE 51
+				CALL CHARA_TEXT(PrankTarget,@"「呀啊！偷袭？！」","w")
+			CASE 52
+				CALL CHARA_TEXT(PrankTarget,@"「什、帝——？！」","w")
+			CASEELSE
+				CALL CHARA_TEXT(PrankTarget,@"「什——？！」","w")
+		ENDSELECT
+		IF TALENT:PrankTarget:愛欲 && ABL:PrankTarget:露出癖 > 2
+			SELECTCASE PrankTarget
+				CASE 51
+					CALL CHARA_TEXT(PrankTarget,@"「可恶，你们两个……！这太过分了……！」","w")
+				CASE 52
+					CALL CHARA_TEXT(PrankTarget,@"「你、你们太坏了，两个都是……！」","w")
+				CASEELSE
+					CALL CHARA_TEXT(PrankTarget,@"「不、不要……」","w")
+			ENDSELECT
+			PRINTFORMDW 她嘴上抗议，却一点都没反抗，你轻轻松松就把她捆了起来。
+		ELSE
+			PRINTFORMDW 一察觉到你们是冲着她的身体来的，她就拼了命地反抗起来……
+			SELECTCASE PrankTarget
+				CASE 51
+					CALL CHARA_TEXT(PrankTarget,@"「不！不要——！你们在干什么？！啊啊啊！」","w")
+				CASE 52
+					CALL CHARA_TEXT(PrankTarget,@"「你们怎么回事？！走开！不要——！」","w")
+				CASEELSE
+					CALL CHARA_TEXT(PrankTarget,@"「不要！」","w")
+			ENDSELECT
+			IF ((ABL:MASTER:戦闘能力-2)+(ABL:53:戦闘能力-2)) > ABL:PrankTarget:戦闘能力
+				PRINTFORMDW 然而，你和帝联手还是把她制服了。她门户大开，你迅速用绳子剥夺了她反抗的能力。
+				SELECTCASE PrankTarget
+					CASE 51
+						SIF HAS_PENIS(MASTER)
+							PRINTFORMW 「你不想尝尝%CALLNAME:MASTER%的特制黄瓜吗？河童们都会为之疯狂哦～」
+						CALL CHARA_TEXT(PrankTarget,@"「你、你们不能这样对我————……！」","w")
+						PRINTFORMW 「嘿嘿，这是给你的特制糖果！张嘴～」
+					CASE 52
+						CALL CHARA_TEXT(PrankTarget,@"「不要……又来……！」","w")
+						PRINTFORMW 「嘿嘿，你看铃仙！是你最喜欢的糖果！张嘴～」
+					CASEELSE
+						CALL CHARA_TEXT(PrankTarget,@"「可恶……！」","w")
+						PRINTFORMW 「嘿嘿，我这儿有颗好吃的糖！张嘴～」
+				ENDSELECT
+				PRINTFORMDW 帝把催情药塞进%PrankTargetName%嘴里，逼她咽了下去。没过多久，她就开始冒汗，整个人都泛起了红潮。
+				SIF LOCAL
+					GOTO PRANK_RAPE
+				PRINTFORMDW 你们合力把她抬起来，避开众人的视线带回了家……
+				PRINTFORMDL
+				PRINTFORMDW .........
+				PRINTFORMDW 等你们进屋时，她已经彻底发情了。药效正在发挥作用。
+				CFLAG:MASTER:現在位置 = CFLAG:MASTER:初期位置
+				CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+				CFLAG:PrankTarget:現在位置 = CFLAG:MASTER:現在位置
+				$PRANK_RAPE
+				PRINTFORMW 「嘿嘿……她现在归你啦！」
+				PRINTFORML 「也给我点奖赏吧，好吗？」
+				TALENT:53:心情 = 1
+				CFLAG:MASTER:诶嘿嘿 = 1
+				CFLAG:PrankTarget:诶嘿嘿 = 1
+				CFLAG:53:诶嘿嘿 = 1
+				TCVAR:PrankTarget:强行 = 1
+				TCVAR:PrankTarget:媚薬 += 1000
+				PALAM:PrankTarget:欲情 += 5000
+			ELSE
+				PRINTFORMDW 尽管你和帝联手，两人还是不够她打，被她一通弹幕轰了个落花流水。
+				PRINTFORMDW ＼ 噼啾——— ／
+				SELECTCASE PrankTarget
+					CASE 51
+						CALL CHARA_TEXT(PrankTarget,@"「别碰我，你们这两个变态！」","w")
+					CASE 52
+						CALL CHARA_TEXT(PrankTarget,@"「你、你们两个……别再这样了！这已经超出恶作剧的限度了！」","w")
+				ENDSELECT
+				PRINTFORMDW 最后，你们只能逃命要紧……
+				CFLAG:PrankTarget:同行 = 0
+				CALL GETOUT(MASTER)
+				CFLAG:53:現在位置 = CFLAG:MASTER:現在位置
+			ENDIF
+		ENDIF
+		CFLAG:53:K53C_RAPE_ASSISTANT ++
+	CASEELSE
+		GOTO LOOP8
+ENDSELECT
+CALLF ONCE("PrankService",0,53)

@@ -1,0 +1,645 @@
+﻿;Additional functions for Tewi that are used elsewhere.
+
+@K53_CONFIGURE()
+	;Simple configuration menu. As quick and painless as possible for the player, without going into submenus and the like.
+RESETCOLOR
+DRAWLINE
+PRINTFORMDL
+PRINTFORMDL
+PRINTFORMDL 在见到帝之前，你可以按自己的喜好对她进行设定。
+$TOP
+PRINTFORMDL
+PRINTFORMDL
+PRINTFORMDL [ 0] 帝\@ TALENT:53:処女 ? 是处女 # 不是处女\@
+PRINTFORMDL [ 1] 帝\@ TALENT:53:ヤリマン ? 是个荡妇 # 不是荡妇\@
+SELECTCASE TALENT:53:胸圍
+	CASE -2
+		PRINTFORMDL [ 3] 帝是平胸
+	CASE -1
+		PRINTFORMDL [ 3] 帝的胸部偏小
+	CASE 0
+		PRINTFORMDL [ 3] 帝的胸部中等
+	CASE 1
+		PRINTFORMDL [ 3] 帝的胸部偏大
+	CASE 2
+		PRINTFORMDL [ 3] 帝是巨乳
+ENDSELECT
+SELECTCASE TALENT:53:108
+	CASE -3
+		PRINTFORMDL [ 4] 帝是扁平臀
+	CASE -2
+		PRINTFORMDL [ 4] 帝是超小臀
+	CASE -1
+		PRINTFORMDL [ 4] 帝的屁股偏小
+	CASE 0
+		PRINTFORMDL [ 4] 帝的屁股中等
+	CASE 1
+		PRINTFORMDL [ 4] 帝的屁股偏大
+	CASE 2
+		PRINTFORMDL [ 4] 帝是巨臀
+ENDSELECT
+PRINTFORMDL [ 5] 帝的嘴\@ TALENT:53:Ｍ感度 == 1 ? 很敏感 # 并不算特别敏感\@
+PRINTFORMDL [ 6] 帝的胸部\@ TALENT:53:Ｂ感度 == 1 ? 很敏感 # 并不算特别敏感\@
+PRINTFORMDL [ 7] 帝的阴蒂\@ TALENT:53:Ｃ感度 == 1 ? 很敏感 # 并不算特别敏感\@
+PRINTFORMDL [ 8] 帝的阴道\@ TALENT:53:Ｖ感度 == 1 ? 很敏感 # 并不算特别敏感\@
+PRINTFORMDL [ 9] 帝的肛门\@ TALENT:53:Ａ感度 == 1 ? 很敏感 # 并不算特别敏感\@
+PRINTFORMDL
+PRINTFORMDL [10] 完成
+$LOOP
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		TALENT:53:処女 = !TALENT:53:処女
+		GOTO TOP
+	CASE 1
+		TALENT:53:ヤリマン = !TALENT:53:ヤリマン
+		GOTO TOP
+	CASE 2
+		TALENT:53:体型++
+		IF TALENT:53:体型 != 0
+			TALENT:53:体型 = -1
+		ENDIF
+		GOTO TOP
+	CASE 3
+		TALENT:53:胸圍++
+		SIF TALENT:53:胸圍 > 2
+			TALENT:53:胸圍 = -2
+		GOTO TOP
+	CASE 4
+		TALENT:53:108++
+		SIF TALENT:53:108 > 2
+			TALENT:53:108 = -3
+		GOTO TOP
+	CASE 5
+		SIF TALENT:53:Ｍ感度 == -1
+			TALENT:53:Ｍ感度 = 0
+		TALENT:53:Ｍ感度 = !TALENT:53:Ｍ感度
+		GOTO TOP
+	CASE 6
+		SIF TALENT:53:Ｂ感度 == -1
+			TALENT:53:Ｂ感度 = 0
+		TALENT:53:Ｂ感度 = !TALENT:53:Ｂ感度
+		GOTO TOP
+	CASE 7
+		SIF TALENT:53:Ｃ感度 == -1
+			TALENT:53:Ｃ感度 = 0
+		TALENT:53:Ｃ感度 = !TALENT:53:Ｃ感度
+		GOTO TOP
+	CASE 8
+		SIF TALENT:53:Ｖ感度 == -1
+			TALENT:53:Ｖ感度 = 0
+		TALENT:53:Ｖ感度 = !TALENT:53:Ｖ感度
+		GOTO TOP
+	CASE 9
+		SIF TALENT:53:Ａ感度 == -1
+			TALENT:53:Ａ感度 = 0
+		TALENT:53:Ａ感度 = !TALENT:53:Ａ感度
+		IF EXP:53:Ａ経験 < 2 && TALENT:53:Ａ感度
+			EXP:53:Ａ経験 = 2
+		ELSEIF EXP:53:Ａ経験 == 2 && !TALENT:53:Ａ感度
+			EXP:53:Ａ経験 = 0
+		ENDIF
+		GOTO TOP
+	CASE 10
+		CALL SET_KOJO_COLOR(53)
+	CASEELSE
+		GOTO LOOP
+ENDSELECT
+
+@K53_TSUN(IntimacyThreshold=5)
+	;Tewi will have a more reserved personality below the Intimacy threshold, or if she isn't feeling positive towards the player.
+#FUNCTION
+#DIM DYNAMIC IntimacyThreshold
+SIF ABL:53:親密 < IntimacyThreshold
+	RETURNF 1
+SIF TALENT:53:心情 < 0
+	RETURNF 1
+SIF MARK:53:反発刻印
+	RETURNF 1
+SIF CFLAG:53:ブチギレ
+	RETURNF 1
+RETURNF 0
+
+@K53_REISEN_MASTERNAME
+	;Returns the player's name with a honorific if Reisen is not at least Yearning, like in Reisen's dialogue.
+#FUNCTIONS
+IF TALENT:52:思慕 || TALENT:52:恋慕 || TALENT:52:恋人
+	RETURNF @"%CALLNAME:MASTER%"
+ELSE
+	RETURNF @"%CALLNAME:MASTER%-san"
+ENDIF
+
+@K53_WEATHER_REJECTION
+	;Random lines to say if you try to interact with her while she's outside in a storm.
+PRINTFORML 「%SPLIT_G(@"我们为什么在外面呀？进去吧！:快点，我们赶紧离开这儿！:我可不想待在外面！")%」
+
+;Child-handling functions for the purpose of getting around TW's limitations regarding children.
+
+@K53_CHILD(FindChildGrowthStage,FindChildPersonality,FindChildHobby,FindChildSex,FindChildLocation,FindChildLitter,FindChildQuery,FindChildExclude)
+#FUNCTION
+	;Returns the ID of a child with all of the given properties.
+	;For example, CALL K53_CHILD("Learning manners-Independent","Devoted","Singing","Female","Here","1","","5,7,8")
+		;This will return a child between the learning manners and independent stages (inclusive), who is a female devoted singer in the same location as the player and is part of the same litter as the first child, and isn't the fifth, seventh, or eighth child.
+	;Some arguments have specific accepted values, or tags which can be applied to them:
+		;FindChildGrowthStage -
+			;Weaning
+			;Playing with toys
+			;Learning to walk
+			;Learning to talk
+			;Developing speech
+			;Learning manners
+			;Attending school
+			;Learning to be independent
+			;Independent
+				;Up to two stages can be provided as a range, separated by a hyphen.
+		;ChildFindPersonality, ChildFindHobby
+			;Input any personality or hobby by name and it will find a matching child.
+			;Not:Cheerful finds a child that doesn't have the Cheerful personality.
+		;FindChildLocation -
+			;Here finds a child in the player's location.
+			;Not here finds a child that is not in the player's location.
+			;Class finds a child currently attending school.
+			;Any other CHILD_ACT can be input (in Japanese).
+		;FindChildLitter -
+			;Older:3 finds a child that is older than the third child.
+			;Younger:4 finds a child that is younger than the fourth child.
+			;Different:5 finds a child that is from a different litter from the fifth child.
+		;FindChildQuery -
+			;Count returns the number of children found.
+			;Otherwise, the ID of a random found child is returned, or 0 if there are none.
+		;FindChildExclude -
+			;Omits an arbitrary number of other children from the return by their ID, separated by commas.
+	;Any and all arguments can be omitted. Omitting all of them will simply return a random child.
+#DIMS DYNAMIC FindChildGrowthStage
+#DIMS DYNAMIC FindChildPersonality
+#DIMS DYNAMIC FindChildHobby
+#DIMS DYNAMIC FindChildSex
+#DIMS DYNAMIC FindChildLocation
+#DIMS DYNAMIC FindChildLitter
+#DIMS DYNAMIC FindChildQuery
+#DIMS DYNAMIC FindChildExclude
+#DIM DYNAMIC FindChildFound,MAXCHILD
+#DIM DYNAMIC FindChildNumFound
+#DIMS DYNAMIC FindChildGrowthStage1
+#DIM DYNAMIC FindChildAge
+#DIM DYNAMIC FindChildLocationFound
+#DIM DYNAMIC FindChildExclusionFound
+VARSET LOCAL
+IF STRCOUNT(FindChildGrowthStage,"-")
+		;Define the age range to search if two stages are given by splitting the string in two and dropping the hyphen.
+	FindChildGrowthStage1 '= SUBSTRING(FindChildGrowthStage,STRFIND(FindChildGrowthStage,"-")+1)
+	FindChildGrowthStage '= SUBSTRING(FindChildGrowthStage,0,STRFIND(FindChildGrowthStage,"-"))
+ELSE
+		;If only one stage is given, it will be both the lower and upper stages of the range.
+	FindChildGrowthStage1 '= FindChildGrowthStage
+ENDIF
+FOR LOCAL, 1, MIN(CFLAG:53:儿童人数+1,MAXCHILD)
+		;If the child is excluded, they are invalid.
+	IF FindChildExclude != "" && !STRCOUNT(FindChildExclude,",")
+		SIF TOINT(FindChildExclude) == LOCAL
+			CONTINUE
+	ELSEIF FindChildExclude != ""
+		FOR LOCAL,0,STRCOUNT(FindChildExclude,",")
+			SIF TOINT(SUBSTRING(FindChildExclude,0,STRFIND(FindChildExclude,","))) == LOCAL
+				FindChildExclusionFound = 1
+			FindChildExclude '= SUBSTRING(FindChildExclude,0,STRFIND(FindChildExclude,",")+1)
+		NEXT
+		IF FindChildExclusionFound
+			FindChildExclusionFound = 0
+			CONTINUE
+		ENDIF
+	ENDIF
+	FindChildAge = DAY - CHILD_BIRTHDAY:53:LOCAL
+	SELECTCASE FindChildGrowthStage
+			;If the child's age is lower than the lower stage in the range, they are invalid.
+		CASE "Weaning"
+			SIF FindChildAge < CHILD_離乳
+				CONTINUE
+		CASE "Playing with toys"
+			SIF FindChildAge < CHILD_玩具
+				CONTINUE
+		CASE "Learning to walk"
+			SIF FindChildAge < CHILD_つかまり立ち
+				CONTINUE
+		CASE "Learning to talk"
+			SIF FindChildAge < CHILD_よちよち
+				CONTINUE
+		CASE "Developing speech"
+			SIF FindChildAge < CHILD_喋る
+				CONTINUE
+		CASE "Learning manners"
+			SIF FindChildAge < CHILD_しつけ
+				CONTINUE
+		CASE "Attending school"
+			SIF FindChildAge < CHILD_就学
+				CONTINUE
+		CASE "Learning to be independent"
+			SIF FindChildAge < CHILD_自立前
+				CONTINUE
+		CASE "Independent"
+			SIF FindChildAge < CHILD_自立
+				CONTINUE
+	ENDSELECT
+	SELECTCASE FindChildGrowthStage1
+			;If the child's age is higher than the upper stage in the range, they are invalid.
+		CASE "Breastfeeding"
+			SIF FindChildAge >= CHILD_離乳
+				CONTINUE
+		CASE "Weaning"
+			SIF FindChildAge >= CHILD_玩具
+				CONTINUE
+		CASE "Playing with toys"
+			SIF FindChildAge >= CHILD_つかまり立ち
+				CONTINUE
+		CASE "Learning to walk"
+			SIF FindChildAge >= CHILD_よちよち
+				CONTINUE
+		CASE "Learning to talk"
+			SIF FindChildAge >= CHILD_喋る
+				CONTINUE
+		CASE "Developing speech"
+			SIF FindChildAge >= CHILD_しつけ
+				CONTINUE
+		CASE "Learning manners"
+			SIF FindChildAge >= CHILD_就学
+				CONTINUE
+		CASE "Attending school"
+			SIF FindChildAge >= CHILD_自立前
+				CONTINUE
+		CASE "Learning to be independent"
+			SIF FindChildAge >= CHILD_自立
+				CONTINUE
+	ENDSELECT
+	IF FindChildPersonality != ""
+		IF STRCOUNT(FindChildPersonality,"Not:")
+			FindChildPersonality '= SUBSTRING(FindChildPersonality,STRFIND(FindChildPersonality,":")+1)
+			SIF K53_CHILD_PERSONALITY(LOCAL) == FindChildPersonality
+					;If a personality was given along with a Not: tag and the child has it, they are invalid.
+				CONTINUE
+		ELSE
+			SIF K53_CHILD_PERSONALITY(LOCAL) != FindChildPersonality
+					;If a personality was given and the child doesn't have it, they are invalid.
+				CONTINUE
+		ENDIF
+	ENDIF
+	IF FindChildHobby != ""
+		IF STRCOUNT(FindChildHobby,"Not:")
+			FindChildHobby '= SUBSTRING(FindChildHobby,STRFIND(FindChildHobby,":")+1)
+			SIF K53_CHILD_HOBBY(LOCAL) == FindChildHobby
+					;If a hobby was given along with a Not: tag and the child has it, they are invalid.
+				CONTINUE
+		ELSE
+			SIF K53_CHILD_HOBBY(LOCAL) != FindChildHobby
+					;If a hobby was given and the child doesn't have it, they are invalid.
+				CONTINUE
+		ENDIF
+	ENDIF
+	SIF (FindChildSex == "Male" && CHILD_SEX:53:LOCAL != 2) || (FindChildSex == "Female" && CHILD_SEX:53:LOCAL != 1)
+			;If a sex was given and the child doesn't match, they are invalid.
+		CONTINUE
+	IF GROUPMATCH(FindChildLocation,"Here","Not here")
+			;Check for children in the current area.
+		FOR LOCAL:1, 0, nChildrenPresentCount
+			IF nChildrenPresent:(LOCAL:1) / 1000 == LOCAL
+				FindChildLocationFound = 1
+			ENDIF
+		NEXT
+		SIF FindChildLocation == "Not here"
+				;If looking for children who aren't here, we want the opposite result.
+			FindChildLocationFound = !FindChildLocationFound
+	ELSEIF FindChildLocation == "Class" && CHILD_ACT:53:LOCAL == "授業"
+			;Check for children attending school.
+		FindChildLocationFound = 1
+	ELSEIF FindChildLocation == CHILD_ACT:53:LOCAL
+			;Check by action.
+		FindChildLocationFound = 1
+	ELSE
+		FindChildLocationFound = 1
+	ENDIF
+		;Children that don't match the given location are invalid.
+	SIF !FindChildLocationFound
+		CONTINUE
+	IF STRCOUNT(FindChildLitter,"Different:")
+		FindChildLitter '= SUBSTRING(FindChildLitter,STRFIND(FindChildLitter,":")+1)
+		SIF INRANGE(LOCAL,CHILD_MULTIPLE_FIRST(53,TOINT(FindChildLitter)),CHILD_MULTIPLE_LAST(53,TOINT(FindChildLitter)))
+				;If the child is part of the same litter as the given child with a tag of Different:, they are invalid.
+			CONTINUE
+	ELSEIF STRCOUNT(FindChildLitter,"Older:")
+		FindChildLitter '= SUBSTRING(FindChildLitter,STRFIND(FindChildLitter,":")+1)
+		SIF CHILD_BIRTHDAY:53:TOINT(FindChildLitter) < CHILD_BIRTHDAY:53:LOCAL
+				;If the child is younger than the given child with a tag of Older:, they are invalid.
+			CONTINUE
+	ELSEIF STRCOUNT(FindChildLitter,"Younger:")
+		FindChildLitter '= SUBSTRING(FindChildLitter,STRFIND(FindChildLitter,":")+1)
+		SIF CHILD_BIRTHDAY:53:TOINT(FindChildLitter) > CHILD_BIRTHDAY:53:LOCAL
+				;If the child is older than the given child with a tag of Younger:, they are invalid.
+			CONTINUE
+	ELSEIF FindChildLitter != "" && !INRANGE(LOCAL,CHILD_MULTIPLE_FIRST(53,TOINT(FindChildLitter)),CHILD_MULTIPLE_LAST(53,TOINT(FindChildLitter)))
+			;If the child is not part of the same litter as the given child with no tag, they are invalid.
+		CONTINUE
+	ENDIF
+	FOR LOCAL:1,0,MAXCHILD
+			;If the child is still valid, add them to the list and increment the number of found children.
+		IF FindChildFound:(LOCAL:1) == 0
+			FindChildFound:(LOCAL:1) = LOCAL
+			BREAK
+		ENDIF
+	NEXT
+	FindChildNumFound++
+NEXT
+SIF FindChildQuery == "Count"
+		;If the purpose is to count children, return the number found.
+	RETURNF FindChildNumFound
+SIF !FindChildNumFound
+		;Return 0 if none were found.
+	RETURNF 0
+		;Otherwise, return a random child from the list.
+RETURNF FindChildFound:(RAND:(FindChildNumFound))
+
+@K53_CHILD_AGE(ARG)
+#FUNCTION
+SELECTCASE DAY - CHILD_BIRTHDAY:53:ARG
+	CASE IS < CHILD_離乳
+		RETURNF 0 ;Breastfeeding
+	CASE IS < CHILD_玩具
+		RETURNF 1 ;Weaning
+	CASE IS < CHILD_つかまり立ち
+		RETURNF 2 ;Playing with toys
+	CASE IS < CHILD_よちよち
+		RETURNF 3 ;Learning to walk
+	CASE IS < CHILD_喋る
+		RETURNF 4 ;Walking
+	CASE IS < CHILD_語彙
+		RETURNF 5 ;Learning to talk
+	CASE IS < CHILD_しつけ
+		RETURNF 6 ;Developing speech
+	CASE IS < CHILD_就学
+		RETURNF 7 ;Learning manners
+	CASE IS < CHILD_自立前
+		RETURNF 8 ;Attending school
+	CASE IS < CHILD_自立
+		RETURNF 9 ;Learning to be independent
+	CASEELSE
+		RETURNF 10 ;Independent
+ENDSELECT
+
+;Each child's character is derived from a combination of personality and hobby. These are assigned the first time they're checked.
+
+@K53_CHILD_ASSIGN_PERSONALITY(ARG)
+#FUNCTION
+$TOP
+SELECTCASE RAND:7
+	CASE 0
+		K53_CHILD_PERSONALITY:ARG '= "Cheerful"
+	CASE 1
+		K53_CHILD_PERSONALITY:ARG '= "Show-off"
+	CASE 2
+		IF CHILD_SEX:53:ARG == 2
+			K53_CHILD_PERSONALITY:ARG '= "Defiant"
+		ELSE
+			K53_CHILD_PERSONALITY:ARG '= "Tsundere"
+		ENDIF
+	CASE 3
+		IF CHILD_SEX:53:ARG == 2
+			K53_CHILD_PERSONALITY:ARG '= "Prideful"
+		ELSE
+			K53_CHILD_PERSONALITY:ARG '= "Devoted"
+		ENDIF
+	CASE 4
+		SIF RAND:3
+				;Rare personality.
+			GOTO TOP
+		K53_CHILD_PERSONALITY:ARG '= "Gloomy"
+	CASE 5,6
+			;Personalities that match the player's talents are more common.
+		IF TALENT:MASTER:開朗／阴郁 == 1 && !RAND:2
+			K53_CHILD_PERSONALITY:ARG '= "Cheerful"
+		ELSEIF (TALENT:MASTER:羞恥心 == -1 || TALENT:MASTER:喜歡引人注目) && !RAND:2
+			K53_CHILD_PERSONALITY:ARG '= "Show-off"
+		ELSEIF (TALENT:MASTER:態度 == 1 || TALENT:MASTER:傲嬌 == 1) && !RAND:2
+			IF CHILD_SEX:53:ARG == 2
+				K53_CHILD_PERSONALITY:ARG '= "Defiant"
+			ELSE
+				K53_CHILD_PERSONALITY:ARG '= "Tsundere"
+			ENDIF
+		ELSEIF (TALENT:MASTER:自尊心 == 1 || TALENT:MASTER:献身的 == 1) && !RAND:2
+			IF CHILD_SEX:53:ARG == 2
+				K53_CHILD_PERSONALITY:ARG '= "Prideful"
+			ELSE
+				K53_CHILD_PERSONALITY:ARG '= "Devoted"
+			ENDIF
+		ELSEIF (TALENT:MASTER:開朗／阴郁 == -1) && !RAND:2
+			K53_CHILD_PERSONALITY:ARG '= "Gloomy"
+		ELSE
+			GOTO TOP
+		ENDIF
+ENDSELECT
+
+@K53_CHILD_ASSIGN_HOBBY(ARG)
+#FUNCTION
+;【修复 20260925】原为 SELECTCASE RAND:5，只能取 0..4，而下方写了 CASE 0..5：
+;CASE 5 的爱好 "Art"（美术）永远抽不到 —— 但显示层多处已写好 CASE "Art" 台词
+;（child_interaction 429/650/1522/1582/1804、conversations 1167），属"作者写了却不可达"。
+;改为 RAND:6，使 6 种爱好（含 Art）均可分配。原版（英文原文）同样误写 RAND:5。
+SELECTCASE RAND:6
+	CASE 0
+		IF CHILD_SEX:53:ARG == 2
+			K53_CHILD_HOBBY:ARG '= "Camping"
+		ELSE
+			K53_CHILD_HOBBY:ARG '= "Gardening"
+		ENDIF
+	CASE 1
+		IF CHILD_SEX:53:ARG == 2
+			K53_CHILD_HOBBY:ARG '= "Sports"
+		ELSE
+			K53_CHILD_HOBBY:ARG '= "Singing"
+		ENDIF
+	CASE 2
+		IF CHILD_SEX:53:ARG == 2
+			K53_CHILD_HOBBY:ARG '= "Martial Arts"
+		ELSE
+			K53_CHILD_HOBBY:ARG '= "Danmaku"
+		ENDIF
+	CASE 3
+		K53_CHILD_HOBBY:ARG '= "Cooking"
+	CASE 4
+		K53_CHILD_HOBBY:ARG '= "Reading"
+	CASE 5
+		K53_CHILD_HOBBY:ARG '= "Art"
+ENDSELECT
+
+@K53_CHILD_PERSONALITY(ARG)
+#FUNCTIONS
+SIF K53_CHILD_PERSONALITY:ARG == ""
+	CALLF K53_CHILD_ASSIGN_PERSONALITY(ARG)
+RETURNF K53_CHILD_PERSONALITY:ARG
+
+@K53_CHILD_HOBBY(ARG)
+#FUNCTIONS
+SIF K53_CHILD_HOBBY:ARG == ""
+	CALLF K53_CHILD_ASSIGN_HOBBY(ARG)
+RETURNF K53_CHILD_HOBBY:ARG
+
+@K53_CHILD_MASTER_NICKNAME(ARG)
+#FUNCTIONS
+SELECTCASE K53_CHILD_PERSONALITY(ARG)
+	CASE "Cheerful","Show-off"
+		IF DAY - CHILD_BIRTHDAY:53:ARG < CHILD_自立前
+			IF IS_MALE(MASTER)
+				RETURNF "Papa"
+			ELSE
+				RETURNF "Mama"
+			ENDIF
+		ELSE
+			IF IS_MALE(MASTER)
+				RETURNF "Dad"
+			ELSE
+				RETURNF "Mom"
+			ENDIF
+		ENDIF
+	CASE "Defiant","Tsundere","Gloomy"
+		IF DAY - CHILD_BIRTHDAY:53:ARG < CHILD_就学
+			IF IS_MALE(MASTER)
+				RETURNF "Daddy"
+			ELSE
+				RETURNF "Mommy"
+			ENDIF
+		ELSE
+			IF IS_MALE(MASTER)
+				RETURNF "Dad"
+			ELSE
+				RETURNF "Mom"
+			ENDIF
+		ENDIF
+	CASE "Prideful","Devoted"
+		IF DAY - CHILD_BIRTHDAY:53:ARG < CHILD_就学
+			IF IS_MALE(MASTER)
+				RETURNF "Papa"
+			ELSE
+				RETURNF "Mama"
+			ENDIF
+		ELSE
+			IF IS_MALE(MASTER)
+				RETURNF "Father"
+			ELSE
+				RETURNF "Mother"
+			ENDIF
+		ENDIF
+ENDSELECT
+
+@K53_CHILD_TEWI_NICKNAME(ARG)
+#FUNCTIONS
+SELECTCASE K53_CHILD_PERSONALITY(ARG)
+	CASE "Cheerful","Show-off"
+		IF DAY - CHILD_BIRTHDAY:53:ARG < CHILD_自立前
+			RETURNF "Mama"
+		ELSE
+			RETURNF "Mom"
+		ENDIF
+	CASE "Defiant","Tsundere","Gloomy"
+		IF DAY - CHILD_BIRTHDAY:53:ARG < CHILD_就学
+			RETURNF "Mommy"
+		ELSE
+			RETURNF "Mom"
+		ENDIF
+	CASE "Prideful","Devoted"
+		IF DAY - CHILD_BIRTHDAY:53:ARG < CHILD_就学
+			RETURNF "Mama"
+		ELSE
+			RETURNF "Mother"
+		ENDIF
+ENDSELECT
+
+@K53_CHILD_TEXT(Text,Child,Mode)
+	;Prints dialogue in the text color of the given child.
+#DIMS DYNAMIC Text
+#DIM DYNAMIC Child
+#DIMS DYNAMIC Mode
+LOCAL = GETCOLOR()
+RESETCOLOR
+SIF !K53_CHILD_COLOR:Child
+		;If the child has no color, assign one.
+	CALL K53_CHILD_ASSIGN_COLOR(Child)
+SETCOLOR K53_CHILD_COLOR:Child
+SELECTCASE Mode
+    CASE "l", "L"
+        PRINTFORML %Text%
+    CASE "w", "W"
+        PRINTFORMW %Text%
+	CASE "str", "STR"
+		CALL PRINT_STR, Text
+	CASE "strl", "STRL"
+		CALL PRINT_STRL, Text
+	CASE "strw", "STRW"
+		CALL PRINT_STRW, Text
+    CASEELSE
+        PRINTFORM %Text%
+ENDSELECT
+SETCOLOR LOCAL
+
+@K53_CHILD_ASSIGN_COLOR(Child)
+	;Assigns and then randomizes the given child's font color based on personality.
+#DIM DYNAMIC Child
+#DIM DYNAMIC NewColorR
+#DIM DYNAMIC NewColorG
+#DIM DYNAMIC NewColorB
+SELECTCASE K53_CHILD_PERSONALITY(Child)
+	CASE "Cheerful"
+		NewColorR = 229
+		NewColorG = 180
+		NewColorB = 167
+	CASE "Show-off"
+		NewColorR = 246
+		NewColorG = 144
+		NewColorB = 179
+	CASE "Defiant"
+		NewColorR = 246
+		NewColorG = 160
+		NewColorB = 144
+	CASE "Tsundere"
+		NewColorR = 198
+		NewColorG = 122
+		NewColorB = 135
+	CASE "Prideful"
+		NewColorR = 246
+		NewColorG = 230
+		NewColorB = 226
+	CASE "Devoted"
+		NewColorR = 246
+		NewColorG = 226
+		NewColorB = 232
+	CASE "Gloomy"
+		NewColorR = 194
+		NewColorG = 154
+		NewColorB = 161
+ENDSELECT
+NewColorR = MIN(NewColorR+RAND(-20,20),255)
+NewColorG += RAND(-20,20)
+NewColorB += RAND(-20,20)
+K53_CHILD_COLOR:Child = COLOR_FROMRGB(NewColorR,NewColorG,NewColorB)
+
+@K53_REISEN_WINGMAN(IgnoreConditions)
+	;Returns 1 if Tewi is actively trying to hook the player up with Reisen.
+	;Tewi must have gotten the idea during the first wingman event, and must either not have a fall state or have agreed to keep it up after becoming a lover.
+	;Reisen also must not be a lover already.
+	;If IgnoreConditions is 1, only the flag needs to be set.
+#FUNCTION
+#DIM DYNAMIC IgnoreConditions
+SIF !IgnoreConditions && IS_FALLEN(53) && (CFLAG:53:K53C_WINGMAN != 2 || TALENT:52:恋人)
+	RETURNF 0
+SIF CFLAG:53:K53C_WINGMAN
+	RETURNF 1
+RETURNF 0
+
+;==== 移植版缺失函数：统计 MASTER 的恋人数量，对齐原版 CHECK_LOVER_NUM() ====
+;返回当前拥有「恋人」素质的角色总数。原移植版多处用 CHECK_LOVER_NUM() < 2 判定玩家恋人未满。
+@CHECK_LOVER_NUM()
+#FUNCTION
+#DIM NUMBER = 0
+#DIM NUM = 1
+FOR NUM, 1, CHARANUM
+	IF TALENT:NUM:恋人
+		NUMBER ++
+	ENDIF
+NEXT
+RETURNF NUMBER
