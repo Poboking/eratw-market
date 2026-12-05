@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-05T07:34:28.000Z",
+  "generatedAt": "2026-12-05T16:33:53.000Z",
   "packs": [
     {
       "kind": "kojo-pack",
@@ -11,7 +11,7 @@
       "license": "参考原 README",
       "minAppVersion": "0.0.0",
       "zip": {
-        "url": "https://github.com/Poboking/eratw-market/releases/download/my.kojo.pack-v1.0.0/my.kojo.pack-1.0.0.zip",
+        "url": "https://eratw-android.asia/vault/my.kojo.pack-1.0.0.zip",
         "sha256": "79b8fcb4b8f3766222924f8853eafb9b7ff6a5b50092f7e24edbd1897c446ffb",
         "bytes": 543863
       },
