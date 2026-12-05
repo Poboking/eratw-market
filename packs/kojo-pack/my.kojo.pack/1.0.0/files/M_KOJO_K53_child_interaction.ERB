@@ -1,0 +1,1834 @@
+﻿;Unique dialogue for the Child Interaction command with Tewi's children.
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_337
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_337
+LOCAL = TFLAG:描写中の子供 / 1000
+LOCALS = %CHILD_ACT:53:(TFLAG:描写中の子供 / 1000)%
+LOCALS:1 '= @"你和%CHILDNAME:53:LOCAL%"
+LOCALS:2 = 
+IF !RAND:2
+	LOCALS:1 '= @"%CHILDNAME:53:LOCAL%"
+	LOCALS:2 '= @"和%CHILDNAME:53:LOCAL%"
+ENDIF
+SELECTCASE LOCALS
+		;The specific interaction being performed.
+	CASE "幼児期_抱かれる","幼児期_眠たそう","幼児期_大人しい","幼児期_こちらを見る","幼児期_何かを訴える","幼児期_何かを目で追う","幼児期_あやされる"
+			;Pat.
+			IF TALENT:MASTER:動物耳 == 2 && !RAND:2
+				PRINTFORMDL %SPLIT_G(@"你轻轻抚摸着%CHILDNAME:53:LOCAL%的兔耳:你梳理着%CHILDNAME:53:LOCAL%的兔耳:你伸手轻拽%CHILDNAME:53:LOCAL%的兔尾:你把玩着%CHILDNAME:53:LOCAL%的兔耳")%...
+			ELSE
+				PRINTFORMDL %SPLIT_G(@"你轻拍 %CHILDNAME:53:LOCAL%的脑袋:你点了点%CHILDNAME:53:LOCAL%的鼻尖:你搔弄%CHILDNAME:53:LOCAL%的下巴:你抚过小%CHILDNAME:53:LOCAL%的头顶")%...
+			ENDIF
+			PRINTFORMDW
+			IF TFLAG:193 == -1
+				PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@哭了起来...
+			ELSE
+				PRINTDATAD
+					DATAFORM \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的肌肤摸起来柔软极了。
+					DATAFORM \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的耳朵和鼻子因你的触摸而微微抽动。
+					DATAFORM \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@用\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的小手朝你伸来。
+					DATAFORM \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@咿咿呀呀地回应着你。
+					DATAFORM \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@朝你绽开大大的笑容。
+					DATAFORM \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@痴痴地凝视着你的脸庞。
+					DATAFORM \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@突然伸出\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的小手想抓住你。
+					DATAFORM \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@张开双手仿佛要抱住你。
+					DATAFORM \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@紧紧攥住了你的手指。
+				ENDDATA
+				PRINTDL
+			ENDIF
+	CASE "玩具"
+			;Toys.
+		IF K53_CHILD_AGE(LOCAL) < 7
+			IF TFLAG:193 == -1
+				PRINTFORMDL 你试图和%CHILDNAME:53:LOCAL%玩耍，却不小心把\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@弄哭了。
+				PRINTFORMDW
+				PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@开始哭泣...
+			ELSE
+				SELECTCASE K53_CHILD_PERSONALITY(LOCAL)
+					CASE "Cheerful"
+						PRINTDATAD
+							DATAFORM 你为%CHILDNAME:53:LOCAL%堆叠木块，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@开心地把它们推倒了。
+							DATAFORM 你将木块放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@把它们堆了起来。
+							DATAFORM 你在%CHILDNAME:53:LOCAL%头顶摇晃玩具胡萝卜，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@伸手拍打它。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%一根大胡萝卜，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@啃咬起来。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%一根大胡萝卜，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@像挥舞棍棒般甩动着。
+							DATAFORM 你让毛绒小兔在%CHILDNAME:53:LOCAL%身边蹦跳，最后跳进\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的怀里。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%看带纹理页面的彩色图画书。
+							DATAFORM 你递给%CHILDNAME:53:LOCAL%一个球，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@把它滚来滚去。
+							DATAFORM 你将光滑木盒放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@爬了进去。
+							DATAFORM 你将光滑木盒放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@啃咬起盒角。
+							DATAFORM 你帮%CHILDNAME:53:LOCAL%捶打假麻糬，当\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@挥舞玩具槌时水花四溅。
+							DATAFORM 你帮%CHILDNAME:53:LOCAL%捶打假麻糬，你挥动玩具槌时\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@正拍打着水花。
+						ENDDATA
+						PRINTDL
+					CASE "Show-off"
+						PRINTDATAD
+							DATAFORM 你为%CHILDNAME:53:LOCAL%堆叠木块，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@开心地把它们推倒了。
+							DATAFORM 你将木块放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@把它们堆了起来。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%一根大胡萝卜，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@啃咬起来。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%一根大胡萝卜，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@像挥舞棍棒般甩动着。
+							DATAFORM 你让毛绒小兔在%CHILDNAME:53:LOCAL%身边蹦跳，最后跳进\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的怀里。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%看带纹理页面的彩色图画书。
+							DATAFORM 你递给%CHILDNAME:53:LOCAL%一个球，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@用双手把它扔了出去。
+							DATAFORM 你将光滑木盒放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@爬了进去。
+							DATAFORM 你递给%CHILDNAME:53:LOCAL%一个球，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@把它滚走了。当你滚回去时，\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@又把它扔开。
+							DATAFORM 你帮%CHILDNAME:53:LOCAL%捶打假麻糬，当\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@挥舞玩具槌时水花四溅。
+						ENDDATA
+						PRINTDL
+					CASE "Defiant","Tsundere"
+						PRINTDATAD
+							DATAFORM 你为%CHILDNAME:53:LOCAL%堆叠木块，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@开心地把它们推倒了。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%一根大胡萝卜，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@啃咬起来。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%一根大胡萝卜，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@像挥舞棍棒般甩动着。
+							DATAFORM 你让毛绒小兔在%CHILDNAME:53:LOCAL%身边蹦跳，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@伸手抓它。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%看带纹理页面的彩色图画书。
+							DATAFORM 你递给%CHILDNAME:53:LOCAL%一个球，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@胡乱挥舞着。
+							DATAFORM 你将光滑木盒放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@推着它到处跑。
+							DATAFORM 你帮%CHILDNAME:53:LOCAL%捶打假麻糬，当\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@挥舞玩具槌时水花四溅。
+						ENDDATA
+						PRINTDL
+						IF !RAND:4
+							PRINTFORMDL 当你把手伸向玩具时，\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@试图把它藏起来...
+						ENDIF
+					CASE "Prideful","Devoted"
+						PRINTDATAD
+							DATAFORM 你将木块放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@把它们堆了起来。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%一根大胡萝卜，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@啃咬起来。
+							DATAFORM 你让毛绒小兔在%CHILDNAME:53:LOCAL%身边蹦跳，最后跳进\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的怀里。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%看带纹理页面的彩色图画书。\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在你指出后便沉迷于触摸每一页...
+							DATAFORM 你递给%CHILDNAME:53:LOCAL%一个球，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@把它滚来滚去。
+							DATAFORM 你将光滑木盒放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@爬了进去。
+							DATAFORM 你帮%CHILDNAME:53:LOCAL%捶打假麻糬，当\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@挥舞玩具槌时水花四溅。
+							DATAFORM 你帮%CHILDNAME:53:LOCAL%捶打假麻糬，你挥动玩具槌时\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@正拍打着水花。
+						ENDDATA
+						PRINTDL
+					CASE "Gloomy"
+						PRINTDATAD
+							DATAFORM 你将木块放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@把它们堆了起来。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%一根大胡萝卜，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@啃咬起来。
+							DATAFORM 你让毛绒小兔在%CHILDNAME:53:LOCAL%身边蹦跳，最后跳进\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的怀里。
+							DATAFORM 你给%CHILDNAME:53:LOCAL%看带纹理页面的彩色图画书。
+							DATAFORM 你递给%CHILDNAME:53:LOCAL%一个球，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@用双手紧紧抱住它。
+							DATAFORM 你将光滑木盒放在%CHILDNAME:53:LOCAL%面前，而\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@爬了进去。
+							DATAFORM 你帮%CHILDNAME:53:LOCAL%捶打假麻糬，你挥动玩具槌时\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@正拍打着水花。
+						ENDDATA
+						PRINTDL
+				ENDSELECT
+				PRINTFORMDL
+			ENDIF
+		ELSE
+			GOTO CHILD_PLAY
+		ENDIF
+	CASE "幼少期_会話","幼少期_教わる","幼少期_しつけられる","幼少期_親子遊び","幼少期_一人遊び","幼少期_大人しい","幼少期_考え事","幼少期_眠そう","幼少期_うろちょろ","幼少期_見つめる"
+			;Speak.
+		IF K53_CHILD_AGE(LOCAL) < 7
+			CALL TRAIN_MESSAGE
+			RETURN 1
+		ENDIF
+		IF K53_CHILD_HOBBY(LOCAL) == "Reading" && K53_CHILD_AGE(LOCAL) > 6
+			IF (MAIN_MAP == 2 && CFLAG:MASTER:現在位置 == 213) || CFLAG:MASTER:現在位置 == 220 || MAIN_MAP == 3 && CFLAG:MASTER:現在位置 == 310 || CFLAG:MASTER:現在位置 == 370
+				CALL K53_CHILD_TEXT(@"「嗯……」",LOCAL,"l")
+				PRINTFORMDL %CHILDNAME:53:LOCAL%正专心阅读书架上的书。
+				PRINTFORMDW
+				RETURN 1
+			ENDIF
+		ENDIF
+		PRINTFORMDL 你和%CHILDNAME:53:LOCAL%聊了会儿天...
+		PRINTFORMDW
+		IF TFLAG:193 == -1
+			PRINTFORMDL 气氛变得尴尬起来...
+		ELSE
+			SELECTCASE RAND:5
+				CASE 0,1,2,3
+					SELECTCASE K53_CHILD_PERSONALITY(LOCAL)
+						CASE "Cheerful"
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「然后，然后，然后...」",LOCAL,"l")
+									PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@试图给你讲故事，但\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@却总是颠三倒四。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「你知道吗，我觉得，哈哈哈!」",LOCAL,"l")
+									PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@话说到一半，\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@突然大笑起来。
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「我们能出去走走吗，%K53_CHILD_MASTER_NICKNAME(LOCAL)%?」",LOCAL,"l")
+								CASE 3
+									IF K53_CHILD_AGE(LOCAL) == 8 && !RAND:2
+										CALL K53_CHILD_TEXT(@"「你知道我在学校的朋友吗? \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@告诉我...」",LOCAL,"l")
+									ELSEIF MAIN_MAP == 4 && FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && !RAND:2
+										CALL K53_CHILD_TEXT(@"「你知道八云大人告诉我什么吗？她说...」",LOCAL,"l")
+									ELSE
+										CALL K53_CHILD_TEXT(@"「你知道我听到了什么吗？听好了!」",LOCAL,"l")
+									ENDIF
+									PRINTFORMDL %CHILDNAME:53:LOCAL%开始向你转述些事情。
+							ENDSELECT
+						CASE "Show-off"
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「嘿，%K53_CHILD_MASTER_NICKNAME(LOCAL)%，你知道我做了什么吗？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%开始讲述添油加醋的故事。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，快看！」",LOCAL,"l")
+									IF K53_CHILD_AGE(LOCAL) == 8
+										PRINTFORMDL %CHILDNAME:53:LOCAL%炫耀\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"探索时发现:捡到:从朋友那学来:从学校学来:从帝那学来")%的东西。
+									ELSE
+										PRINTFORMDL %CHILDNAME:53:LOCAL%炫耀\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"探索时发现:捡到:从朋友那学来:从帝那学来")%的东西
+									ENDIF
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%!」 「%K53_CHILD_MASTER_NICKNAME(LOCAL)%!」 「%K53_CHILD_MASTER_NICKNAME(LOCAL)%!」 「%K53_CHILD_MASTER_NICKNAME(LOCAL)%!」",LOCAL,"l")
+									PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@不停喊你名字直到你注意...
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，接招！」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%试图捉弄你。
+							ENDSELECT
+						CASE "Defiant"
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「你想知道我的想法吗？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%向你表达了强烈观点。
+								CASE 1
+									IF TALENT:MASTER:動物耳 == 2
+										CALL K53_CHILD_TEXT(@"「别因为我是兔子就觉得我弱。」",LOCAL,"l")
+									ELSE
+										CALL K53_CHILD_TEXT(@"「别因为我有一半兔子血统就觉得我弱。」",LOCAL,"l")
+									ENDIF
+									PRINTFORMDL %CHILDNAME:53:LOCAL%试图逞强。
+								CASE 2
+									IF K53_CHILD_AGE(LOCAL) == 8
+										CALL K53_CHILD_TEXT(@"「我在学校捉弄了老师。她活该！」",LOCAL,"l")
+									ELSE
+										IF TALENT:MASTER:動物耳 == 2 && MAIN_MAP == 4
+											CALL K53_CHILD_TEXT(@"「我长大后不想去上学。其他兔子都不去！」",LOCAL,"l")
+										ELSE
+											CALL K53_CHILD_TEXT(@"「我长大后不想去上学。」",LOCAL,"l")
+										ENDIF
+									ENDIF
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「无所谓。」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%似乎对这话题漠不关心。
+									CALL K53_CHILD_TEXT(@"「无所谓！」",LOCAL,"l")
+									PRINTFORMDL 他显然也想让你知道这点。
+							ENDSELECT
+						CASE "Tsundere"
+							SELECTCASE RAND:5
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"真的吗？嘿，多说点！:嗯，你知道...:能告诉我关于...")%」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%没有真正聊天，而是不断问你问题。
+									PRINTFORMDL 对话有点单向，但她似乎很开心。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，你有在听%K53_CHILD_TEWI_NICKNAME(LOCAL)%说话，对吧？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%对你有点唠叨。
+								CASE 2
+									IF K53_CHILD_AGE(LOCAL) == 8
+										CALL K53_CHILD_TEXT(@"「学校好难。我无法融入...」",LOCAL,"l")
+									ELSE
+										CALL K53_CHILD_TEXT(@"「我不需要更多朋友。有你和%K53_CHILD_TEWI_NICKNAME(LOCAL)%就够了!」",LOCAL,"l")
+									ENDIF
+									PRINTFORMDL %CHILDNAME:53:LOCAL%向你稍微敞开心扉。
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，你觉得这个怎样？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%分享了一个关于%SPLIT_G(@"恶作剧:新药:可以送给帝的礼物:管教她兄弟姐妹的方法:故事")%的点子。
+								CASE 4
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，我泡了茶...」",LOCAL,"l")
+									CALL K53_CHILD_TEXT(@"「我、我才不是为你泡的，但你想喝的话可以喝点。」",LOCAL,"l")
+									IF K53_CHILD_HOBBY(LOCAL) == "Cooking"
+										PRINTFORMDL 你和%CHILDNAME:53:LOCAL%边聊边喝。味道不错。
+									ELSE
+										PRINTFORMDL 你和%CHILDNAME:53:LOCAL%边聊边喝。味道...挺特别的。
+									ENDIF
+							ENDSELECT
+						CASE "Prideful"
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_TEWI_NICKNAME(LOCAL)%说我最擅长恶作剧了！」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%自豪地夸耀着母亲的称赞。
+								CASE 1
+									IF MAIN_MAP == 4 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁
+										CALL K53_CHILD_TEXT(@"「你看到刚才铃仙的脸了吗？哈哈！」",LOCAL,"l")
+									ELSE
+										CALL K53_CHILD_TEXT(@"「你看到刚才那个人的脸了吗？哈哈！」",LOCAL,"l")
+									ENDIF
+									PRINTFORMDL 听起来%CHILDNAME:53:LOCAL%一直在恶作剧。
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「我打赌我能%SPLIT_G(@"跑得更快:跳得更高:跳得更远")%超过你，%K53_CHILD_MASTER_NICKNAME(LOCAL)%!」",LOCAL,"l")
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「我从不输！绝不！」",LOCAL,"l")
+									PRINTFORMDL 你不确定%CHILDNAME:53:LOCAL%在什么方面不输，但他听起来很自信。
+							ENDSELECT
+						CASE "Devoted"
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%, %SPLIT_G(@"我在想...:能告诉我些事吗？:我有个问题...")%」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%不断提问，并对你的回答反应热烈。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，我给你泡了茶！」",LOCAL,"l")
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%边聊边喝。味道不错。
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，能讲讲你和%K53_CHILD_TEWI_NICKNAME(LOCAL)%的故事吗？」",LOCAL,"l")
+									PRINTFORMDL 你满足了%CHILDNAME:53:LOCAL%，她眼神憧憬地听着。
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%ー」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%抱住你一动不动。
+									CALL K53_CHILD_TEXT(@"「就一会儿...」",LOCAL,"l")
+									PRINTFORMDL 你抱着她闲聊了片刻。
+							ENDSELECT
+						CASE "Gloomy"
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「...聊什么？」",LOCAL,"l")
+									PRINTFORMDL 和\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@交流有点困难...
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「...嗯哼。」",LOCAL,"l")
+									PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@话很少...
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「为什么？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%用更多问题回答你的问题...
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「...基本上就是这样。」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%开始长篇大论这个话题。很难跟上...
+							ENDSELECT
+					ENDSELECT
+				CASEELSE
+					SELECTCASE K53_CHILD_HOBBY(LOCAL)
+						CASE "Camping","Gardening"
+							IF CHILD_SEX:53:LOCAL == 2
+								SELECTCASE RAND:4
+									CASE 0
+										CALL K53_CHILD_TEXT(@"「我想去探险！」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%显得坐立不安。
+									CASE 1
+										CALL K53_CHILD_TEXT(@"「嘿，那边是什么？」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%指着某处询问相关事情。
+									CASE 2
+										CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，你去过哪些地方？」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%询问你关于世界的问题。
+									CASE 3
+										CALL K53_CHILD_TEXT(@"「有多少种不同的妖怪？」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%似乎对某事感到好奇。
+								ENDSELECT
+							ELSE
+								SELECTCASE RAND:4
+									CASE 0
+										IF MAIN_MAP == 4 && CFLAG:MASTER:現在位置 == 438
+											CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"妖精！向日葵妖精！:嘿嘿嘿～！:我超～喜欢这里！:希望今天它们都健健康康～！")%」",LOCAL,"l")
+											PRINTFORMDL %CHILDNAME:53:LOCAL%陶醉在向日葵花田里，开始在周围玩耍。
+										ELSEIF MAIN_MAP == 4
+											CALL K53_CHILD_TEXT(@"「能去太阳花田吗，%K53_CHILD_MASTER_NICKNAME(LOCAL)%?」",LOCAL,"l")
+										ELSEIF MAIN_MAP == 9
+											CALL K53_CHILD_TEXT(@"「真想住在更好的地方啊...」",LOCAL,"l")
+											PRINTFORMDL %CHILDNAME:53:LOCAL%似乎不适应地下环境。
+										ELSE
+											CALL K53_CHILD_TEXT(@"「想看我的收藏吗，%K53_CHILD_MASTER_NICKNAME(LOCAL)%?」",LOCAL,"l")
+											PRINTFORMDL %CHILDNAME:53:LOCAL%向你展示她采摘的当地花束。
+										ENDIF
+									CASE 1
+										IF MAIN_MAP == 4 && !RAND:2
+											CALL K53_CHILD_TEXT(@"「竹子到处都能长吗？」",LOCAL,"l")
+										ELSE
+											CALL K53_CHILD_TEXT(@"「其他地方长什么树呢，%K53_CHILD_MASTER_NICKNAME(LOCAL)%?」",LOCAL,"l")
+										ENDIF
+										PRINTFORMDL %CHILDNAME:53:LOCAL%询问你关于世界的问题。
+									CASE 2
+										CALL K53_CHILD_TEXT(@"「植物能变成妖怪吗？」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%似乎对某事感到好奇。
+									CASE 3
+										CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，我们种的胡萝卜够大家吃吗？」",LOCAL,"l")
+								ENDSELECT
+							ENDIF
+						CASE "Sports","Singing"
+							IF CHILD_SEX:53:LOCAL == 2
+								SELECTCASE RAND:4
+									CASE 0
+										CALL K53_CHILD_TEXT(@"「来玩点什么吧！」",LOCAL,"l")
+										PRINTFORMDL 你和%CHILDNAME:53:LOCAL%没怎么聊天，而是玩了一会儿球。
+									CASE 1
+										CALL K53_CHILD_TEXT(@"「弹幕战谁更强？你还是%K53_CHILD_TEWI_NICKNAME(LOCAL)%?」",LOCAL,"l")
+									CASE 2
+										CALL K53_CHILD_TEXT(@"「我打赌在任何事上都能赢过%CHILDNAME:53:1%!」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%开始变得好胜。
+									CASE 3
+										CALL K53_CHILD_TEXT(@"「比比谁能%SPLIT_G(@"跑得更快:跳得更高:跳得更远")%吧！」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%试图和你较量。
+								ENDSELECT
+							ELSE
+								SELECTCASE RAND:4
+									CASE 0
+										CALL K53_CHILD_TEXT(@"「%K53_CHILD_TEWI_NICKNAME(LOCAL)%的歌声超好听对吧？」",LOCAL,"l")
+									CASE 1
+										IF ABL:MASTER:音楽技能 > 2
+											CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%怎么这么擅长音乐呀？」",LOCAL,"l")
+										ELSEIF MAIN_MAP == 4 && FLAG:扮演 != 28 && CFLAG:28:面識 && !CFLAG:28:出禁
+											CALL K53_CHILD_TEXT(@"「莉莉白小姐怎么这么会唱歌呢？」",LOCAL,"l")
+										ELSE
+											CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%会演奏音乐吗？」",LOCAL,"l")
+										ENDIF
+									CASE 2
+										CALL K53_CHILD_TEXT(@"「能看鸟兽伎乐吗，%K53_CHILD_MASTER_NICKNAME(LOCAL)%?」",LOCAL,"l")
+									CASE 3
+										CALL K53_CHILD_TEXT(@"「啦～啦～啦～啦～啦～啦～啦ー♪」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%为你唱起歌来。
+								ENDSELECT
+							ENDIF
+						CASE "Martial Arts","Danmaku"
+							IF CHILD_SEX:53:LOCAL == 2
+								SELECTCASE RAND:4
+									CASE 0
+										CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%比其他妖怪都强对吧？」",LOCAL,"l")
+									CASE 1
+										CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%怎么才能变强？」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%向你寻求建议。
+									CASE 2
+										CALL K53_CHILD_TEXT(@"「我才不要只吃胡萝卜！想吃更多肉！」",LOCAL,"l")
+									CASE 3
+										CALL K53_CHILD_TEXT(@"「弹幕是女孩子玩的！男子汉就该用拳头！」",LOCAL,"l")
+								ENDSELECT
+							ELSE
+								SELECTCASE RAND:4
+									CASE 0
+										CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%的弹幕想表达什么？」",LOCAL,"l")
+									CASE 1
+										CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%进行过多少次弹幕战？」",LOCAL,"l")
+									CASE 2
+										CALL K53_CHILD_TEXT(@"「能教我魔法吗，%K53_CHILD_MASTER_NICKNAME(LOCAL)%？」",LOCAL,"l")
+									CASE 3
+										CALL K53_CHILD_TEXT(@"「什么样的符卡才能表达我的心意呢...」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%陷入沉思。
+								ENDSELECT
+							ENDIF
+						CASE "Cooking"
+							SELECTCASE RAND:4
+								CASE 0
+									PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@边说话边啃着胡萝卜。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「为什么%K53_CHILD_TEWI_NICKNAME(LOCAL)%不喜欢做饭呢，%K53_CHILD_MASTER_NICKNAME(LOCAL)%?」",LOCAL,"l")
+								CASE 2
+									IF ABL:MASTER:料理技能 > 2
+										CALL K53_CHILD_TEXT(@"「我喜欢%K53_CHILD_MASTER_NICKNAME(LOCAL)%做的饭。」",LOCAL,"l")
+									ELSE
+										CALL K53_CHILD_TEXT(@"「我朋友的父母很会做饭...喜欢去\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@家玩。」",LOCAL,"l")
+										PRINTFORMDL 你感到被嫌弃了。
+									ENDIF
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%！我要吃点心！」",LOCAL,"l")
+							ENDSELECT
+						CASE "Reading"
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「我在看阿加莎·克里斯蒂的故事。」",LOCAL,"l")
+									CALL K53_CHILD_TEXT(@"「想在读完前推理出是哪种妖怪犯的罪...」",LOCAL,"l")
+									CALL K53_CHILD_TEXT(@"「但好难啊...」",LOCAL,"l")
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「能去%SPLIT_G(@"图书馆:书店")%吗, %K53_CHILD_MASTER_NICKNAME(LOCAL)%?」",LOCAL,"l")
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%, %SPLIT_G(@"这个汉字怎么念:这个词什么意思:为什么没标假名")%？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%指着书上的某行字。
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「嗯哼。」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%埋头读书，只分了一半注意力给你...
+							ENDSELECT
+						CASE "Art"
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%的符卡有什么含义？」",LOCAL,"l")
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「有人偷了我的笔...」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%显得很困扰。
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，能再给我些颜料吗？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%的消耗品用得很快...
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，快看！」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%炫耀着\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@画的你的肖像。
+							ENDSELECT
+					ENDSELECT
+			ENDSELECT
+		ENDIF
+	CASE "幼少期_かまって","幼少期_はしゃぐ","幼少期_うずうず","幼少期_遊ぼう","幼少期_ぺたぺた","遊び"
+			;Play.
+		$CHILD_PLAY
+		IF K53_CHILD_AGE(LOCAL) < 7
+			CALL TRAIN_MESSAGE
+		RETURN 1
+		ENDIF
+		SELECTCASE RAND:10
+			CASE 0,1,2,3,4
+				SELECTCASE K53_CHILD_PERSONALITY(LOCAL)
+					CASE "Cheerful"
+						SELECTCASE RAND:4
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩了几轮词语接龙...
+							CASE 1
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩捉迷藏...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩剑玉...
+							CASE 3
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩猜拳...
+						ENDSELECT
+					CASE "Show-off"
+						SELECTCASE RAND:4
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%练习杂耍...
+							CASE 1
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩剑玉...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩球...
+							CASE 3
+								IF CHILD_SEX:53:LOCAL == 2
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩摔跤...
+								ELSE
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩假弹幕游戏...
+								ENDIF
+						ENDSELECT
+					CASE "Defiant"
+						SELECTCASE RAND:4
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩剑玉...
+							CASE 1
+								PRINTFORMDL 你想和%CHILDNAME:53:LOCAL%玩耍，但他不断破坏游戏规则...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩球...
+							CASE 3
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩捉迷藏...
+						ENDSELECT
+					CASE "Tsundere"
+						SELECTCASE RAND:5
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩纸牌游戏...
+							CASE 1
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩弹珠游戏...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩捉迷藏...
+							CASE 3
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起玩毛绒兔子...
+							CASE 4
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩翻花绳...
+						ENDSELECT
+					CASE "Prideful"
+						SELECTCASE RAND:5
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起玩蹴鞠...
+							CASE 1
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起拼拼图...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩球...
+							CASE 3
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩猜谜游戏...
+							CASE 4
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩纸牌游戏...
+						ENDSELECT
+					CASE "Devoted"
+						SELECTCASE RAND:5
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩过家家，她让你当丈夫...
+							CASE 1
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起拼拼图...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起玩毛绒兔子...
+							CASE 3
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩了几轮歌留多...
+							CASE 4
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩翻花绳...
+						ENDSELECT
+					CASE "Gloomy"
+						SELECTCASE RAND:4
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起拼拼图...
+							CASE 1
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩纸牌游戏...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩井字棋...
+							CASE 3
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%下围棋...
+						ENDSELECT
+				ENDSELECT
+			CASE 5,6,7,8
+				SELECTCASE K53_CHILD_HOBBY(LOCAL)
+					CASE "Camping","Gardening"
+						IF CHILD_SEX:53:LOCAL == 2
+							SELECTCASE RAND:4
+								CASE 0
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%四处跑了一会儿...
+								CASE 1
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩捉迷藏...
+								CASE 2
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%搭了个堡垒...
+								CASE 3
+									IF TALENT:MASTER:体型 > -2
+										PRINTFORMDL 你把%CHILDNAME:53:LOCAL%举到肩上飞来飞去...
+									ELSEIF TALENT:MASTER:体型 == -5
+										PRINTFORMDL 你让%CHILDNAME:53:LOCAL%背着你走了一会儿...
+									ELSE
+										PRINTFORMDL 你和%CHILDNAME:53:LOCAL%四处跑了一会儿...
+									ENDIF
+							ENDSELECT
+						ELSE
+							SELECTCASE RAND:4
+								CASE 0
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%练习插花...
+								CASE 1
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩过家家。她让你给假想的花园浇水...
+								CASE 2
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起画画...
+								CASE 3
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%假装照顾一只毛绒兔子当宠物...
+							ENDSELECT
+						ENDIF
+					CASE "Sports","Singing"
+						IF CHILD_SEX:53:LOCAL == 2
+							SELECTCASE RAND:4
+								CASE 0
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩球...
+								CASE 1
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%四处跑了一会儿...
+								CASE 2
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩捉人游戏...
+								CASE 3
+									IF CFLAG:MASTER:現在位置 == CFLAG:53:現在位置
+										PRINTFORMDL 你和%CHILDNAME:53:LOCAL%以及帝玩跳背游戏...
+									ELSE
+										PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩跳背游戏...
+									ENDIF
+							ENDSELECT
+						ELSE
+							SELECTCASE RAND:4
+								CASE 0
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩手玉游戏...
+								CASE 1
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起唱歌...
+								CASE 2
+									PRINTFORMDL 你听%CHILDNAME:53:LOCAL%唱了一会儿歌...
+								CASE 3
+									PRINTFORMDL 当%CHILDNAME:53:LOCAL%唱歌时，你在一旁伴奏...
+							ENDSELECT
+						ENDIF
+					CASE "Martial Arts","Danmaku"
+						IF CHILD_SEX:53:LOCAL == 2
+							SELECTCASE RAND:4
+								CASE 0
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩摔跤...
+								CASE 1
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%练习空手道...
+								CASE 2
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩捉人游戏...
+								CASE 3
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%练习上下跳跃...
+							ENDSELECT
+						ELSE
+							SELECTCASE RAND:4
+								CASE 0
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩假弹幕游戏...
+								CASE 1
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起画画...
+								CASE 2
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%创作诗歌...
+								CASE 3
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起拼拼图...
+							ENDSELECT
+						ENDIF
+					CASE "Cooking"
+						SELECTCASE RAND:4
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起画画...
+							CASE 1
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩假想游戏...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%用胡萝卜制作临时玩具...
+							CASE 3
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%用胡萝卜雕刻艺术品...
+						ENDSELECT
+					CASE "Reading"
+						SELECTCASE RAND:4
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩井字棋...
+							CASE 1
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩假想游戏...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起创作诗歌...
+							CASE 3
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%即兴创作短篇故事...
+						ENDSELECT
+					CASE "Art"
+						SELECTCASE RAND:5
+							CASE 0
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起练习折纸...
+							CASE 1
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起画画...
+							CASE 2
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起创作诗歌...
+							CASE 3
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩了几轮歌留多...
+							CASE 4
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%用胡萝卜雕刻艺术品...
+						ENDSELECT
+				ENDSELECT
+			CASE 9
+				SELECTCASE RAND:2
+					CASE 0
+						IF IS_HERE(53)
+							PRINTFORMDL 你和%CHILDNAME:53:LOCAL%练习对帝的恶作剧...
+						ELSE
+							PRINTFORMDL 你和%CHILDNAME:53:LOCAL%练习恶作剧...
+						ENDIF
+					CASE 1
+						IF IS_HERE(53)
+							PRINTFORMDL %CHILDNAME:53:LOCAL%和帝练习对你恶作剧...
+						ELSE
+							PRINTFORMDL 你和%CHILDNAME:53:LOCAL%练习恶作剧...
+						ENDIF
+				ENDSELECT
+		ENDSELECT
+		PRINTFORMDW
+		IF TFLAG:193 == -1
+			PRINTFORMDL 你跟不上节奏，场面变得尴尬...
+		ELSE
+			SELECTCASE K53_CHILD_PERSONALITY(LOCAL)
+				CASE "Cheerful"
+					SELECTCASE RAND:4
+						CASE 0
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在你们玩耍时笑了。
+						CASE 1
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@玩耍时不停地和你说话。
+						CASE 2
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@全程都笑得合不拢嘴。
+						CASE 3
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@根本不想停下来。
+					ENDSELECT
+				CASE "Show-off"
+					SELECTCASE RAND:4
+						CASE 0
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@玩耍时总想炫耀自己。
+						CASE 1
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@全程都使出\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的全力。
+						CASE 2
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@不断试图吸引你的注意。
+						CASE 3
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@玩得充满活力。
+					ENDSELECT
+				CASE "Defiant"
+					SELECTCASE RAND:4
+						CASE 0
+							PRINTFORMDL 他全程都玩得很粗鲁。
+						CASE 1
+							PRINTFORMDL 他按自己的方式玩，根本不管常规玩法。
+						CASE 2
+							PRINTFORMDL 他表现好时就粗鲁地炫耀。
+						CASE 3
+							PRINTFORMDL 事情不如意时他会生气，但总体上似乎玩得很开心。
+					ENDSELECT
+				CASE "Tsundere"
+					SELECTCASE RAND:4
+						CASE 0
+							PRINTFORMDL 她全程都模仿着你的动作。
+						CASE 1
+							PRINTFORMDL 当你试图教她怎么玩时，她对你发火了。
+						CASE 2
+							PRINTFORMDL 她玩得超级投入。
+						CASE 3
+							PRINTFORMDL 玩耍时她对你露出甜美的微笑。
+					ENDSELECT
+				CASE "Prideful"
+					SELECTCASE RAND:4
+						CASE 0
+							PRINTFORMDL 他全程都全力以赴。
+						CASE 1
+							PRINTFORMDL 当他做得好时，就会变得非常自豪。
+						CASE 2
+							PRINTFORMDL 他试图教你如何做得更好。
+						CASE 3
+							PRINTFORMDL 他努力在过程中不断进步。
+					ENDSELECT
+				CASE "Devoted"
+					SELECTCASE RAND:4
+						CASE 0
+							PRINTFORMDL 她玩得很温柔，而且很优雅。
+						CASE 1
+							PRINTFORMDL 她全程都模仿着你的动作。
+						CASE 2
+							PRINTFORMDL 玩耍时她对你露出甜美的微笑。
+						CASE 3
+							PRINTFORMDL 在你们一起玩时她笑了。
+					ENDSELECT
+				CASE "Gloomy"
+					SELECTCASE RAND:4
+						CASE 0
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@没怎么说话，\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@表情也没什么变化，但似乎很享受。
+						CASE 1
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@非常专注于此。
+						CASE 2
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@努力在过程中不断进步。
+						CASE 3
+							PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@试图与你详细讨论其过程。
+					ENDSELECT
+			ENDSELECT
+		ENDIF
+	CASE "授業"
+			;Class.
+		PRINTFORMDL 你旁听了%CHILDNAME:53:LOCAL%的一节课...
+		PRINTFORMDW
+		SELECTCASE K53_CHILD_PERSONALITY(LOCAL)
+			CASE "Cheerful"
+				SELECTCASE RAND:4
+					CASE 0
+						IF CHILD_SEX:53:LOCAL == 2
+							PRINTFORMDL %CHILDNAME:53:LOCAL%开始和旁边的男孩窃窃私语...
+							CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"你有那些卡片吗？：嘿，你知道答案吗？：我能借你的笔记吗？：我们讲到哪一页了？：嘿，你觉得...怎么样？：你听说...了吗？：我们等会儿要去河边，你想来吗？")%」",LOCAL,"l")
+						ELSE
+							PRINTFORMDL %CHILDNAME:53:LOCAL%开始和旁边的女孩窃窃私语...
+							CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"你有那本书吗？：嘘，你知道答案吗？：我能借你的笔记吗？：我们讲到哪一页了？：你觉得...怎么样？：你听说...了吗？：等会儿你想来公园吗？")%」",LOCAL,"l")
+						ENDIF
+						CALL CHARA_TEXT([[慧音]], @"「%SPLIT_G(@"课堂上不许讲话！：你是不是有什么想和全班分享的？：咳！：你是自愿来解题的吗？：我听到你们在后面说话了！")%」")
+						PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@立刻被抓住了。
+					CASE 1
+						CALL CHARA_TEXT([[慧音]], @"「%CHILDNAME:53:LOCAL%，你能%SPLIT_G(@"告诉我这是多久以前发生的：回答这个：告诉我们这是发生在哪个时期")%吗？」")
+						PRINTFORMDL 当被叫到时，%CHILDNAME:53:LOCAL%回答正确。慧音表扬了\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@。
+					CASE 2
+						PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在帮助\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的一个同学解决难题。
+					CASE 3
+						IF FLAG:扮演 == 72
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：把催情药混进男生的零食里")%。
+							ENDIF
+						ELSEIF MAIN_MAP != 4
+							PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+						ELSE
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：对正要坐下的同学来了一记千年杀：把催情药混进女生的零食里")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：把催情药混进男生的零食里")%。
+							ENDIF
+						ENDIF
+				ENDSELECT
+			CASE "Show-off"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL %CHILDNAME:53:LOCAL%在\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的学业上偷懒...
+					CASE 1
+						CALL CHARA_TEXT([[慧音]], @"「%CHILDNAME:53:LOCAL%，你能%SPLIT_G(@"告诉我这是多久以前发生的：回答这个：告诉我们这是发生在哪个时期")%吗？」")
+						CALL K53_CHILD_TEXT(@"「不，我不知道！」",LOCAL,"l")
+						PRINTFORMDL %CHILDNAME:53:LOCAL%咧嘴笑了。大家都笑了...除了慧音。
+					CASE 2
+						IF CHILD_SEX:53:LOCAL == 2
+							CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"看我跳得多高！：我会侧手翻！：我跑得比你快！：想看看我得了多少分吗？：看我昨天在森林里找到了什么！：猜猜我昨天在家搞了什么恶作剧！：我敢打赌我能爬上屋顶！：我会倒立，看好了！：我知道所有皇帝的名字！：看看我的收藏！：敢不敢让我去掀老师的裙子！")%」",LOCAL,"l")
+						ELSE
+							CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"看我跳得多高！：看看我做的发型？：在女生中，我是最可爱的，对吧？：想看看我得了多少分吗？：看我昨天在森林里找到了什么！：猜猜我昨天在家搞了什么恶作剧！：我会唱歌，听着！：你会跳舞吗？我会！：我知道所有皇帝的名字！：看看我的收藏！：敢不敢让我去捉弄一个男生！")%」",LOCAL,"l")
+						ENDIF
+						PRINTFORMDL %CHILDNAME:53:LOCAL%在休息时向其他\@ CHILD_SEX:53:LOCAL == 1 ? 女生 # 男生\@炫耀。
+					CASE 3
+						IF FLAG:扮演 == 72
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成你那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：对正要坐下的同学来了一记千年杀：把催情药混进女生的零食里")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：把催情药混进男生的零食里")%。
+							ENDIF
+						ELSEIF MAIN_MAP != 4
+							PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+						ELSE
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：对正要坐下的同学来了一记千年杀：把催情药混进女生的零食里")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：把催情药混进男生的零食里")%。
+							ENDIF
+						ENDIF
+				ENDSELECT
+			CASE "Defiant","Tsundere"
+				SELECTCASE RAND:4
+					CASE 0
+						IF CHILD_SEX:53:LOCAL == 2
+							PRINTFORMDL 他在课堂上不太专心...
+						ELSE
+							PRINTFORMDL 她在课堂上很专心，但似乎很容易分心...
+						ENDIF
+					CASE 1
+						CALL CHARA_TEXT([[慧音]], @"「%CHILDNAME:53:LOCAL%，你能%SPLIT_G(@"告诉我这是多久以前发生的：回答这个：告诉我们这是发生在哪个时期")%？」")
+						IF CHILD_SEX:53:LOCAL == 2
+							CALL K53_CHILD_TEXT(@"「谁在乎啊？」",LOCAL,"l")
+							PRINTFORMDL 当被叫到时，%CHILDNAME:53:LOCAL%拒绝回答。慧音对他不耐烦了...
+						ELSE
+							IF !RAND:4
+								CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"呃...呃...：呃...我知道，只是不记得了：啊，呃，等-等等，我们讲到哪一页了？")%」",LOCAL,"l")
+								PRINTFORMDL 当被叫到时，%CHILDNAME:53:LOCAL%答不上来。慧音温和地责备了她...
+							ELSE
+								PRINTFORMDL 当被叫到时，%CHILDNAME:53:LOCAL%回答正确。慧音表扬了她。
+							ENDIF
+						ENDIF
+					CASE 2
+						IF CHILD_SEX:53:LOCAL == 2
+							CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"闭嘴！：你说什么？！：过来再说一遍！：我才不会听你的！：走开！你烦死了。")%」",LOCAL,"l")
+							PRINTFORMDL %CHILDNAME:53:LOCAL%在休息时和其他男生打架。
+						ELSE
+							PRINTFORMDL %CHILDNAME:53:LOCAL%帮助同学解决难题。
+							CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"我只是因为老师叫我做才做的。才不是因为我想做什么的！：呃...答案是什么来着...？：天啊，你怎么这么差劲？看，要这样做...：你真是没救了...来，试试这样。：什么，你连这个都不知道？你是笨蛋吗？")%」",LOCAL,"l")
+							PRINTFORMDL 她看起来很开心...
+						ENDIF
+					CASE 3
+						IF FLAG:扮演 == 72
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成你那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：对正要坐下的同学来了一记千年杀")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+							ENDIF
+						ELSEIF MAIN_MAP != 4
+							PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+						ELSE
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：对正要坐下的同学来了一记千年杀")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+							ENDIF
+						ENDIF
+				ENDSELECT
+			CASE "Prideful","Devoted"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在课堂上非常专心。他答对了大部分问题，慧音似乎很喜欢\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@。
+					CASE 1
+						CALL CHARA_TEXT([[慧音]], @"「%CHILDNAME:53:LOCAL%，你能%SPLIT_G(@"告诉我这是多久以前发生的：回答这个：告诉我们这是发生在哪个时期")%？」")
+						PRINTFORMDL 当被叫到时，%CHILDNAME:53:LOCAL%回答正确。慧音表扬了\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@。
+					CASE 2
+						PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在帮助\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的一个同学解决难题。
+					CASE 3
+						IF FLAG:扮演 == 72
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成你那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：对正要坐下的同学来了一记千年杀")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+							ENDIF
+						ELSEIF MAIN_MAP != 4
+							PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+						ELSE
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：对正要坐下的同学来了一记千年杀")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+							ENDIF
+						ENDIF
+				ENDSELECT
+			CASE "Gloomy"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL 很难判断\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在课堂上是否专心，但\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@似乎理解了内容。
+					CASE 1
+						CALL CHARA_TEXT([[慧音]], @"「%CHILDNAME:53:LOCAL%，你能%SPLIT_G(@"告诉我这是多久以前发生的：回答这个：读下一段：告诉我们这是发生在哪个时期")%吗？」")
+						PRINTFORMDL 当被叫到时，%CHILDNAME:53:LOCAL%犹豫了一下，但回答正确。慧音表扬了\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@。
+					CASE 2
+						PRINTFORMDL 休息时，\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@溜了出去，直到课堂恢复才出现。
+					CASE 3
+						IF FLAG:扮演 == 72
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成你那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：把催情药混进女生的零食里")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：把催情药混进男生的零食里")%。
+							ENDIF
+						ELSEIF MAIN_MAP != 4
+							PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上")%。
+						ELSE
+							IF CHILD_SEX:53:LOCAL == 2
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：把催情药混进女生的零食里")%。
+							ELSE
+								PRINTFORMDL 你看到\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"在休息时把烟雾弹塞到别人的坐垫下：把别人的课本换成永琳那些满是术语的医书：把别人的课本换成铃奈庵的书：把臭气弹偷偷放在慧音的桌子下：把别人的墨水瓶换成装满咖啡的相同墨水瓶：趁没人注意时把硬币粘在地板上：把催情药混进男生的零食里")%。
+							ENDIF
+						ENDIF
+				ENDSELECT
+		ENDSELECT
+	CASE "睡眠"
+			;Sleeping.
+		CALL TRAIN_MESSAGE
+	CASE "起床"
+			;Waking up.
+		CALL TRAIN_MESSAGE
+	CASE "入浴"
+			;Bathing.
+		CALL TRAIN_MESSAGE
+	CASE "食事"
+			;Meal.
+		IF K53_CHILD_AGE(LOCAL) < 7
+			CALL TRAIN_MESSAGE
+			RETURN 1
+		ENDIF
+		PRINTFORMDL 你和%CHILDNAME:53:LOCAL%一起用餐...
+		;PRINTFORMDL You and %CHILDNAME:53:LOCAL% share some %SPLIT_G(@"carrots and rice:carrot kinpira with rice:scrambled eggs with carrots:vegetable salad:yakitori:boiled bamboo shoots:curry rice:ramen:udon:curry udon:sukiyaki:soba:oden:sashimi:nattou:grilled forest mushrooms and steak")%.
+		PRINTFORMDW
+		SELECTCASE K53_CHILD_PERSONALITY(LOCAL)
+			CASE "Cheerful"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL %CHILDNAME:53:LOCAL%在享用食物的同时\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@和你聊了最近发生的事。
+					CASE 1
+						PRINTFORMDL %CHILDNAME:53:LOCAL%玩弄着\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的食物。
+					CASE 2
+						PRINTFORMDL %CHILDNAME:53:LOCAL%吃得很快，大口大口地吃。
+					CASE 3
+						PRINTFORMDL %CHILDNAME:53:LOCAL%边吃边开玩笑。
+				ENDSELECT
+			CASE "Show-off"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL %CHILDNAME:53:LOCAL%边吃边开玩笑。
+					CASE 1
+						PRINTFORMDL %CHILDNAME:53:LOCAL%边吃边向你吹嘘。
+					CASE 2
+						PRINTFORMDL %CHILDNAME:53:LOCAL%在享用美食的同时\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@和你分享了一个小故事
+					CASE 3
+						PRINTFORMDL %CHILDNAME:53:LOCAL%告诉你\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@最近学到的东西。
+				ENDSELECT
+			CASE "Defiant","Tsundere"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL %CHILDNAME:53:LOCAL%安静地吃着。
+					CASE 1
+						IF CHILD_SEX:53:LOCAL == 2
+							PRINTFORMDL %CHILDNAME:53:LOCAL%边吃边快速说话。
+						ELSE
+							PRINTFORMDL %CHILDNAME:53:LOCAL%边吃边讲着漫无边际的故事。
+						ENDIF
+					CASE 2
+						IF CHILD_SEX:53:LOCAL == 2
+							PRINTFORMDL %CHILDNAME:53:LOCAL%吃饭时只用咕哝声代替说话。
+						ELSE
+							PRINTFORMDL %CHILDNAME:53:LOCAL%吃饭时回避交谈，回答很简短。
+						ENDIF
+					CASE 3
+						IF CHILD_SEX:53:LOCAL == 2
+							PRINTFORMDL %CHILDNAME:53:LOCAL%公然无视餐桌礼仪。
+						ELSE
+							PRINTFORMDL %CHILDNAME:53:LOCAL%抱怨胡萝卜不够多。
+						ENDIF
+				ENDSELECT
+			CASE "Prideful","Devoted"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL %CHILDNAME:53:LOCAL%边吃边和你聊天，总是先咽下食物再说话。
+					CASE 1
+						PRINTFORMDL %CHILDNAME:53:LOCAL%有条不紊地吃完所有食物。
+					CASE 2
+						IF CHILD_SEX:53:LOCAL == 2
+							PRINTFORMDL %CHILDNAME:53:LOCAL%小心翼翼地避免洒出任何东西。
+						ELSE
+							PRINTFORMDL %CHILDNAME:53:LOCAL%尽职地清理洒出的食物。
+						ENDIF
+					CASE 3
+						PRINTFORMDL %CHILDNAME:53:LOCAL%有着无可挑剔的餐桌礼仪。
+				ENDSELECT
+			CASE "Gloomy"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL %CHILDNAME:53:LOCAL%几乎没吃什么东西...
+					CASE 1
+						PRINTFORMDL %CHILDNAME:53:LOCAL%一言不发地吃着。
+					CASE 2
+						PRINTFORMDL %CHILDNAME:53:LOCAL%回避交谈，挑拣着\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的食物。
+					CASE 3
+						PRINTFORMDL %CHILDNAME:53:LOCAL%开始详细谈论某些琐事。
+				ENDSELECT
+		ENDSELECT
+	CASE "お絵かき"
+			;Draw.
+		IF K53_CHILD_AGE(LOCAL) < 7
+			CALL TRAIN_MESSAGE
+			RETURN 1
+		ENDIF
+		PRINTFORMDL 你看了看%CHILDNAME:53:LOCAL%的画作...
+		PRINTFORMDW
+		SELECTCASE K53_CHILD_PERSONALITY(LOCAL)
+			CASE "Cheerful"
+				SELECTCASE RAND:4
+					CASE 0
+						SELECTCASE MAIN_MAP
+							CASE 0
+								PRINTFORMDL 兔子们在博丽神社的描绘周围跳跃，妖精在空中飞舞。
+							CASE 1
+								IF !CFLAG:85:面識 || CFLAG:85:出禁
+									PRINTFORMDL 兔子们在命莲寺的描绘周围跳跃，太阳在天空照耀。
+								ELSE
+									PRINTFORMDL 兔子们在命莲寺的描绘周围跳跃，云山在天空展示肌肉。
+								ENDIF
+							CASE 2
+								PRINTFORMDL 兔子们在村庄公园跳跃，人类走过。中央有座龙雕像。
+							CASE 3
+								PRINTFORMDL 兔子们在湖边跳跃，红魔馆在背景中。妖精在空中飞舞。
+							CASE 4
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && !RAND:10
+									PRINTFORMDL 兔子们在竹林中跳跃，旁边有兔子在捣年糕。永琳正拉着铃仙的耳朵，铃仙看起来很痛苦。
+								ELSE
+									PRINTFORMDL 兔子们在竹林中跳跃，永远亭在背景中。
+									PRINTFORMDL 可以看到你、帝和其他居民的描绘。有些兔子在捣年糕。
+								ENDIF
+							CASE 5
+								PRINTFORMDL 兔子们在阳光下的森林中跳跃。花朵从地面冒出，妖精在空中飞舞。
+							CASE 6
+								PRINTFORMDL 兔子们在三途河岸边跳跃。可以看到灵魂被小船摆渡。
+							CASE 7
+								PRINTFORMDL 兔子们在高山脚下的森林中跳跃。附近有河童在建造东西。
+							CASE 8
+								PRINTFORMDL 兔子们在守矢神社的描绘周围跳跃。太阳当空照耀，天狗在空中飞翔。
+							CASE 9
+								PRINTFORMDL 兔子们在地狱火焰中跳跃。有些正合力对抗凶恶的鬼。它们似乎要赢了。
+							CASE 10
+								PRINTFORMDL 兔子们在月都捣年糕。有种极简主义风格。
+							CASEELSE
+								PRINTFORMDL 兔子们在阳光下的绿色原野上跳跃，妖精在空中飞舞。
+						ENDSELECT
+					CASE 1
+						IF CFLAG:53:儿童人数 == 1
+							PRINTFORMDL 这是你、帝和%CHILDNAME:53:1%的全家福。每个人都在微笑。
+						ELSEIF CFLAG:53:儿童人数 == 2
+							PRINTFORMDL 这是你、帝、%CHILDNAME:53:1%和%CHILDNAME:53:2%的全家福。每个人都在微笑。
+						ELSE
+							PRINTFORMDL 这是你、帝、%CHILDNAME:53:LOCAL%和\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的兄弟姐妹的全家福。每个人都在微笑。
+						ENDIF
+						IF MAIN_MAP == 4 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && FLAG:扮演 != 62 && CFLAG:62:面識 && !CFLAG:62:出禁 && FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁
+							PRINTFORMDL 铃仙、辉夜和永琳也在画中，%CHILDNAME:53:LOCAL%正忙着添加更多兔子。他们肯定都是家人。
+						ENDIF
+					CASE 2
+						SELECTCASE MAIN_MAP
+							CASE 0
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && !RAND:2
+									PRINTFORMDL 这是灵梦与妖怪战斗的画面。她到处发射着美丽的弹幕。
+								ELSE
+									PRINTFORMDL 这是博丽神社后方的画面。池塘里有只长胡子的乌龟。
+								ENDIF
+							CASE 1
+								IF !CFLAG:85:面識 || CFLAG:85:出禁 || !RAND:2
+									PRINTFORMDL 这是地藏菩萨像的画面。看起来温暖而具有保护性。
+								ELSE
+									PRINTFORMDL 这是云山长满胡子的大脸画面。他正强烈地皱眉。
+								ENDIF
+							CASE 2
+								PRINTFORMDL 这是稻田的画面，农夫在田间劳作。另一个人正引导载满袋子的推车沿路前行。
+							CASE 3
+								PRINTFORMDL 这是穿着女仆装的妖精画面。她非常可爱。
+							CASE 4
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && !RAND:2
+									PRINTFORMDL 这是永琳和铃仙在药房一起制药的画面。
+								ELSEIF !RAND:2
+									PRINTFORMDL 这是许多兔子叠罗汉的画面。
+									PRINTFORMDL 不清楚重点是什么...
+								ELSE
+									PRINTFORMDL 这是向日葵田的画面，妖精四处飞舞。
+								ENDIF
+							CASE 5
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画蘑菇。大量不同形状、大小和颜色的蘑菇。有些很有创意。
+							CASE 6
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画盛开的美丽樱花树。
+							CASE 7
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画悬崖倾泻而下的巨大瀑布。天狗在瀑布前飞翔。
+							CASE 8
+								PRINTFORMDL 这是御柱的画面，顶端坐着一只兔子。
+							CASE 9
+								PRINTFORMDL 这是拿着巨大棍棒的鬼的画面。他看起来很凶恶。
+							CASE 10
+								PRINTFORMDL 这是宁静海海岸桃树的画面。有种静谧的优雅感。
+							CASEELSE
+								PRINTFORMDL 这是胡萝卜的详细描绘。
+						ENDSELECT
+					CASE 3
+						PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@似乎在画附近的随机物品。
+				ENDSELECT
+			CASE "Show-off"
+				SELECTCASE RAND:4
+					CASE 0
+						SELECTCASE MAIN_MAP
+							CASE 0
+								PRINTFORMDL 兔子们在博丽神社的描绘周围跳跃，妖精在空中飞舞。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己被画成正在跳过屋顶。
+							CASE 1
+								IF !CFLAG:85:面識 || CFLAG:85:出禁
+									PRINTFORMDL 兔子们在命莲寺的描绘周围跳跃，太阳在天空照耀。
+									PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己被画成正在跳过屋顶。
+								ELSE
+									PRINTFORMDL 兔子们在命莲寺的描绘周围跳跃，云山在天空展示肌肉。
+									PRINTFORMDL 他似乎在和从下方跳起的%CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己击掌。
+								ENDIF
+							CASE 2
+								PRINTFORMDL 兔子们在村庄公园跳跃，人类走过。中央有座龙雕像。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己被画成正在跳过屋顶。
+							CASE 3
+								PRINTFORMDL 兔子们在湖边跳跃，红魔馆在背景中。妖精在空中飞舞。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己被画成正在湖中游泳。
+							CASE 4
+								PRINTFORMDL 兔子们在竹林中跳跃，永远亭在背景中。
+								PRINTFORMDL 可以看到你、帝和其他居民的描绘。有些兔子在捣年糕。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己也在捣年糕。
+							CASE 5
+								PRINTFORMDL 兔子们在阳光下的森林中跳跃。花朵从地面冒出，妖精在空中飞舞。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己被画成正在采集蘑菇。
+							CASE 6
+								PRINTFORMDL 兔子们在三途河岸边跳跃。可以看到灵魂被小船摆渡。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己被画成正在大鱼背上跳过河流。
+							CASE 7
+								PRINTFORMDL 兔子们在高山脚下的森林中跳跃。附近有河童在建造东西。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己被画成正在跳过山峰。
+							CASE 8
+								PRINTFORMDL 兔子们在守矢神社的描绘周围跳跃。太阳当空照耀，天狗在空中飞翔。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己被画成站在屋顶上。
+							CASE 9
+								PRINTFORMDL 兔子们在地狱火焰中跳跃。有些正合力对抗凶恶的鬼。它们似乎要赢了。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% 兔子们在身后应援，\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@正在独自对抗更大的鬼。
+							CASE 10
+								PRINTFORMDL 兔子们在月都捣年糕。有种极简主义风格。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? h她 # 他\@自己也在捣年糕。
+							CASEELSE
+								PRINTFORMDL 兔子们在阳光下的绿色原野上跳跃，妖精在空中飞舞。
+								PRINTFORMDL %CHILDNAME:53:LOCAL% \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自己被画成高高跳起。
+						ENDSELECT
+					CASE 1
+						IF CFLAG:53:儿童人数 == 1
+							PRINTFORMDL 这是你、帝和%CHILDNAME:53:1%的全家福。每个人都在微笑。
+						ELSEIF CFLAG:53:儿童人数 == 2
+							PRINTFORMDL 这是你、帝、%CHILDNAME:53:1%和%CHILDNAME:53:2%的全家福。每个人都在微笑。
+						ELSE
+							PRINTFORMDL 这是你、帝、%CHILDNAME:53:LOCAL%和\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的兄弟姐妹的全家福。每个人都在微笑。
+						ENDIF
+					CASE 2
+						SELECTCASE MAIN_MAP
+							CASE 0
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && !RAND:2
+									PRINTFORMDL 这是灵梦与妖怪战斗的画面。她到处发射着美丽的弹幕。
+								ELSE
+									PRINTFORMDL 这是博丽神社后方的画面。池塘里有只长胡子的乌龟。
+								ENDIF
+							CASE 1
+								IF !CFLAG:85:面識 || CFLAG:85:出禁 || !RAND:2
+									PRINTFORMDL 这是地藏菩萨像的画面。看起来温暖而具有保护性。
+								ELSE
+									PRINTFORMDL 这是云山长满胡子的大脸画面。他正强烈地皱眉。
+								ENDIF
+							CASE 2
+								PRINTFORMDL 这是稻田的画面，农夫在田间劳作。另一个人正引导载满袋子的推车沿路前行。
+							CASE 3
+								PRINTFORMDL 这是穿着女仆装的妖精画面。她非常可爱。
+							CASE 4
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && !RAND:2
+									PRINTFORMDL 这是永琳和铃仙在药房一起制药的画面。
+								ELSEIF !RAND:2
+									PRINTFORMDL 这是许多兔子叠罗汉的画面。
+									PRINTFORMDL 不清楚重点是什么...
+								ELSE
+									PRINTFORMDL 这是向日葵田的画面，妖精四处飞舞。
+								ENDIF
+							CASE 5
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画蘑菇。大量不同形状、大小和颜色的蘑菇。有些很有创意。
+							CASE 6
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画盛开的美丽樱花树。
+							CASE 7
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画悬崖倾泻而下的巨大瀑布。天狗在瀑布前飞翔。
+							CASE 8
+								PRINTFORMDL 这是御柱的画面，顶端坐着一只兔子。
+							CASE 9
+								PRINTFORMDL 这是拿着巨大棍棒的鬼的画面。他看起来很凶恶。
+							CASE 10
+								PRINTFORMDL 这是宁静海海岸桃树的画面。有种静谧的优雅感。
+							CASEELSE
+								PRINTFORMDL 这是胡萝卜的详细描绘。
+						ENDSELECT
+					CASE 3
+						PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@似乎在画附近的随机物品。
+				ENDSELECT
+			CASE "Defiant","Tsundere"
+				SELECTCASE RAND:4
+					CASE 0
+						IF CHILD_SEX:53:LOCAL == 2
+							PRINTFORMDL 这是拔刀武士的画面。
+						ELSE
+							PRINTFORMDL 这是大肚狸猫的画面。
+						ENDIF
+					CASE 1
+						IF CFLAG:53:儿童人数 == 1
+							PRINTFORMDL 这是你、帝和%CHILDNAME:53:1%的全家福。每个人都在微笑。
+						ELSEIF CFLAG:53:儿童人数 == 2
+							PRINTFORMDL 这是你、帝、%CHILDNAME:53:1%和%CHILDNAME:53:2%的全家福。每个人都在微笑。
+						ELSE
+							PRINTFORMDL 这是你、帝、%CHILDNAME:53:LOCAL%和\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的兄弟姐妹的全家福。每个人都在微笑。
+						ENDIF
+						IF MAIN_MAP == 4 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && FLAG:扮演 != 62 && CFLAG:62:面識 && !CFLAG:62:出禁 && FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁
+							PRINTFORMDL 铃仙、辉夜和永琳也在画中，%CHILDNAME:53:LOCAL%正忙着添加更多兔子。他们肯定都是家人。
+						ENDIF
+					CASE 2
+						SELECTCASE MAIN_MAP
+							CASE 0
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && !RAND:2
+									PRINTFORMDL 这是灵梦与妖怪战斗的画面。她到处发射着美丽的弹幕。
+								ELSE
+									PRINTFORMDL 这是博丽神社后方的画面。池塘里有只长胡子的乌龟。
+								ENDIF
+							CASE 1
+								IF !CFLAG:85:面識 || CFLAG:85:出禁 || !RAND:2
+									PRINTFORMDL 这是地藏菩萨像的画面。看起来温暖而具有保护性。
+								ELSE
+									PRINTFORMDL 这是云山长满胡子的大脸画面。他正强烈地皱眉。
+								ENDIF
+							CASE 2
+								PRINTFORMDL 这是稻田的画面，农夫在田间劳作。另一个人正引导载满袋子的推车沿路前行。
+							CASE 3
+								PRINTFORMDL 这是穿着女仆装的妖精画面。她非常可爱。
+							CASE 4
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && !RAND:2
+									PRINTFORMDL 这是永琳和铃仙在药房一起制药的画面。
+								ELSEIF !RAND:2
+									PRINTFORMDL 这是许多兔子叠罗汉的画面。
+									PRINTFORMDL 不清楚重点是什么...
+								ELSE
+									PRINTFORMDL 这是向日葵田的画面，妖精四处飞舞。
+								ENDIF
+							CASE 5
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画蘑菇。大量不同形状、大小和颜色的蘑菇。有些很有创意。
+							CASE 6
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画盛开的美丽樱花树。
+							CASE 7
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画悬崖倾泻而下的巨大瀑布。天狗在瀑布前飞翔。
+							CASE 8
+								PRINTFORMDL 这是御柱的画面，顶端坐着一只兔子。
+							CASE 9
+								PRINTFORMDL 这是拿着巨大棍棒的鬼的画面。他看起来很凶恶。
+							CASE 10
+								PRINTFORMDL 这是宁静海海岸桃树的画面。有种静谧的优雅感。
+							CASEELSE
+								PRINTFORMDL 这是胡萝卜的详细描绘。
+						ENDSELECT
+					CASE 3
+						PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@似乎在画附近的随机物品。
+				ENDSELECT
+			CASE "Prideful","Devoted"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL 这是胡萝卜的详细描绘。
+					CASE 1
+						IF CFLAG:53:儿童人数 == 1
+							PRINTFORMDL 这是你、帝和%CHILDNAME:53:1%的全家福。每个人都在微笑。
+						ELSEIF CFLAG:53:儿童人数 == 2
+							PRINTFORMDL 这是你、帝、%CHILDNAME:53:1%和%CHILDNAME:53:2%的全家福。每个人都在微笑。
+						ELSE
+							PRINTFORMDL 这是你、帝、%CHILDNAME:53:LOCAL%和\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的兄弟姐妹的全家福。每个人都在微笑。
+						ENDIF
+						IF MAIN_MAP == 4 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && FLAG:扮演 != 62 && CFLAG:62:面識 && !CFLAG:62:出禁 && FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁
+							PRINTFORMDL 铃仙、辉夜和永琳也在画中，%CHILDNAME:53:LOCAL%正忙着添加更多兔子。他们肯定都是家人。
+						ENDIF
+					CASE 2
+						SELECTCASE MAIN_MAP
+							CASE 0
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && !RAND:2
+									PRINTFORMDL 这是灵梦与妖怪战斗的画面。她到处发射着美丽的弹幕。
+								ELSE
+									PRINTFORMDL 这是博丽神社后方的画面。池塘里有只长胡子的乌龟。
+								ENDIF
+							CASE 1
+								IF !CFLAG:85:面識 || CFLAG:85:出禁 || !RAND:2
+									PRINTFORMDL 这是地藏菩萨像的画面。看起来温暖而具有保护性。
+								ELSE
+									PRINTFORMDL 这是云山长满胡子的大脸画面。他正强烈地皱眉。
+								ENDIF
+							CASE 2
+								PRINTFORMDL 这是稻田的画面，农夫在田间劳作。另一个人正引导载满袋子的推车沿路前行。
+							CASE 3
+								PRINTFORMDL 这是穿着女仆装的妖精画面。她非常可爱。
+							CASE 4
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && !RAND:2
+									PRINTFORMDL 这是永琳和铃仙在药房一起制药的画面。
+								ELSEIF !RAND:2
+									PRINTFORMDL 这是许多兔子叠罗汉的画面。
+									PRINTFORMDL 不清楚重点是什么...
+								ELSE
+									PRINTFORMDL 这是向日葵田的画面，妖精四处飞舞。
+								ENDIF
+							CASE 5
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画蘑菇。大量不同形状、大小和颜色的蘑菇。有些很有创意。
+							CASE 6
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画盛开的美丽樱花树。
+							CASE 7
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画悬崖倾泻而下的巨大瀑布。天狗在瀑布前飞翔。
+							CASE 8
+								PRINTFORMDL 这是御柱的画面，顶端坐着一只兔子。
+							CASE 9
+								PRINTFORMDL 这是拿着巨大棍棒的鬼的画面。他看起来很凶恶。
+							CASE 10
+								PRINTFORMDL 这是宁静海海岸桃树的画面。有种静谧的优雅感。
+							CASEELSE
+								PRINTFORMDL 这是胡萝卜的详细描绘。
+						ENDSELECT
+					CASE 3
+						PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@似乎在画附近的随机物品。
+				ENDSELECT
+			CASE "Gloomy"
+				SELECTCASE RAND:4
+					CASE 0
+						PRINTFORMDL 这是黑暗洞穴的画面，深处有红色发光的眼睛。
+					CASE 1
+						PRINTFORMDL 这是盛开的高大樱花树画面，树下坐着男子，满月当空照耀。
+					CASE 2
+						SELECTCASE MAIN_MAP
+							CASE 0
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && !RAND:2
+									PRINTFORMDL 这是灵梦与妖怪战斗的画面。她到处发射着美丽的弹幕。
+								ELSE
+									PRINTFORMDL 这是博丽神社后方的画面。池塘里有只长胡子的乌龟。
+								ENDIF
+							CASE 1
+								IF !CFLAG:85:面識 || CFLAG:85:出禁 || !RAND:2
+									PRINTFORMDL 这是地藏菩萨像的画面。看起来温暖而具有保护性。
+								ELSE
+									PRINTFORMDL 这是云山长满胡子的大脸画面。他正强烈地皱眉。
+								ENDIF
+							CASE 2
+								PRINTFORMDL 这是稻田的画面，农夫在田间劳作。另一个人正引导载满袋子的推车沿路前行。
+							CASE 3
+								PRINTFORMDL 这是穿着女仆装的妖精画面。她非常可爱。
+							CASE 4
+								IF FLAG:扮演 != 72 && CFLAG:72:面識 && !CFLAG:72:出禁 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && !RAND:2
+									PRINTFORMDL 这是永琳和铃仙在药房一起制药的画面。
+								ELSEIF !RAND:2
+									PRINTFORMDL 这是许多兔子叠罗汉的画面。
+									PRINTFORMDL 不清楚重点是什么...
+								ELSE
+									PRINTFORMDL 这是向日葵田的画面，妖精四处飞舞。
+								ENDIF
+							CASE 5
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画蘑菇。大量不同形状、大小和颜色的蘑菇。有些很有创意。
+							CASE 6
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画盛开的美丽樱花树。
+							CASE 7
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@在画悬崖倾泻而下的巨大瀑布。天狗在瀑布前飞翔。
+							CASE 8
+								PRINTFORMDL 这是御柱的画面，顶端坐着一只兔子。
+							CASE 9
+								PRINTFORMDL 这是拿着巨大棍棒的鬼的画面。他看起来很凶恶。
+							CASE 10
+								PRINTFORMDL 这是宁静海海岸桃树的画面。有种静谧的优雅感。
+							CASEELSE
+								PRINTFORMDL 这是胡萝卜的详细描绘。
+						ENDSELECT
+					CASE 3
+						PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@似乎在画附近的随机物品。
+				ENDSELECT
+		ENDSELECT
+		IF K53_CHILD_HOBBY(LOCAL) == "Art"
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORMDL 透视运用得出奇地好。
+				CASE 1
+					PRINTFORMDL 细节非常丰富。
+				CASE 2
+					PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@似乎对比例掌握得很好。
+				CASE 3
+					PRINTFORMDL 构图不错。
+				CASE 4
+					PRINTFORMDL 色彩搭配协调。
+				CASE 5
+					PRINTFORMDL 你能感受到背后的目的性。
+				CASE 6
+					PRINTFORMDL 非常干净，线条流畅。
+			ENDSELECT
+		ENDIF
+	CASE "勉強"
+			;Studying.
+		CALL TRAIN_MESSAGE
+	CASE "読書"
+			;Reading.
+		CALL TRAIN_MESSAGE
+	CASE "料理"
+			;Cooking.
+		CALL TRAIN_MESSAGE
+	CASE "絵描き"
+			;Painting.
+		CALL TRAIN_MESSAGE
+	CASE "歌唱"
+			;Singing.
+		CALL TRAIN_MESSAGE
+	CASE "掃除"
+			;Cleaning.
+		CALL TRAIN_MESSAGE
+	CASE "支度"
+			;Preparations.
+		CALL TRAIN_MESSAGE
+	CASE "登校"
+			;Going to school.
+		CALL TRAIN_MESSAGE
+	CASE "帰宅"
+			;Coming home.
+		CALL TRAIN_MESSAGE
+	CASE "工作"
+			;Work.
+		CALL TRAIN_MESSAGE
+	CASE "散歩"
+			;Walking.
+		GOTO CHILD_OLDER_TALK
+	CASE "自立前_会話","自立前_笑い合う","自立前_教わる","自立前_しつけられる","自立前_ひそひそ話","自立前_文句","自立前_主張","自立前_教えて","自立前_手伝い","自立前_一人遊び","自立前_考え事","自立前_眠そう","自立前_話したい","自立前_気にする","自立前_遠慮","自立前_睨む"
+			;Older speaking.
+		$CHILD_OLDER_TALK
+		IF K53_CHILD_HOBBY(LOCAL) == "Reading"
+			IF (MAIN_MAP == 2 && CFLAG:MASTER:現在位置 == 213) || CFLAG:MASTER:現在位置 == 220 || MAIN_MAP == 3 && CFLAG:MASTER:現在位置 == 310 || CFLAG:MASTER:現在位置 == 370
+				CALL K53_CHILD_TEXT(@"「嗯……」",LOCAL,"l")
+				PRINTFORMDL %CHILDNAME:53:LOCAL%正全神贯注地读着书架上的书。
+				PRINTFORMDW
+				RETURN 1
+			ENDIF
+		ENDIF
+		PRINTFORMDL 你和%CHILDNAME:53:LOCAL%交谈起来...
+		PRINTFORMDW
+		IF TFLAG:193 == -1
+			PRINTFORMDL 气氛变得尴尬...
+		ELSE
+			IF !RAND:2
+				SELECTCASE K53_CHILD_PERSONALITY(LOCAL)
+					CASE "Cheerful"
+						SELECTCASE RAND:4
+							CASE 0
+								CALL K53_CHILD_TEXT(@"「...然后啊，你猜怎么着...」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%讲得眉飞色舞，让你忍不住沉浸其中。
+							CASE 1
+								CALL K53_CHILD_TEXT(@"「嘿嘿嘿嘿嘿！」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%和你交谈的时候，\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@忍不住放声大笑
+							CASE 2
+								CALL K53_CHILD_TEXT(@"「喂，%K53_CHILD_MASTER_NICKNAME(LOCAL)%，听我说！」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%给你讲了个\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@自创的%SPLIT_G(@"笑话：恶作剧点子")%。
+							CASE 3
+								CALL K53_CHILD_TEXT(@"「对了对了，你听说了吗？」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%给你转述听来的故事。
+						ENDSELECT
+					CASE "Show-off"
+						SELECTCASE RAND:4
+							CASE 0
+								CALL K53_CHILD_TEXT(@"「...然后啊，说出来你可能不信...」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%讲了个夸张到不像假话的故事。
+							CASE 1
+								CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，看这个！」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%炫耀着\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@ %SPLIT_G(@"探索时发现的：捡到的：从朋友那学来的")%东西。
+							CASE 2
+								CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"对了，你知道...：想听听我发现的事吗？：喂，听我说...")%」",LOCAL,"l")
+								SELECTCASE K53_CHILD_HOBBY(LOCAL)
+									CASE "Camping","Gardening"
+										IF CHILD_SEX:53:LOCAL == 2
+											PRINTFORMDL %CHILDNAME:53:LOCAL%热情讲述想去探险的地方。
+										ELSE
+											PRINTFORMDL %CHILDNAME:53:LOCAL%热情讲述园艺知识。
+										ENDIF
+									CASE "Sports","Singing"
+										IF CHILD_SEX:53:LOCAL == 2
+											PRINTFORMDL %CHILDNAME:53:LOCAL%热情讲述运动话题。
+										ELSE
+											PRINTFORMDL %CHILDNAME:53:LOCAL%热情讲述乐理知识。
+										ENDIF
+									CASE "Martial Arts","Danmaku"
+										IF CHILD_SEX:53:LOCAL == 2
+											PRINTFORMDL %CHILDNAME:53:LOCAL%热情讲述格斗技巧。
+										ELSE
+											PRINTFORMDL %CHILDNAME:53:LOCAL%热情讲述符卡设计。
+										ENDIF
+									CASE "Cooking"
+										PRINTFORMDL %CHILDNAME:53:LOCAL%热情讲述美食与烹饪技巧。
+									CASE "Reading"
+										PRINTFORMDL %CHILDNAME:53:LOCAL%和你交谈时\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@热情讲述读过的故事。
+									CASE "Art"
+										PRINTFORMDL %CHILDNAME:53:LOCAL%热情讲述艺术见解。
+								ENDSELECT
+							CASE 3
+								CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%，接招！」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%试图捉弄你。
+						ENDSELECT
+					CASE "Defiant","Tsundere"
+						IF CHILD_SEX:53:LOCAL == 2
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「你知道什么最%SPLIT_G(@"蠢：帅：糟糕：棒")%吗？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%向你发表激烈观点。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「我知道外面危险，但老子才不怕。我很强。」",LOCAL,"l")
+									CALL K53_CHILD_TEXT(@"「毕竟是你儿子嘛。」",LOCAL,"l")
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「需要支援随时叫我，明白吗%K53_CHILD_MASTER_NICKNAME(LOCAL)%？」",LOCAL,"l")
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"...哈？：...呵，我懂你意思：不错嘛...：哦，随便啦：你听说过...：嗯嗯，是哦...")%」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%随意和你闲聊。
+							ENDSELECT
+						ELSE
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"真的？快多说点！：那个...你知道...：能告诉我关于...")%」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%不停提问代替交流。
+									PRINTFORMDL 对话有些单向，但她似乎乐在其中。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%有在听%K53_CHILD_TEWI_NICKNAME(LOCAL)%说话吧？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%小小地抱怨你。
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「你觉得我能更有女人味吗？：我这样真的好吗...：还是觉得无法触及他人...：我真的成长了吗...」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%向你稍稍敞开心扉。
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%觉得这个怎样？」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%分享关于%SPLIT_G(@"恶作剧：给帝的礼物：管教弟妹的方法：故事")%的点子。
+							ENDSELECT
+						ENDIF
+					CASE "Prideful","Devoted"
+						IF CHILD_SEX:53:LOCAL == 2
+							SELECTCASE RAND:4
+								CASE 0
+									SELECTCASE K53_CHILD_HOBBY(LOCAL)
+										CASE "Camping"
+											CALL K53_CHILD_TEXT(@"「总有一天，我要走遍全世界每个角落。」",LOCAL,"l")
+										CASE "Sports"
+											CALL K53_CHILD_TEXT(@"「总有一天，我要成为顶尖运动员。」",LOCAL,"l")
+											IF IS_NONHUMAN(MASTER)
+												CALL K53_CHILD_TEXT(@"「虽然身体还小...」",LOCAL,"l")
+											ENDIF
+										CASE "Martial Arts"
+											CALL K53_CHILD_TEXT(@"「总有一天，我会比任何人都强。」",LOCAL,"l")
+											IF IS_NONHUMAN(MASTER)
+												CALL K53_CHILD_TEXT(@"「虽然身体还小...」",LOCAL,"l")
+											ENDIF
+										CASE "Cooking"
+											CALL K53_CHILD_TEXT(@"「总有一天，我要成为世界第一主厨。」",LOCAL,"l")
+										CASE "Reading"
+											CALL K53_CHILD_TEXT(@"「总有一天，我要写出自己的书。」",LOCAL,"l")
+										CASE "Art"
+											CALL K53_CHILD_TEXT(@"「总有一天，我要成为伟大艺术家。」",LOCAL,"l")
+									ENDSELECT
+									PRINTFORMDL %CHILDNAME:53:LOCAL%向你分享他的梦想。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「大家都满足于平庸，但我不行。」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%向你倾诉他的挫败感。
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「我觉得还没超越你，%K53_CHILD_MASTER_NICKNAME(LOCAL)%...但我会的！」",LOCAL,"l")
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「无论什么事，%K53_CHILD_MASTER_NICKNAME(LOCAL)%都可以依靠我！」",LOCAL,"l")
+							ENDSELECT
+						ELSE
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%, %SPLIT_G(@"你听说了吗...：啊，听我说...：有没有听说...：有件事要告诉你...")%」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%热衷地八卦着。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%身体还好吗？」",LOCAL,"l")
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「别太宠%K53_CHILD_TEWI_NICKNAME(LOCAL)%哦，好吗%K53_CHILD_MASTER_NICKNAME(LOCAL)%？」",LOCAL,"l")
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%...」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%用双手握住你的手。
+									CALL K53_CHILD_TEXT(@"「就一会儿...」",LOCAL,"l")
+									PRINTFORMDL 你们牵着手闲聊片刻。
+							ENDSELECT
+						ENDIF
+					CASE "Gloomy"
+						SELECTCASE RAND:4
+							CASE 0
+								CALL K53_CHILD_TEXT(@"「...最近呢...」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%稍微说了些话。
+							CASE 1
+								CALL K53_CHILD_TEXT(@"「...嗯。」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%话不多但认真听着。
+							CASE 2
+								CALL K53_CHILD_TEXT(@"「我不想谈那个。」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%直白表达\@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@的感受。
+							CASE 3
+								CALL K53_CHILD_TEXT(@"「...基本就是这样。」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%开始长篇大论，你有点跟不上...
+						ENDSELECT
+				ENDSELECT
+			ELSE
+				SELECTCASE K53_CHILD_HOBBY(LOCAL)
+					CASE "Camping","Gardening"
+						IF CHILD_SEX:53:LOCAL == 2
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「我讨厌关在屋里，需要自由！」",LOCAL,"l")
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「这附近有很多超棒的露营地，只要知道在哪。」",LOCAL,"l")
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「飞来飞去没意思，攀岩才带劲！」",LOCAL,"l")
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「你知道吗，这里藏着很多历史。就在平常看不到的地方。」",LOCAL,"l")
+									SELECTCASE CFLAG:MASTER:現在位置 / 100
+										CASE 0
+											CALL K53_CHILD_TEXT(@"「我打赌神社里连灵梦都不知道的秘密...」",LOCAL,"l")
+										CASE 1
+											CALL K53_CHILD_TEXT(@"「寺庙墓地的每块墓碑都有故事...」",LOCAL,"l")
+										CASE 2
+											CALL K53_CHILD_TEXT(@"「离开村子就会发现幻想乡全是秘密。」",LOCAL,"l")
+										CASE 3
+											CALL K53_CHILD_TEXT(@"「光红魔馆图书馆就能迷路好几天！」",LOCAL,"l")
+										CASE 4
+											CALL K53_CHILD_TEXT(@"「比如无名之丘，很悲伤的故事对吧？」",LOCAL,"l")
+										CASE 5
+											CALL K53_CHILD_TEXT(@"「连香霖堂都在卖历史碎片。」",LOCAL,"l")
+										CASE 6
+											CALL K53_CHILD_TEXT(@"「毕竟这里多数是死人，很正常啦。」",LOCAL,"l")
+										CASE 7
+											CALL K53_CHILD_TEXT(@"「光在山上徒步就能花一辈子...」",LOCAL,"l")
+										CASE 8
+											CALL K53_CHILD_TEXT(@"「天狗之前是鬼统治这里，更早还有谁呢？」",LOCAL,"l")
+										CASE 9
+											CALL K53_CHILD_TEXT(@"「探索很危险，但这才有趣。」",LOCAL,"l")
+										CASE 10
+											CALL K53_CHILD_TEXT(@"「毕竟这地方真的非常非常古老。」",LOCAL,"l")
+									ENDSELECT
+							ENDSELECT
+						ELSE
+							SELECTCASE RAND:4
+								CASE 0
+									IF MAIN_MAP == 4 && CFLAG:MASTER:現在位置 == 438
+										CALL K53_CHILD_TEXT(@"「%SPLIT_G(@"妖精！向日葵妖精！：嘿嘿嘿～！：最～喜欢这里了！：希望今天都健健康康～！")%」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%陶醉在向日葵田里玩耍。
+									ELSEIF MAIN_MAP == 9
+										CALL K53_CHILD_TEXT(@"「真想住在更美的地方...」",LOCAL,"l")
+										PRINTFORMDL 似乎%CHILDNAME:53:LOCAL%不适应地底环境。
+									ELSE
+										CALL K53_CHILD_TEXT(@"「想看我的收藏吗%K53_CHILD_MASTER_NICKNAME(LOCAL)%？」",LOCAL,"l")
+										PRINTFORMDL %CHILDNAME:53:LOCAL%展示她采摘的当地花束。
+									ENDIF
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「花园快没空间了，可能得再开一块地...」",LOCAL,"l")
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「我种了更多花，注意到了吗？」",LOCAL,"l")
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「别担心，种的胡萝卜够大家吃！」",LOCAL,"l")
+							ENDSELECT
+						ENDIF
+					CASE "Sports","Singing"
+						IF CHILD_SEX:53:LOCAL == 2
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「来玩球吗？」",LOCAL,"l")
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%玩球代替交谈。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「这附近竞争可激烈了。」",LOCAL,"l")
+									SELECTCASE CFLAG:MASTER:現在位置 / 100
+										CASE 0
+											CALL K53_CHILD_TEXT(@"「妖怪总来神社，正好挑战它们！」",LOCAL,"l")
+										CASE 1
+											CALL K53_CHILD_TEXT(@"「连寺里僧侣和隐士都爱比赛！」",LOCAL,"l")
+										CASE 2
+											CALL K53_CHILD_TEXT(@"「村里好多人踢足球，我进步超快！」",LOCAL,"l")
+										CASE 3
+											CALL K53_CHILD_TEXT(@"「但妖精运动神经很差...」",LOCAL,"l")
+										CASE 4
+											CALL K53_CHILD_TEXT(@"「见过我和其他兔子玩球吧？」",LOCAL,"l")
+										CASE 5
+											CALL K53_CHILD_TEXT(@"「森林里没人运动...」",LOCAL,"l")
+										CASE 6
+											CALL K53_CHILD_TEXT(@"「幽灵难运动，但幻想联赛超神！」",LOCAL,"l")
+										CASE 7
+											CALL K53_CHILD_TEXT(@"「河童连冰球场都造了！」",LOCAL,"l")
+										CASE 8
+											CALL K53_CHILD_TEXT(@"「天狗太骄傲，从不拒绝挑战！」",LOCAL,"l")
+										CASE 9
+											CALL K53_CHILD_TEXT(@"「现在赢不了鬼，但总有一天！」",LOCAL,"l")
+										CASE 10
+											CALL K53_CHILD_TEXT(@"「月人死板，但月兔超爱游戏！」",LOCAL,"l")
+									ENDSELECT
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「我可不会输给\@ LOCAL == 1 ? 任何人 # %CHILDNAME:53:1% \@！」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%开始较劲。
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「下次比赛会给我加油吧，%K53_CHILD_MASTER_NICKNAME(LOCAL)%？」",LOCAL,"l")
+							ENDSELECT
+						ELSE
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「唱歌进步了，但还是羡慕%K53_CHILD_TEWI_NICKNAME(LOCAL)%的嗓音。」",LOCAL,"l")
+								CASE 1
+									IF ABL:MASTER:音楽技能 > 2
+										CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%要合奏吗？」",LOCAL,"l")
+									ELSEIF MAIN_MAP == 4 && FLAG:扮演 != 28 && CFLAG:28:面識 && !CFLAG:28:出禁
+										CALL K53_CHILD_TEXT(@"「刚才和米斯蒂娅练习，她歌声真美。」",LOCAL,"l")
+									ELSE
+										CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%该练练音乐了。」",LOCAL,"l")
+									ENDIF
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「又买了鸟兽伎乐周边...」",LOCAL,"l")
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「啦～啦～啦～啦～啦～啦～啦ー♪」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%为你唱歌。
+							ENDSELECT
+						ENDIF
+					CASE "Martial Arts","Danmaku"
+						IF CHILD_SEX:53:LOCAL == 2
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「你旅行时被袭击过吧？」",LOCAL,"l")
+									CALL K53_CHILD_TEXT(@"「每个妖怪都有弱点，找到就行！」",LOCAL,"l")
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「还在找变强的方法。」",LOCAL,"l")
+									PRINTFORMDL %CHILDNAME:53:LOCAL%讲述近期训练。
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「遇到强者要告诉我！」",LOCAL,"l")
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「弹幕战没意思，真打斗要讲激情！」",LOCAL,"l")
+							ENDSELECT
+						ELSE
+							SELECTCASE RAND:4
+								CASE 0
+									CALL K53_CHILD_TEXT(@"「弹幕里有人生哲理哦。」",LOCAL,"l")
+									CALL K53_CHILD_TEXT(@"「比如%SPLIT_G(@"直面弹幕要分流：被逼入绝境就放Bomb：飞太高危险，可能被踹下来：着眼全局别只看弱点：挑战虽难也要欣赏其美：走捷径到不了终点：赢了也该精益求精：赢了对手也可能嘴硬")%！」",LOCAL,"l")
+									PRINTFORMDL 她没解释含义，但语气笃定。
+								CASE 1
+									CALL K53_CHILD_TEXT(@"「擦弹时心跳加速的感觉很棒。」",LOCAL,"l")
+								CASE 2
+									CALL K53_CHILD_TEXT(@"「魔法进步了，但要学的还很多...」",LOCAL,"l")
+								CASE 3
+									CALL K53_CHILD_TEXT(@"「最爱设计符卡，能表达太多东西。」",LOCAL,"l")
+									CALL K53_CHILD_TEXT(@"「诶？想看？那、那个...下次吧...」",LOCAL,"l")
+							ENDSELECT
+						ENDIF
+					CASE "Cooking"
+						SELECTCASE RAND:4
+							CASE 0
+								PRINTFORMDL \@ CHILD_SEX:53:LOCAL == 1 ? 她 # 他\@边说话边啃胡萝卜。
+							CASE 1
+								CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%尝尝这个！」",LOCAL,"l")
+								PRINTFORMDL 你试吃了%CHILDNAME:53:LOCAL%实验性的%SPLIT_G(@"米饭：胡萝卜：鱼：肉：面")%料理。
+								PRINTFORMDL 味道超棒！
+							CASE 2
+								IF ABL:MASTER:料理技能 > 2
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%最近试新菜了吗？」",LOCAL,"l")
+									PRINTFORMDL 你和%CHILDNAME:53:LOCAL%讨论烹饪。
+								ELSE
+									CALL K53_CHILD_TEXT(@"「别担心，%K53_CHILD_MASTER_NICKNAME(LOCAL)%，做饭交给我。」",LOCAL,"l")
+								ENDIF
+							CASE 3
+								CALL K53_CHILD_TEXT(@"「注意营养均衡，%K53_CHILD_MASTER_NICKNAME(LOCAL)%，做饭交给我。」",LOCAL,"l")
+						ENDSELECT
+					CASE "Reading"
+						SELECTCASE RAND:4
+							CASE 0
+								CALL K53_CHILD_TEXT(@"「在读阿加莎·克里斯蒂。」",LOCAL,"l")
+								CALL K53_CHILD_TEXT(@"「想在结局前推理出是哪种妖怪犯案...」",LOCAL,"l")
+								CALL K53_CHILD_TEXT(@"「已经有头绪了。」",LOCAL,"l")
+							CASE 1
+								CALL K53_CHILD_TEXT(@"「该去%SPLIT_G(@"图书馆：租书店")%还书了...」",LOCAL,"l")
+							CASE 2
+								CALL K53_CHILD_TEXT(@"「这故事汉字用法和主题绝配...」",LOCAL,"l")
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%讨论书籍。
+							CASE 3
+								CALL K53_CHILD_TEXT(@"「嗯嗯。」",LOCAL,"l")
+								PRINTFORMDL %CHILDNAME:53:LOCAL%埋头读书，只分半心听你...
+						ENDSELECT
+					CASE "Art"
+						SELECTCASE RAND:4
+							CASE 0
+								CALL K53_CHILD_TEXT(@"「需要灵感... %K53_CHILD_MASTER_NICKNAME(LOCAL)%说个随机词！」",LOCAL,"l")
+							CASE 1
+								CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%试过%SPLIT_G(@"水彩：雕塑：版画：风景摄影：纺织艺术")%吗？」",LOCAL,"l")
+								PRINTFORMDL 你和%CHILDNAME:53:LOCAL%讨论艺术。
+							CASE 2
+								CALL K53_CHILD_TEXT(@"「需要模特...」",LOCAL,"l")
+								IF CHILD_SEX:53:LOCAL == 2 && FLAG:扮演 != 52 && CFLAG:52:面識 && !CFLAG:52:出禁 && !TALENT:52:恋慕 && !TALENT:52:恋人 && !RAND:2
+									CALL K53_CHILD_TEXT(@"「你说铃仙小姐肯裸体当模特吗？就、就艺术角度！」",LOCAL,"l")
+								ELSEIF CHILD_SEX:53:LOCAL == 1 && FLAG:扮演 != 85 && CFLAG:52:面識 && !CFLAG:85:出禁 && !TALENT:85:恋慕 && !TALENT:85:恋人 && !RAND:2
+									CALL K53_CHILD_TEXT(@"「你说云山先生肯裸体当模特吗？就、就艺术角度！」",LOCAL,"l")
+								ELSE
+									CALL K53_CHILD_TEXT(@"「%K53_CHILD_MASTER_NICKNAME(LOCAL)%当我的模特！」",LOCAL,"l")
+								ENDIF
+							CASE 3
+								CALL K53_CHILD_TEXT(@"「意义要你自己体会！」",LOCAL,"l")
+								PRINTFORMDL 你们讨论%CHILDNAME:53:LOCAL%的艺术作品。
+						ENDSELECT
+				ENDSELECT
+			ENDIF
+		ENDIF
+	CASE "SWIMMING"
+			;Swimming.
+		CALL TRAIN_MESSAGE
+	CASEELSE
+		CALL TRAIN_MESSAGE
+ENDSELECT
+WAIT
+RETURN 1

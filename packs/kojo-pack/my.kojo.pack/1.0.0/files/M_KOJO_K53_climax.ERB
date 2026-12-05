@@ -1,0 +1,860 @@
+﻿;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+;分岐作りに有用そうな変数などのメモ
+;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+;NOWEX:Ｃ絶頂 NOWEX:Ｖ絶頂 NOWEX:Ｂ絶頂 NOWEX:Ａ絶頂 NOWEX:Ｍ絶頂
+;各部位の絶頂強度。まず0~3が割り当てられ、多重絶頂により最大16倍される。つまり単部位なら最大3、5重絶頂で最大48
+;NOWEX:TotalEX
+;多重絶頂補正を受ける前の各部位絶頂強度の合計値。1~15。このテンプレにおける分岐の基準。
+
+;TEQUIP:50
+;Ｖに誰の竿が入ってるか。TEQUIP:50 = MASTERで你が挿入中となる。
+;TEQUIP:51
+;Ａに誰の竿が入ってるか。TEQUIP:51 = MASTERで你が挿入中となる。
+;NOWEX:射精
+;射精量、最大3。たとえばIF NOWEX:MASTER:射精 > 1だと、你が大量射精以上した場合となる。
+;SYNCED_ORGASM(TARGET)
+;相手と你が同時に絶頂した場合真となる。絶頂の部位は問わない。
+
+;-------------------------------------------------
+;絶頂時の口上
+;-------------------------------------------------
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_B_K53
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_B_K53
+;時姦中
+SIF !NOWEX:射精
+	RETURN 1
+IF FLAG:70
+
+ELSE
+	;二穴挿しする側で射精
+	IF PREVCOM == 71
+		;LOCALに犯されてるキャラ取得
+		VARSET LOCAL
+		LOCAL:1 = MASTER_POSE(SET_V,SET_P,1)
+		LOCAL:2 = MASTER_POSE(SET_A,SET_P,1)
+		IF LOCAL:1
+			LOCAL = LOCAL:1
+		ELSEIF LOCAL:2
+			LOCAL = LOCAL:2
+		ENDIF
+		IF TCVAR:LOCAL:103 == 53
+			IF TCVAR:116 != 53
+				PRINTFORMDL 帝一边和%CALLNAME:MASTER%一起侵犯着%CALLNAME:LOCAL%，脸上的表情也开始绷不住了。
+				PRINTFORMDL 她看来快要射了……
+				PRINTFORMDL %CALLNAME:TARGET%被强烈的快感逼出了眼泪，抽插得更加凶狠……
+				IF TCVAR:116 == 52
+					CALL M_KOJO_EGG_DIARYSETTING_K53(54)
+					SELECTCASE RAND:2
+						CASE 0
+							CALL PRINT_DIALOGUE, @"嗯啊——%UNICODE(0x2764)% 我已经快要射出来了%UNICODE(0x2764)% 射进铃仙的小穴里%UNICODE(0x2764)% 把我的小蝌蚪全灌满你%UNICODE(0x2764)%"
+							PRINTFORML 「铃仙，拜托啦%UNICODE(0x2764)%替我生下我的宝宝们%UNICODE(0x2764)%%UNICODE(0x2764)% 嗯啊……啊——————～%UNICODE(0x2764)%」
+						CASE 1
+							PRINTFORML 「射出来了射出来了射出来了%UNICODE(0x2764)%我要把小蝌蚪全射出来了%UNICODE(0x2764)%」
+							PRINTFORML 「铃仙%UNICODE(0x2764)%你说了可以射在你里面的……那我就这么射了哦%UNICODE(0x2764)%」
+							CALL PRINT_DIALOGUE, @"用我的招福精液来造个宝宝吧%UNICODE(0x2764)%%UNICODE(0x2764)% 来了哦……招福的受精时刻！%UNICODE(0x2764)% 嗯……啊啊啊啊啊——～%UNICODE(0x2764)%"
+					ENDSELECT
+				ELSE 
+					CALL PRINT_DIALOGUE, @"嗯啊——%UNICODE(0x2764)% 我已经快要射出来了%UNICODE(0x2764)% 射进%CALLNAME:LOCAL%的小穴里%UNICODE(0x2764)% 把我的小蝌蚪全灌满你%UNICODE(0x2764)%"
+					CALL PRINT_DIALOGUE, @"%CALLNAME:LOCAL%，嗯、求求你%UNICODE(0x2764)% 给我生下宝宝们吧%UNICODE(0x2764)%%UNICODE(0x2764)% 嗯哈……啊啊啊啊啊——～%UNICODE(0x2764)%"
+				ENDIF
+				PRINTFORMDL %CALLNAME:TARGET%的精液灌进了%CALLNAME:LOCAL%体内……
+				PRINTFORMDL 帝一脸陶醉，扭动着腰肢，尽情享受着射精的至福。
+				PRINTFORMDL 她缓缓抽送着，用肉棒蹭过%CALLNAME:LOCAL%那被精液塞满的小穴的每一寸……
+			ENDIF
+		ELSEIF TCVAR:LOCAL:105 == 53
+			IF TCVAR:116 != 53
+				PRINTFORMDL 帝一边和%CALLNAME:MASTER%一起侵犯着%CALLNAME:LOCAL%，脸上的表情也开始绷不住了。
+				IF TCVAR:116 == 52
+					SELECTCASE RAND:1
+						CASE 0
+							PRINTFORML 「铃仙，你的兔子屁股好舒服%UNICODE(0x2764)% 嗯唔……%UNICODE(0x2764)% 呼啊——～%UNICODE(0x2764)%」
+							PRINTFORML 「……嘿，%CALLNAME:MASTER%%UNICODE(0x2764)%下次能用铃仙的小穴吗？%UNICODE(0x2764)%」
+							CALL PRINT_DIALOGUE, @"总有一天我要让这只阴沉的兔子怀孕%UNICODE(0x2764)% 一半地兔一半月兔，让她蹦出一大窝混血兔崽子%UNICODE(0x2764)%"
+							PRINTFORML 「嗯%UNICODE(0x2764)%听着很不错吧？%UNICODE(0x2764)%」
+							PRINTFORMDL 被精液灌得满满的%CALLNAME:LOCAL%的直肠，像是在抗议帝的提议似的，漏出了一声幽怨的冒泡屁……
+					ENDSELECT
+				ELSE 
+					PRINTFORML 「嗯，嗯……果然射在她的屁股里还是差了点意思……」
+					PRINTFORML 「……嘿，%CALLNAME:MASTER%%UNICODE(0x2764)%下次能用%CALLNAME:LOCAL%的小穴吗？%UNICODE(0x2764)%」
+					PRINTFORML 「就算我把兔子的精液全灌进她的屁股，她也怀不上呀～」
+					PRINTFORML 「所以下次让我来播种吧%UNICODE(0x2764)%……嗯啊%UNICODE(0x2764)%要出来了～%UNICODE(0x2764)%」
+					PRINTFORMDL 帝一边往%CALLNAME:LOCAL%的屁股里大量灌精，一边居然还抱怨着没能用小穴。
+					PRINTFORMDL %CALLNAME:LOCAL%含着泪，忍受着帝羞辱的话语和她对自己后门的粗暴对待……
+				ENDIF
+			ENDIF
+		ENDIF
+	;逆レで主人のまんこに出しちゃうやつ
+	ELSEIF TEQUIP:PLAYER:Ｖ性交 == TARGET && TEQUIP:MASTER:体位 == 3
+		PRINTFORMDL %BREAKENG(@"你扭动着\@TALENT:MASTER: 100 < 0 || TALENT:MASTER:17 < 0 ? 稚嫩的身体 # 身体 \@，贪婪地享用着\@TALENT:MASTER: 100 < 0 || TALENT:MASTER:17 < 0 ? 尚未发育成熟的小穴 # 小穴 \@被%CALLNAME:TARGET%的肉棒塞满的快感。")%
+		;逆レ中に手マンされている
+		IF TEQUIP:TARGET:106 == 3
+			PRINTFORMDL 你疯狂地搅动着埋在%CALLNAME:TARGET%小穴里的手指，毫不留情地攻击着她的弱点。
+			PRINTFORMDL 她的蜜穴痛苦地绞紧你抽插的手指，显示出她情欲的炽烈……
+		ENDIF
+		CALL PRINT_DIALOGUE, @"嗯唔……库呜——%UNICODE(0x2764)%%UNICODE(0x2764)% %CALLNAME:MASTER%%UNICODE(0x2764)%%UNICODE(0x2764)% 求、求你了，别再扭你的腰了%UNICODE(0x2764)%%UNICODE(0x2764)%"
+		CALL PRINT_DIALOGUE, @"照这样下去我要射了%UNICODE(0x2764)%%UNICODE(0x2764)% 我被榨得好厉害%UNICODE(0x2764)%%UNICODE(0x2764)% 被欺负得像个抹布一样被拧干%UNICODE(0x2764)%%UNICODE(0x2764)%"
+		;主人が小柄体型以下or子供
+		IF TALENT:MASTER:100 < 0 || TALENT:MASTER:17 < 0
+			CALL PRINT_DIALOGUE, @"唔，我才不要被这个臭屁小丫头的小穴榨干%UNICODE(0x2764)%%UNICODE(0x2764)% 我太没用了，实在受不了了%UNICODE(0x2764)%"
+			PRINTFORML 「求求你%UNICODE(0x2764)%饶了我%UNICODE(0x2764)%饶了我吧%UNICODE(0x2764)%」
+			PRINTFORMDL 口水和眼泪顺着帝的脸往下淌，她的表情逐渐涣散，拼命想忍住不射……
+			PRINTFORMDL 你坏笑着，把全身的重量压在帝的胸口上，让她无处可逃！
+			PRINTFORMDL 为了给她最后一击，你抬起腰，然后狠狠坐了下去——一口气把她的肉棒整根吞进子宫……
+			PRINTFORML 「嗯呜呜……%UNICODE(0x2764)% 呀啊—————%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%」
+		ELSE
+			PRINTFORML 「不、不要，我不想被你的小穴榨干啊%UNICODE(0x2764)%%UNICODE(0x2764)%我太没用了，实在受——不了了%UNICODE(0x2764)%」
+			PRINTFORML 「求求你%UNICODE(0x2764)%饶了我%UNICODE(0x2764)%饶了我吧%UNICODE(0x2764)%」
+			PRINTFORMDL 口水和眼泪顺着帝的脸往下淌，她的表情逐渐涣散，拼命想忍住不射……
+			PRINTFORMDL 你坏笑着，把全身的重量压在帝的胸口上，让她无处可逃！
+			PRINTFORMDL 为了给她最后一击，你抬起腰，然后狠狠坐了下去——一口气把她的肉棒整根吞进子宫……
+			PRINTFORML 「嗯呜呜……%UNICODE(0x2764)% 呀啊—————%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%」
+		ENDIF
+		
+		PRINTFORMDL 你沉醉在一股又一股帝的精液灌满子宫的触感里……
+		PRINTFORMDL 这感觉让你淫靡的蜜壶彻底失控，紧紧绞住她的肉棒，一滴不剩地榨了出来。
+		CALL PRINT_DIALOGUE, @"嗯呼……%UNICODE(0x2764)%%UNICODE(0x2764)% 唔哦……住手啦，%MOAN_CN("h")%……%UNICODE(0x2764)% 我讨厌这样……%UNICODE(0x2764)%%UNICODE(0x2764)% ……嗯咿%UNICODE(0x2764)%"
+		PRINTFORMDL 帝嘴上在抗议，表情却早已沉溺在绝顶的快感里。
+		PRINTFORMDL 当你的阴道收紧，把她尿道里残留的最后一丝精液也挤出来时，她发出了一声声快活的呻吟……
+		CALL M_KOJO_EGG_DIARYSETTING_K53(53)
+	;逆レ以外で主人のまんこの中で射精
+	ELSEIF TEQUIP:101 == 6
+		CALL M_KOJO_EGG_DIARYSETTING_K53(53)
+		;主人が小柄体型以下or子供
+		IF TALENT:MASTER:100 < 0 || TALENT:MASTER:17 < 0
+			SELECTCASE RAND:2
+				CASE 0
+					CALL PRINT_DIALOGUE, @"嗯哈……我要射进这个小女孩的小穴里%UNICODE(0x2764)% 对不起了哦%UNICODE(0x2764)% 可你这么小，我还是一样要让你当妈妈%UNICODE(0x2764)%"
+					CALL PRINT_DIALOGUE, @"这只招福兔要用她的招福精液让你怀孕%UNICODE(0x2764)% 来了哦，招福的汁液～%UNICODE(0x2764)%"
+					CALL PRINT_DIALOGUE, @"嗯唔，要射在里面了%UNICODE(0x2764)% 我要把这么可爱的小女孩内射%UNICODE(0x2764)% 嗯唔哦哦哦%UNICODE(0x2764)% 射出来了——～～%UNICODE(0x2764)%"
+				CASE 1
+					PRINTFORML 「嗯呜呜……%UNICODE(0x2764)%这紧窄的小穴%UNICODE(0x2764)%就这么喜欢被我的肉棒塞满吗？%UNICODE(0x2764)%」
+					CALL PRINT_DIALOGUE, @"你的子宫颈像在啜我的肉棒，呐姆呐姆%UNICODE(0x2764)% 像在说想把它整个吞进去%UNICODE(0x2764)% 真是太淫荡了%UNICODE(0x2764)%"
+					CALL PRINT_DIALOGUE, @"这么好色的小穴%UNICODE(0x2764)% 要是你父母看到你现在这副样子，不知道会是什么表情%UNICODE(0x2764)% 你这么小怎么就这么淫荡%UNICODE(0x2764)%"
+					PRINTFORML 「来吧%UNICODE(0x2764)%你的小穴这么喜欢我的小蝌蚪，那我就多给你一点%UNICODE(0x2764)%」
+					PRINTFORML 「把你的小穴夹得更紧%UNICODE(0x2764)%用你的小穴夹紧，再露出一副绝对不能给父母看的淫荡表情%UNICODE(0x2764)%」
+					PRINTFORML 「嗯、嗯嗯嗯————快到了%UNICODE(0x2764)%再夹紧一点%UNICODE(0x2764)%……不知道这样能不能让你夹得更紧%UNICODE(0x2764)%」
+					PRINTFORMDL %CALLNAME:TARGET%一边彻底蹂躏着你稚嫩的小穴，一边伸手狠狠捏住你最敏感的那一点……
+					PRINTFORMDL 你瞬间从享受性爱的快感，被过量的快感与痛楚淹没，就像遭了电击一般……
+					PRINTFORML 「呀啊啊嗯%UNICODE(0x2764)% 好舒——服%UNICODE(0x2764)% 好厉害……%UNICODE(0x2764)% 好——紧%UNICODE(0x2764)%……嗯啊——～～%UNICODE(0x2764)%」
+			ENDSELECT
+		ELSE
+			PRINTFORML 「嗯啊……我要射进这个小穴里了%UNICODE(0x2764)% ……要射了……嗯唔%UNICODE(0x2764)%」
+		ENDIF
+		;主人が子宮口性感持ち
+		IF TALENT:MASTER:78 == 1
+			PRINTFORMDL 开始射精时，%CALLNAME:TARGET%猛地挺腰，把怒张的肉棒顶进了你阴道的最深处。
+			PRINTFORMDL 你已发育完全的子宫颈口大方地张开，淫靡地含住了她的龟头……
+			PRINTFORMDL 你开始带着一丝尚未成形的恐惧，想象着自己身体上那些不可逆的变化。
+			PRINTFORMDL 可很快，滚烫的精液种进子宫的快感，就把你所有的担忧和不安都融化殆尽……
+		ELSE
+			PRINTFORMDL 开始射精时，%CALLNAME:TARGET%猛地挺腰，把怒张的肉棒顶进了你阴道的最深处。
+		ENDIF
+		;主人が一緒にイった
+		IF SYNCED_ORGASM(TARGET) == 1
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORMDL %BREAKENG(@"你们同时高潮，你那\@TALENT:MASTER: 100 < 0 || TALENT:MASTER:17 < 0 ? 紧致的幼嫩小穴 # 小穴 \@也随之淫靡地收缩痉挛……")%
+				CASE 1
+					PRINTFORMDL %BREAKENG(@"你们同时高潮，你那\@TALENT:MASTER: 100 < 0 || TALENT:MASTER:17 < 0 ? 稚气的小穴 # 小穴 \@也随之淫靡地收缩痉挛……")%
+			ENDSELECT
+			IF TALENT:MASTER: 100 < 0 || TALENT:MASTER:17 < 0
+				PRINTFORMDL 你未成熟的身体被塞得远超极限，肚子因%CALLNAME:TARGET%的精液鼓成了圆滚滚的一团……
+				PRINTFORMDL %BREAKENG(@"黏稠的精液开始从子宫里溢出来，从你们交合之处喷涌而出%COND_STR(@"，顺着你的腿流了下去", TCVAR:MASTER:120 == 2)%……")%
+			ELSEIF NOWEX:射精 > 1
+				PRINTFORMDL 她往你深处灌进大量的精液，你发出一声混杂着痛苦与快感的呻吟……
+			ENDIF
+			PRINTFORML 「哈啊%UNICODE(0x2764)%，哈嗯……%UNICODE(0x2764)%，呼啊……%UNICODE(0x2764)%」
+			PRINTFORML 「哇，你的小穴太棒了，刚才最舒服了……%UNICODE(0x2764)%」
+		ENDIF
+	;主人のケツの中で射精
+	ELSEIF TEQUIP:101 == 7
+		SELECTCASE RAND:2
+			CASE 0
+				CALL PRINT_DIALOGUE, @"嗯呼，我要射进你的屁股里了……%UNICODE(0x2764)% 我变成那种把肉棒插进别人屁股就会射精的变态了%UNICODE(0x2764)%"
+				PRINTFORML 「嗯啊啊啊——%UNICODE(0x2764)% 要射——了%UNICODE(0x2764)%」
+				PRINTFORMDL %CALLNAME:TARGET%毫不留情，一边急切地抽插，一边开始往你的肛门里猛烈射精……
+				IF NOWEX:射精 > 1
+					PRINTFORMDL 你的肠子瞬间被疯狂的精液灌满……
+					PRINTFORMDL 一阵恍惚的感觉袭来，灼热与胀满的充实感彻底支配了你的感官……
+				ENDIF
+			CASE 1
+				IF !IS_MALE(MASTER)
+					PRINTFORML 「呼呜%UNICODE(0x2764)% 呼呜……%UNICODE(0x2764)% 嗯——……不管我在这儿射多少，都怀不上宝宝——……」
+					PRINTFORML 「反正都要把小蝌蚪射出来，不如好好利用一下。我要是让你怀上宝宝，你肯定很开心吧？%UNICODE(0x2764)%」
+					PRINTFORMDL 她把你的肛门当成单纯的泄欲工具肆意蹂躏，你开始想象下一个被侵犯、被灌满的会是小穴。
+					PRINTFORMDL 光是想想就让你兴奋得不行，你的女穴开始因期待而滴下蜜液……
+					CALL PRINT_DIALOGUE, @"啊哈哈%UNICODE(0x2764)% 光是听我这么说，\@TALENT:MASTER: 100 < 0 || TALENT:MASTER:17 < 0 ? 你这稚嫩的小穴 # 你这淫荡的小穴\@就湿得一塌糊涂了%UNICODE(0x2764)%"
+					CALL PRINT_DIALOGUE, @"那、那好吧%UNICODE(0x2764)% 等我把你屁股填满，就轮到\@TALENT:MASTER: 100 < 0 || TALENT:MASTER:17 < 0 ? 你这淫荡的小穴 # 你这好色的小穴\@也灌进一大堆%UNICODE(0x2764)%"
+					CALL PRINT_DIALOGUE, @"我要把你前后都灌满，用帝的小蝌蚪把你塞得满满的%UNICODE(0x2764)% 那、那准备好哦%UNICODE(0x2764)% 嗯%UNICODE(0x2764)% 来了哦——%UNICODE(0x2764)%"
+					PRINTFORMDL %CALLNAME:TARGET%毫不留情，一边急切地抽插，一边开始往你的肛门里猛烈射精……
+					IF NOWEX:射精 > 1
+						PRINTFORMDL 你的肠子瞬间被疯狂的精液灌满……
+						PRINTFORMDL 一阵恍惚的感觉袭来，灼热与胀满的充实感彻底支配了你的感官……
+					ENDIF
+				ELSE
+					PRINTFORML 「嗯，要是养成射在男孩子屁股里的习惯可就糟了……」
+					PRINTFORML 「嘛……感觉还挺舒服的，算了。看来我得一直欺负你，直到把精液射进你肚子里为止啦——Usa！%UNICODE(0x2764)%」
+				ENDIF
+		ENDSELECT
+	;主人の口に射精
+	ELSEIF TEQUIP:101 == 4
+		PRINTFORML 「哈啊嗯，好好含住%UNICODE(0x2764)%尖端也要%UNICODE(0x2764)%含得更深一点%UNICODE(0x2764)%」
+		CALL PRINT_DIALOGUE, @"帝的招福精液%UNICODE(0x2764)% 我要让你好好尝一大口%UNICODE(0x2764)% 一定要全喝光哦～%UNICODE(0x2764)%"
+		PRINTFORML 「嗯呜呜————%UNICODE(0x2764)%%UNICODE(0x2764)% 要出来了————%UNICODE(0x2764)%%UNICODE(0x2764)%」
+		PRINTFORMDL 射精的瞬间，%CALLNAME:TARGET%一把按住你的头，把自己深深顶进你的喉咙深处……
+		PRINTFORMDL 她一边抚摸着你的头轻声呢喃，一边把精液灌进你的胃里，沉浸在绝顶的余韵中。
+	;ちんぽ挿れられて膣アクメキメながら射精
+	ELSEIF TEQUIP:50 == MASTER
+		CALL PRINT_DIALOGUE, @"住、住手%UNICODE(0x2764)% 照这样下去我要射了%UNICODE(0x2764)% 我的小穴舒服得让小蝌蚪都要喷出来了%UNICODE(0x2764)%%UNICODE(0x2764)%"
+		PRINTFORML 「嗯啊—————%UNICODE(0x2764)%%UNICODE(0x2764)% 嗯呜——咿——呜——～%UNICODE(0x2764)%%UNICODE(0x2764)%」
+		PRINTFORMDL 她的女穴吞着你的肉棒的同时，%CALLNAME:TARGET%的肉棒一跳一颤，开始一股股地喷出精液……
+		PRINTFORML 「哈啊%UNICODE(0x2764)%，哈啊……%UNICODE(0x2764)%」
+		PRINTFORML 「被肉棒插进小穴里，确实很舒服吧……%UNICODE(0x2764)%」
+	;その他要因で射精、MASTERのおててで射精は別枠で作りたい
+	ELSE
+		PRINTFORML 「要射了%UNICODE(0x2764)% 出来了——%UNICODE(0x2764)%%UNICODE(0x2764)%」
+		PRINTFORML 「哈啊%UNICODE(0x2764)%，哈啊……%UNICODE(0x2764)%」
+		PRINTFORMDL %CALLNAME:TARGET%一脸高潮后的满足，那根招福的肉棒也惬意地颤动着……
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;奴隷の睡眠絶頂時の口上
+;-------------------------------------------------
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_B2_K53
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_B2_K53
+;-------------------------------------------------
+;睡眠噴乳
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL && NOWEX:噴乳
+	PRINTFORMW 
+ENDIF
+;-------------------------------------------------
+;睡眠射精した
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL && NOWEX:射精
+	PRINTFORMW 
+ENDIF
+;-------------------------------------------------
+;睡眠放尿
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL && NOWEX:放尿
+	PRINTFORMW 
+ENDIF
+;-------------------------------------------------
+;睡眠絶頂
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+;合計絶頂数で分岐
+;これだけではどの部位が絶頂したかは区別されないため、書き分けたければ任意で分岐を加筆されたし。
+IF LOCAL
+	SELECTCASE NOWEX:TotalEX
+		;強
+		CASE 5 TO 15
+			PRINTFORMW 
+		;中
+		CASE 2 TO 4
+			PRINTFORMW 
+		;弱
+		CASE 1
+			PRINTFORMW 
+	ENDSELECT
+ENDIF
+
+
+;-------------------------------------------------
+;你が射精したときに関する口上の表示
+;一時的にTARGETを口上主に設定している
+;-------------------------------------------------
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_00
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_00(ARG)
+;-------------------------------------------------
+;TARGETの手による射精で、射精対象が非TARGET
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_0
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_0(ARG)
+;-------------------------------------------------
+;避孕套
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_23
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_23(ARG)
+IF FIRSTTIME("TewiDeepthroatEjaculation")
+	PRINTFORMDL 就在射精的瞬间，你一把按住帝的头，把肉棒整根捅进她的喉咙，一泄如注。
+	PRINTFORML 「嗯？！？！啊——？！呜呜呜呜——————！！」
+	PRINTFORMDL 帝被塞满口的肉棒呛得呜呜直叫，滚烫的精液一股股拍打在她的食道上。
+	PRINTFORMDL 嘴里和喉咙被肉棒与精液填满，她惊讶地瞪大了眼睛。
+	PRINTFORMDL 你一松开她的头，精液就从帝的嘴角一股股地喷了出来。
+	PRINTFORML 「不、不要————！」
+	PRINTFORMDL 压力一松，帝反射性地把头往后一仰，呛得直咳，精液和口水混在一起糊了她一脸。
+	PRINTFORML 「不要！咳！……咳咳！咳、咳！呜噎！……哈、哈，你太过分了……！」
+	PRINTFORML 「嗯呃……别再弄那——咳……那、咳……那么恶心的事了……」
+	PRINTFORMDL 她剩下的话全被一阵剧烈的咳嗽吞没了。
+	PRINTFORMDL 帝咳得双眼通红，一边吐出最后一点精液，一边怒视着你。
+ELSE
+	IF ABL:53:精液中毒 > 4
+		PRINTFORMDL 你%SPLIT_G(@"射精:射出:一泄如注:射出来")%灌进帝的%SPLIT_G(@"喉咙:食道:嗓子眼")%时，她%SPLIT_G(@"紧闭双眼，像拼命一样咕咚咕咚地咽下去:像个老手一样一滴不剩地吞了下去:连连吞咽，全部照单全收:像喝水一样咕嘟咕嘟地喝了下去")%。
+		PRINTFORML 「%SPLIT_G(@"嗯嗯……:嗯嗯嗯:嗯哼哼哼:嗯哼！:嗯！")%%UNICODE(0x2764)%」
+		PRINTFORMDW 她把嘴从你的肉棒上移开%SPLIT_G(@"，舔了舔嘴唇，:，")%，然后张大了嘴，让你看她那干干净净的粉红舌头。
+	ELSEIF ABL:53:精液中毒 > 2
+		PRINTFORMDL 你%SPLIT_G(@"射精:射出:一泄如注:射出来")%灌进帝的%SPLIT_G(@"喉咙:食道:嗓子眼")%时，她%SPLIT_G(@"本想喝下去，却被呛得直咳，把头撇开，精液洒了大半:招架不住，把头撇开，你的精液洒了大半:一边把头撇开，一边流出了大半")%。
+		PRINTFORMDW 她%SPLIT_G(@"把含在嘴里的那点咽了下去，朝你笑了笑:咽了下去，自己偷笑起来:张开嘴让你看她确实接到了一些，然后全部吞了下去:大大地咽了一口，把接到的那点吞了下去")%。
+	ELSE
+		PRINTFORMDL 你%SPLIT_G(@"射精:射出:一泄如注:射出来")%灌进帝的%SPLIT_G(@"喉咙:食道:嗓子眼")%时，%SPLIT_G(@"她的头像被精液推动的火箭一样从你的肉棒上弹开，白浊溅了她满脸满头，嘴角还挂着精液:她把头撇开躲开那道水柱，又把流进嘴里的吐了出来:被呛得直咳，一边把头撇开，一边从嘴里咳出一团团精液:她把头从你的肉棒上移开，开始吐出一团团精液")%。
+		PRINTFORML 「%SPLIT_G(@"好恶心……太过分了……:太恶心了……:我实在习惯不了……:我以为自己要死了……:太可怕了……:那简直是折磨啊……:干嘛要射那么深啊……:咳、呸……好恶心……:呜，为什么……:这笔账我记住了……:非得插到那么里面吗……？:咦——……咦——，好恶心……:我实在受不了这东西……")%」
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_22
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_22(ARG)
+;-------------------------------------------------
+;シックスナイン
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;同時射精
+	IF NOWEX:射精 && NOWEX:MASTER:射精
+		PRINTFORMW
+		RETURN 1
+	;TARGETだけ射精
+	ELSEIF NOWEX:射精
+		;PLAYERについてる
+		IF GETBIT(TALENT:PLAYER:性別,1)
+			PRINTFORMW
+			RETURN 1
+		;付いてない
+		ELSE
+			PRINTFORMW
+			RETURN 1
+		ENDIF
+	;PLAYERだけ射精
+	ELSE
+		;TARGETについてる
+		IF GETBIT(TALENT:性別,1)
+			PRINTFORMW
+			RETURN 1
+		;付いてない
+		ELSE
+			PRINTFORMW
+			RETURN 1
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_26
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_26(ARG)
+;-------------------------------------------------
+;授乳プレイ
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_21
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_21(ARG)
+;-------------------------------------------------
+;乳交フェラ
+;-------------------------------------------------
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_20
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_20(ARG)
+;-------------------------------------------------
+;手淫フェラ
+;-------------------------------------------------
+CALL M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_4(ARG)
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_9
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_9(ARG)
+;-------------------------------------------------
+;肛門奉仕
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_8
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_8(ARG)
+;-------------------------------------------------
+;泡踊り
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;同時射精
+	IF NOWEX:射精 && NOWEX:MASTER:射精
+		PRINTFORMW
+		RETURN 1
+	;TARGETだけ射精
+	ELSEIF NOWEX:射精
+		;PLAYERについてる
+		IF GETBIT(TALENT:PLAYER:性別,1)
+			PRINTFORMW
+			RETURN 1
+		;付いてない
+		ELSE
+			PRINTFORMW
+			RETURN 1
+		ENDIF
+	;PLAYERだけ射精
+	ELSE
+		;TARGETについてる
+		IF GETBIT(TALENT:性別,1)
+			PRINTFORMW
+			RETURN 1
+		;付いてない
+		ELSE
+			PRINTFORMW
+			RETURN 1
+		ENDIF
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_7
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_7(ARG)
+;-------------------------------------------------
+;足コキ
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_6
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_6(ARG)
+IF FIRSTTIME("TewiThighjobEjaculation")
+	;パンツあり
+	IF EQUIP:0
+		PRINTFORML 「不、不要！%K53_2_ハート付与()%我的小裤裤……%K53_2_ハート付与()%对我的小裤裤做那种事……真是太下作了%K53_2_ハート付与(1)%」
+	;パンツなし
+	ELSE
+		PRINTFORML 「哈？！好、好烫！%K53_2_ハート付与()%你、你居然……%K53_2_ハート付与()%一点都不舒服%K53_2_ハート付与(1)%」
+	ENDIF
+ELSE
+	IF EQUIP:0
+		PRINTFORML 「%SPLIT_G(@"你看，又把我的小裤裤弄脏了……:啊，我的小裤裤都湿透了……:我的小裤裤……太过分了:呜，你看你把我的小裤裤弄成什么样了")%%K53_2_ハート付与(1)%」
+	ELSE
+		IF !TALENT:53:妊娠願望 && CFLAG:53:儿童人数 > 0 && !TCVAR:53:口服避孕薬
+			PRINTFORML 「%SPLIT_G(@"你看，白白浪费了这么多……:太浪——费了:下次射在里面好不好？:啊，你射偏了:来嘛，下次插进来:那些精液本来都能射进我的小穴里的:你知道不射在里面就怀不上宝宝吧？")%%K53_2_ハート付与(1)%」
+			IF !RAND:4
+				PRINTFORMDL 帝试着把你的一些精液舀进自己的小穴里……
+			ENDIF
+		ELSEIF CFLAG:53:生解禁
+			PRINTFORML 「%SPLIT_G(@"嘿——，下次射在里面:只靠外面就射了……好厉害……:你比起我的小穴更喜欢我的大腿吗？:嘿嘿，我的腿有那么舒服吗？")%%K53_2_ハート付与(1)%」
+		ELSEIF TEQUIP:MASTER:避孕套
+			PRINTFORML 「%SPLIT_G(@"既然要射在外面，干嘛还戴套啊……:那套子到底有什么意义……？:真是奇——怪～")%」
+		ELSE
+			PRINTFORML 「%SPLIT_G(@"这样还是感觉怪怪的……:只靠外面就射了……好厉害……:呼……我还以为你要插进来了:好可怕……你的肉棒就贴在我的小穴旁边:哇，光是这样你就射了这么多……:你居然真的就这样射了……")%%K53_2_ハート付与(1)%」
+		ENDIF
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_5
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_5(ARG)
+;-------------------------------------------------
+;乳交
+;-------------------------------------------------
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_4
+SIF FLAG:70 || CFLAG:MASTER:イタズラ == 2 || TCVAR:强行
+	RETURN 0
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_4(ARG)
+IF ABL:53:精液中毒 > 2
+	PRINTFORMDL 你%SPLIT_G(@"射精:射出:一泄如注:射出来")%在帝的%SPLIT_G(@"嘴里:喉咙里")%时，她%SPLIT_G(@"像喝水一样一滴不漏地喝了下去:嘴唇不离肉棒，咕咚咕咚地咽了下去:把嘴紧贴着肉棒两侧，咕咚咕咚地咽了下去:毫无怨言地咽了下去:咽下之后，还用舌头把你肉棒的顶端舔干净")%。
+	PRINTFORMDL 她把你的%SPLIT_G(@"肉棒:鸡巴:那根:阳具:棍子")%从嘴里%SPLIT_G(@"取:拔:吐")%了出来，%SPLIT_G(@"满足地笑着舔了舔嘴唇:张开嘴，让你看她那干干净净的粉红舌头:朝你咧嘴一笑:笑着扭了扭腰:自己咯咯笑了起来:笑了起来")%。
+	PRINTFORML 「%SPLIT_G(@"嗯嗯……:嗯嗯嗯:嗯哼哼哼:嗯哼！:嗯！:你的精液好好喝:啊，我上瘾了:再来一点:诶嘿嘿:嘿嘿，我的最爱:啊——～……%K53_2_ハート付与(1)%")%%UNICODE(0x2764)%」
+ELSE
+	PRINTFORMDL 你%SPLIT_G(@"射精:射出:一泄如注:射出来")%在帝的嘴里时，她先让它把嘴填满，然后才吐了出来。
+	PRINTFORML 「%SPLIT_G(@"好恶心～:我实在习惯不了……:嘿嘿，味道有点怪怪的～:量也太多了吧……:呸——～:诶嘿嘿～:嘿嘿，射了好多出来～:你射得可真多%UNICODE(0x2764)%")%」
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_3
+SIF FLAG:70 || CFLAG:MASTER:イタズラ == 2 || TCVAR:强行
+	RETURN 0
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_3(ARG)
+IF ABL:精液中毒 > 4 && ABL:技巧 > 3
+	PRINTFORML 「%SPLIT_G(@"要来了！:最喜欢的部分来了！:要来了！:出来吧，鸡巴先生！快出来——！:要来——了！")%……%K53_2_ハート付与()%……！%K53_2_ハート付与(1)%」
+	PRINTFORMDL 帝张大嘴伸出舌头，想接住你的精液。
+	PRINTFORMDL 她接到了不少，然后全部咽了下去……
+	PRINTFORML 「%SPLIT_G(@"嗯嗯……:嗯嗯嗯:嗯哼哼哼:嗯哼！:嗯！:诶嘿嘿:谢谢款待，鸡巴先生:好棒")%%UNICODE(0x2764)%」
+;口を開ける
+ELSEIF ABL:精液中毒 > 2
+	PRINTFORML 「%SPLIT_G(@"啊！:啊哈哈！:哇啊！:呜哇！:咿！:哇！:要来了！")%……%K53_2_ハート付与()%……！%K53_2_ハート付与(1)%」
+	PRINTFORMDL 帝闭上眼睛张开嘴，接住了溅在脸上的一些精液。
+	PRINTFORMDL 她咽了下去，又用手指把更多的精液刮到舌头上……
+	PRINTFORML 「%SPLIT_G(@"嗯嗯……:嗯嗯嗯:嗯哼哼哼:嗯哼！:嗯！:诶嘿嘿:谢谢款待，鸡巴先生:好棒")%%UNICODE(0x2764)%」
+;精液が降りかかる
+ELSE
+	PRINTFORML 「%SPLIT_G(@"嗯？！:哇！:呜哇？！:咿！:呜哇！:啊！")%……%K53_2_ハート付与()%……！%K53_2_ハート付与(1)%」
+	PRINTFORMDL 帝闭上嘴和眼，你那长长的一道道精液落在了她的脸上。
+	IF K53_TSUN()
+		PRINTFORML 「……%SPLIT_G(@"量也太多了:吓我一跳:哇:射得好快:鸡巴先生把我弄脏了:好恶心:太多了:这东西")%……%SPLIT_G(@"至少别弄到我的头发上:黏糊糊的:这要怎么清理啊:你溅了我一身:我会变得黏糊糊的:软塌塌的:到处都是:非得往我身上瞄吗")%……」
+	ELSE
+		PRINTFORML 「……%SPLIT_G(@"量也太多了:吓我一跳:嘿嘿:哇:射得好快:鸡巴先生把我弄脏了")%……%SPLIT_G(@"黏糊糊的:不用谢，鸡巴先生:这要怎么清理啊:你溅了我一身:我会变得黏糊糊的:嘿嘿嘿:软塌塌的")%……」
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_2
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_2(ARG)
+;-------------------------------------------------
+;肛門
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A_K53_1
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A_K53_1(ARG)
+IF TALENT:恋慕 && !TALENT:53:妊娠願望 && FIRSTTIME("TewiVaginalLoveEjaculation") ;merged from tewi futa dialogue
+	PRINTFORML 「啊嗯%UNICODE(0x2764)% 嗯啊——%UNICODE(0x2764)% 看来你要爆了%UNICODE(0x2764)%」
+	PRINTFORML 「来吧，射吧%UNICODE(0x2764)%射进我的肚子里%UNICODE(0x2764)%用你的精液把我灌满%UNICODE(0x2764)%」
+	PRINTFORML 「嗯嗯%UNICODE(0x2764)%热气腾腾的精液%UNICODE(0x2764)%正灌进我的小穴里……%UNICODE(0x2764)%」
+	PRINTFORML 「说不定，你刚刚让我怀上了呢%UNICODE(0x2764)%」
+ELSE
+	PRINTFORML 「%SPLIT_G(@"射吧……:要来了！:射出来！射出来！:快点射嘛！:你要射了吗？:射吧……:射出来……射进我里面……:射进来……把我灌满……:来吧，都放出来:你可以射了:来吧……射进我的小穴里！:来吧:射出来:我想要射在里面:快点……射进来:我想要射进我的小穴……射进来……！:射吧……来吧，鸡巴先生！:来吧，鸡巴先生！射出来！:好了，现在射吧:射给我:射给我，鸡巴先生")%%UNICODE(0x2764)% %MOAN_CN("h",3,RAND(2,4))%———！%UNICODE(0x2764)%」
+	PRINTFORML 「%MOAN_CN("h",3,RAND(2,4))%———%UNICODE(0x2764)%……%SPLIT_G(@"把我灌满了:出来了:啊，我感觉得出来:要出来了%UNICODE(0x2764)%:出来——了～～～ 肚子里都是精液～:我的肚子渐渐鼓起来了……！:鸡巴先生跳得好厉害……我感觉得出来:射出来好多，痒痒的:啊，你的小蝌蚪在我的肚子里游呢:出来了……感觉暖暖的:嗯嗯，我感觉得出来:出来——了:啊，射出来好多！:鸡巴先生把爱全都分给我了～～～～")%%UNICODE(0x2764)%」
+	IF !TALENT:53:妊娠願望 && CFLAG:53:儿童人数 > 0 && !TCVAR:53:口服避孕薬
+		PRINTFORML 「%MOAN_CN("l",3,1)%%K53_2_ハート付与()% %SPLIT_G(@"嘿嘿……这回是不是怀上了？:这一发肯定怀上了，我有预感:我肯定怀上了:希望能成功:加油啊小蝌蚪们%UNICODE(0x2764)%你们可以的%UNICODE(0x2764)%:你觉得我现在怀上了吗？:我们肯定又要添一个宝宝了:嗯……我们的新宝宝该起什么名字好呢？:还要%UNICODE(0x2764)%我还想要%UNICODE(0x2764)%:我一定要怀——上:你觉得呢？……这一发够不够生双胞胎？:又一个宝宝，来吧:继续吧，我还想要:里面还有精液吗？我全都要:怀上了吗……你觉得呢？:你觉得我会怀上吗？:兔宝宝，兔宝宝……:会是个男孩？还是女孩？:先别放弃%UNICODE(0x2764)%你得帮我再怀上一个:继续加油，直到我确定怀上为止:再多射点进来，再多一点:继续%UNICODE(0x2764)%我还想要更多孩子:肚子暖暖的……里面是不是已经有小宝宝了？:这次肯定怀上了……:我们怀上了吗？:怀上了……我肯定怀上了……:嘿嘿……诶嘿嘿嘿嘿……:给我个孩子吧……男孩女孩都行……:好舒服……我们要有宝宝了:小蝌蚪们，快去找我的卵子:直到我的肚子大起来……诶嘿嘿～:要有宝宝啦～:继续陪我努力，好不好？:先别停～要怀上下一个宝宝还得好多精液呢:再多给我一点……更多的精液:我要怀——上啦～:肚子里要有个宝宝了")%%K53_2_ハート付与()%」
+	ELSE
+		PRINTFORML 「%MOAN_CN("l",3,1)%%K53_2_ハート付与()% %SPLIT_G(@"你射进来了……%K53_2_ハート付与()% 呼……好暖和:里面现在装了好多啊……:诶嘿嘿……:感觉舒服吗？:那感觉真奇怪:啊，你的精液在我里面痒痒的:你在我肚子里射了好多:你到底射了多少进来啊？:哇……鸡巴先生真厉害:嘿嘿，全射出来了吧:嘿嘿，还有剩的吗？:哦哦，你真的射进来了，干得漂亮:谢谢你的精液:嘿嘿嘿……:诶嘿嘿～……:啊哈%K53_2_ハート付与()% 你把我灌得满满的:我能感觉到它在我的子宫里:好舒——服:我现在整个人都软绵绵的:嘿嘿，再来一次吧:嘿嘿，你射完的表情好可爱:啊，全都在里面了……:你射了%K53_2_ハート付与()% 你的表情可真可爱:嘿嘿，你看起来很开心:你射了%K53_2_ハート付与()% 感觉舒服吗？")%%K53_2_ハート付与(1)%」
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;-------------------------------------------------
+;眠姦射精に関する口上の表示
+;一時的にTARGETを口上主に設定している
+;-------------------------------------------------
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A2_K53_0
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A2_K53_0(ARG)
+;-------------------------------------------------
+;避孕套
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A2_K53_23
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A2_K53_23(ARG)
+;-------------------------------------------------
+;イラマチオ
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A2_K53_7
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A2_K53_7(ARG)
+;-------------------------------------------------
+;足コキ
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A2_K53_5
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A2_K53_5(ARG)
+;-------------------------------------------------
+;乳交
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A2_K53_4
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A2_K53_4(ARG)
+;-------------------------------------------------
+;フェラチオ
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A2_K53_3
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A2_K53_3(ARG)
+;-------------------------------------------------
+;手淫
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A2_K53_2
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A2_K53_2(ARG)
+;-------------------------------------------------
+;肛門
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+;==================================================
+;Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_A2_K53_1
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_A2_K53_1(ARG)
+;-------------------------------------------------
+;膣内
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1
+
+
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_PALAMCNG_MESSAGECHECK_F_K53
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_PALAMCNG_F_K53(ARG)
+;-------------------------------------------------
+;焦らし
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	PRINTFORMW 
+	RETURN 1
+ENDIF
+RETURN 1

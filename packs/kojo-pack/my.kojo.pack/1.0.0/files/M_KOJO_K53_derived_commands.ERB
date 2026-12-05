@@ -1,0 +1,1232 @@
+﻿
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;派生コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;1,シックスナイン
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_1
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_1
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_1_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_1_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;2,岩清水
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_2
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_2
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_2_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_2_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;3,Gスポット刺激
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_3
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_3
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_3_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_3_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;4,乱れ牡丹
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_4
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_4
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_4_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_4_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;5,手淫フェラ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_5
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_5
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_5_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_5_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF FLAG:70
+		RETURN 1
+	ELSE
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+		RETURN 1
+	ENDIF
+ENDIF
+;未記入
+;CALLFORM M_KOJO_EGG_MESSAGE_COM_K53_{SELECTCOM}_1
+RETURN 1
+
+;==================================================
+;6,挿入Ｇスポ責め
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_6
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_6
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_6_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_6_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;7,挿入子宮口責め
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_7
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_7
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_7_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_7_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;8,６９乳交
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_8
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_8
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_8_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_8_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;Custom 12,Double Handjob
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_CUSTOM_SCOM_K53_12
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_CUSTOM_SCOM_K53_12
+TFLAG:SKIPASSIKOJO = 1
+	;Block dialogue from the other participant.
+CALL K53_DOUBLE_HANDJOB(MASTER_POSE(SET_YUBI,SET_P,1))
+
+@M_KOJO_EGG_MESSAGE_CUSTOM_SCOM_K53_12_2
+CALL K53_DOUBLE_HANDJOB(MASTER_POSE(SET_YUBI,SET_P,0))
+
+
+@K53_DOUBLE_HANDJOB(ARG)
+CALL D_LINE
+;EXP:MASTER_POSE(3,1,1):手淫経験 += 1
+IF ARG == 52
+	RESULT = 0
+	CALL K53_REISEN_DOUBLE_HANDJOB
+	SIF RESULT
+		RETURN 1
+ENDIF
+IF !RAND:2
+	LOCALS = Tewi
+	LOCALS:1 = %CALLNAME:ARG%
+ELSE
+	LOCALS = %CALLNAME:ARG%
+	LOCALS:1 = Tewi
+ENDIF
+PRINTFORMDL %SPLIT_G(@"%LOCALS%揉着你的龟头，%LOCALS:1%则套弄着你的茎身:%LOCALS%和%LOCALS:1%各用一只手握住你的%TINKO(MASTER)%，同步上下套弄:%LOCALS%和%LOCALS:1%轮流揉着你的龟头:%LOCALS%和%LOCALS:1%把你的%TINKO(MASTER)%来回扳动，轮流揉着尖端:%LOCALS%上下套弄着你的茎身，%LOCALS:1%则在根部轻轻搔弄:%LOCALS%和%LOCALS:1%一起套弄着你的%TINKO(MASTER)%，彼此的动作如出一辙:%LOCALS%和%LOCALS:1%一起套弄着你的%TINKO(MASTER)%，各占一侧:%LOCALS%和%LOCALS:1%轮流套弄着你的%TINKO(MASTER)%")%……
+PRINTFORMDW
+SELECTCASE ARG
+	CASE 52
+		IF CFLAG:53:K53C_REISEN_DOUBLE_HANDJOB_EVENT < 6
+			SELECTCASE RAND:12
+				CASE 0
+					CALL CHARA_TEXT(53,@"「铃仙，你太慢啦！」","l")
+					CALL CHARA_TEXT(52,@"「又不是比谁快！」","l")
+				CASE 1
+					CALL CHARA_TEXT(52,@"「帝，别这样，你会让%HE_SHE_CN(MASTER)%射出来的。」","l")
+					CALL CHARA_TEXT(53,@"「不就是为了这个吗？」","l")
+				CASE 2
+					IF ABL:53:奉仕精神 > ABL:52:奉仕精神
+						CALL CHARA_TEXT(53,@"「铃仙，你手法不对啦。」","l")
+						CALL CHARA_TEXT(52,@"「%SPLIT_G(@"我、我没有你那么熟练嘛……:那、那该怎么弄才对？:诶？我不对吗？")%」","l")
+					ELSEIF ABL:53:奉仕精神 < ABL:52:奉仕精神
+						CALL CHARA_TEXT(52,@"「帝，你这样完全不对。」","l")
+						CALL CHARA_TEXT(53,@"「说得也是。这不过是我的风格嘛～」","l")
+						CALL CHARA_TEXT(52,@"「你那风格都把%HE_SHE_CN(MASTER)%弄得没兴致了！」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「这就来决定谁更会摸鸡巴！」","l")
+						CALL CHARA_TEXT(52,@"「别、别这么说！而、而且别弄得那么快！」","l")
+					ENDIF
+				CASE 3
+					CALL CHARA_TEXT(52,@"「%K53_REISEN_MASTERNAME()%，感觉舒服吗？」","l")
+					CALL CHARA_TEXT(53,@"「铃仙你自己呢？」","l")
+					CALL CHARA_TEXT(52,@"「嗯？为什么问我……？」","l")
+					CALL CHARA_TEXT(53,@"「我舒服得不得了～」","l")
+				CASE 4
+					IF K53_TSUN()
+						CALL CHARA_TEXT(53,@"「又让我摸这玩意儿……」","l")
+						CALL CHARA_TEXT(52,@"「不想摸的话，你随时可以走啊。」","l")
+						CALL CHARA_TEXT(53,@"「这、这上面肯定被施了什么魔法，我根本抗拒不了……！」","l")
+						CALL CHARA_TEXT(52,@"「我就知道……」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「嘿嘿，弹一下～」","l")
+						CALL CHARA_TEXT(52,@"「别把它当玩具啊……」","l")
+						CALL CHARA_TEXT(53,@"「可它本来就是我们的专属玩具嘛～」","l")
+						PRINTFORMDL 铃仙皱起了脸。
+						CALL CHARA_TEXT(52,@"「我想反驳，可是……」","l")
+						CALL CHARA_TEXT(53,@"「而且是真·发射功能——！」","l")
+						CALL CHARA_TEXT(52,@"「喂、喂，慢一点！」","l")
+					ENDIF
+				CASE 5
+					CALL CHARA_TEXT(52,@"「我会温柔一点的……」","l")
+					CALL CHARA_TEXT(53,@"「别温柔！%CALLNAME:MASTER%就喜欢这样——！」","l")
+					CALL CHARA_TEXT(52,@"「帝、帝，别那样！」","l")
+				CASE 6
+					CALL CHARA_TEXT(53,@"「第一击，献给辉夜大人～♪」","l")
+					CALL CHARA_TEXT(52,@"「喂、喂，别那么用力！」","l")
+				CASE 7
+					CALL CHARA_TEXT(52,@"「帝，别那么粗暴。这个部位很脆弱也很珍贵。」","l")
+					CALL CHARA_TEXT(53,@"「所以才要更用力才舒服嘛——！」","l")
+				CASE 8
+					CALL CHARA_TEXT(53,@"「来比比谁先让他射出来！」","l")
+					CALL CHARA_TEXT(52,@"「我们是一起做的，那不就是我们一起吗？」","l")
+					CALL CHARA_TEXT(53,@"「铃仙，铃仙……你该不会连性第六感都没有吧？」","l")
+					CALL CHARA_TEXT(52,@"「%SPLIT_G(@"才没有那种东西！:这笑话一点都不好笑！:根本没这回事！:你自己才有呢！")%」","l")
+				CASE 9
+					CALL CHARA_TEXT(52,@"「铃仙，许个愿吧——！」","l")
+					CALL CHARA_TEXT(53,@"「哈？为什么？」","l")
+					CALL CHARA_TEXT(53,@"「对着鸡巴许愿，就能得到好运哦～」","l")
+					CALL CHARA_TEXT(52,@"「我都不知道该说什么了……」","l")
+				CASE 10
+					IF K53_TSUN()
+						CALL CHARA_TEXT(53,@"「不觉得臭吗？」","l")
+						CALL CHARA_TEXT(52,@"「我倒是挺喜欢这味道的……」","l")
+						CALL CHARA_TEXT(53,@"「铃仙，你的癖好还挺重口味的……？」","l")
+						CALL CHARA_TEXT(52,@"「别、别误会！」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「嘿嘿，你最喜欢鸡巴先生了对吧？%UNICODE(0x2764)%」","l")
+						CALL CHARA_TEXT(52,@"「还给它起了昵称……喂，别一个人独占啊！」","l")
+					ENDIF
+				CASE 11
+					CALL CHARA_TEXT(52,@"「别妨碍我！」","l")
+					CALL CHARA_TEXT(53,@"「是你别妨碍我！」","l")
+			ENDSELECT
+			PRINTFORMDL %SPLIT_G(@"她们老是互相碍事:帝套弄的速度比铃仙快得多:两人想同时揉同一个部位，反而打乱了节奏:谁都不管对方在干什么:铃仙想让帝跟着自己的节奏来，帝却置之不理:帝取笑铃仙的手法，把她惹急了:帝唱着烦人的顺口溜，让铃仙焦躁不已:两人的动作互相抵消，感觉怪怪的:她们始终掌握不好节奏:铃仙想温柔地抚慰它，帝却把它当玩具:铃仙不小心用胳膊肘撞到了帝的脸:帝故意用胳膊肘撞了铃仙的脸:帝不停地把鸡巴从铃仙手里抢走:铃仙开始自己独占鸡巴:她们为抢你的鸡巴拉来拉去:她们不时对视一眼，表情都有些别扭:铃仙明显在努力不去看帝:两人互不理睬，专心对付你:她们的动作配合得相当默契:她们的手老是撞到一起:有时还会不小心碰到对方的手指")%。
+		ELSE
+			SELECTCASE RAND:12
+				CASE 0
+					IF ABL:53:奉仕精神 > ABL:52:奉仕精神
+						CALL CHARA_TEXT(53,@"「铃仙，要这样弄！」","l")
+						CALL CHARA_TEXT(52,@"「哦，原来如此……我刚才就是这里不对。」","l")
+					ELSEIF ABL:53:奉仕精神 < ABL:52:奉仕精神
+						CALL CHARA_TEXT(52,@"「不对不对，帝，应该这样弄。」","l")
+						CALL CHARA_TEXT(53,@"「哦哦，我懂了～」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「这就来决定谁更会摸鸡巴！」","l")
+						CALL CHARA_TEXT(52,@"「摸%K53_REISEN_MASTERNAME()%的鸡巴，我是不会输的……」","l")
+					ENDIF
+				CASE 1
+					CALL CHARA_TEXT(53,@"「就是现在，铃仙！我们的合体技！」","l")
+					CALL CHARA_TEXT(52,@"「好……上吧！」","l")
+				CASE 2
+					CALL CHARA_TEXT(52,@"「帝，可别落后了哦？」","l")
+					CALL CHARA_TEXT(53,@"「哦哦！这是在下战书吗？%UNICODE(0x2764)%」","l")
+				CASE 3
+					CALL CHARA_TEXT(53,@"「鸡巴先生看起来好寂寞啊，铃仙%UNICODE(0x2764)%」","l")
+					CALL CHARA_TEXT(52,@"「说得也是，我们得好好安慰它才行%UNICODE(0x2665)%」","l")
+				CASE 4
+					CALL CHARA_TEXT(52,@"「你可真有精神……帝，我们好好让%HE_SHE_CN(MASTER)%舒服一下吧。」","l")
+					CALL CHARA_TEXT(53,@"「那是当然%UNICODE(0x2764)%」","l")
+				CASE 5
+					CALL CHARA_TEXT(53,@"「铃仙，你也很投入嘛～」","l")
+					CALL CHARA_TEXT(52,@"「嘛……这也不能怪我吧？」","l")
+					CALL CHARA_TEXT(53,@"「不不，我们俩都厉害得很～%UNICODE(0x2764)%」","l")
+				CASE 6
+					CALL CHARA_TEXT(52,@"「毕竟得把这过剩的性欲好好处理掉嘛。」","l")
+					CALL CHARA_TEXT(53,@"「铃仙，你真热情～%UNICODE(0x2764)%」","l")
+				CASE 7
+					CALL CHARA_TEXT(53,@"「鸡——巴～%UNICODE(0x2764)% 鸡————巴～%UNICODE(0x2764)%」","l")
+					CALL CHARA_TEXT(52,@"「真有热情啊……不过我也一样……」","l")
+				CASE 8
+					CALL CHARA_TEXT(52,@"「帝，这次我们试试新花样吧。」","l")
+					CALL CHARA_TEXT(53,@"「好——的～」","l")
+				CASE 9
+					CALL CHARA_TEXT(53,@"「铃仙，我们这样试试！」","l")
+					CALL CHARA_TEXT(52,@"「哦？那就依你。」","l")
+				CASE 10
+					CALL CHARA_TEXT(52,@"「帝，我们好好做吧。」","l")
+					CALL CHARA_TEXT(53,@"「把%HE_SHE_CN(MASTER)%的鸡巴上上下下都好好摸个遍！%UNICODE(0x2764)%」","l")
+				CASE 11
+					CALL CHARA_TEXT(53,@"「鸡巴先生在回应我们的爱呢%UNICODE(0x2764)%」","l")
+					CALL CHARA_TEXT(52,@"「那我们就多爱它一点%UNICODE(0x2665)%」","l")
+			ENDSELECT
+			PRINTFORMDL %SPLIT_G(@"她们的动作完美同步，用快感轮番冲击着你:她们的手相互交错却从不相撞:她们一边玩弄着它一边相视轻笑:帝让铃仙主导，配合着她温柔的抚弄:铃仙让帝主导，配合着她激烈的套弄:两人的动作合拍，还你一言我一语地说着下流话:帝拿你的鸡巴开玩笑，铃仙忍着%SPLIT_G(@"笑:轻笑:闷笑:窃笑")%:%LOCALS%向%LOCALS:1%发起了挑战。\n两人%SPLIT_G(@"一边全力以赴，一边要你评价她们的手交技术:用耳朵取悦你的鸡巴，让你感受两种不同的触感:争着让你射出来")%:她们十指相扣，开始齐步套弄:%LOCALS%看着%LOCALS:1%的动作依样学样:帝逗弄着铃仙，让她更加卖力:铃仙念叨着帝，让她更认真地去取悦你:两人配合着彼此的节奏，还交流起策略:帝对着你的鸡巴唱起甜美的顺口溜，铃仙则温柔地吻上去:帝为渐入佳境的铃仙加油打气:两人联手对你的鸡巴发动组合技:她们把你的鸡巴传来传去，换着花样摆弄:她们一边侍弄一边一起欣赏，还指指点点说着喜欢的地方")%。
+		ENDIF
+	CASE 62
+		IF TALENT:MASTER:2 & 2 && (TALENT:62:恋人 || (TALENT:62:迷信 && TALENT:MASTER:追加種族 == 4))
+			SELECTCASE RAND:13
+				CASE 0
+					IF ABL:53:奉仕精神 > ABL:62:奉仕精神
+						CALL CHARA_TEXT(53,@"「辉夜大人，要这样弄哦～」","l")
+						CALL CHARA_TEXT(62,@"「哦，我明白了！」","l")
+					ELSEIF ABL:53:奉仕精神 < ABL:62:奉仕精神
+						CALL CHARA_TEXT(53,@"「诶，原来是那么弄的？」","l")
+						CALL CHARA_TEXT(62,@"「没错。这才是让我丈夫舒服的正确做法♥」","l")
+						CALL CHARA_TEXT(53,@"「辉夜大人懂得真多～」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「我们多这样弄的话，%HE_SHE_CN(MASTER)%会喜欢吗？」","l")
+						CALL CHARA_TEXT(62,@"「试试就知道了♥」","l")
+					ENDIF
+				CASE 1
+					IF K53_TSUN()
+						CALL CHARA_TEXT(53,@"「你还让辉夜大人陪我一起摸你的鸡巴……真是一点廉耻都没有呢♥」","l")
+						CALL CHARA_TEXT(62,@"「呼呼，我可不在意♥」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「我要让你舒服——得不得了♥」","l")
+						CALL CHARA_TEXT(62,@"「呼呼，别太贪心哦♥」","l")
+					ENDIF
+				CASE 2
+					CALL CHARA_TEXT(62,@"「因幡酱，要温柔地对待我丈夫的那根哦♥」","l")
+					CALL CHARA_TEXT(53,@"「当然，当然♥」","l")
+				CASE 3
+					CALL CHARA_TEXT(53,@"「辉夜大人真热情～」","l")
+					CALL CHARA_TEXT(62,@"「那当然，为了我丈夫，我必须全力以赴♥」","l")
+				CASE 4
+					CALL CHARA_TEXT(62,@"「轻一点，轻一点，再在这儿揉一下……♥」","l")
+					CALL CHARA_TEXT(53,@"「好温柔啊……」","l")
+				CASE 5
+					CALL CHARA_TEXT(53,@"「辉夜大人好认真啊……」","l")
+					CALL CHARA_TEXT(62,@"「哼哼哼……我得让你好好记住，%CALLNAME:MASTER%是我的丈夫♥」","l")
+				CASE 6
+					CALL CHARA_TEXT(62,@"「夫君，一切都交给辉夜来伺候吧♥」","l")
+					CALL CHARA_TEXT(53,@"「喂、喂，也让我来……」","l")
+				CASE 7
+					CALL CHARA_TEXT(53,@"「辉夜大人，你也太认真了～」","l")
+					CALL CHARA_TEXT(62,@"「嗯？我不过是乐在其中罢了♥」","l")
+				CASE 8
+					CALL CHARA_TEXT(62,@"「夫君，舒服吗？♥ 想射的时候随时都可以哦♥」","l")
+					CALL CHARA_TEXT(53,@"「她的爱也太有分量了……」","l")
+				CASE 9
+					IF K53_TSUN()
+						CALL CHARA_TEXT(53,@"「味道会沾到手上的……」","l")
+						CALL CHARA_TEXT(62,@"「夫君，请把辉夜的双手浸满你的气味吧♥」","l")
+						CALL CHARA_TEXT(53,@"「诶——？」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「嘿嘿，%HE_SHE_CN(MASTER)%的鸡巴味沾了我们满手♥」","l")
+						CALL CHARA_TEXT(62,@"「夫君，请把辉夜的双手浸满你的气味吧♥」","l")
+					ENDIF
+				CASE 10
+					CALL CHARA_TEXT(62,@"「嗯……夫君，你身上的每一个地方我都喜欢♥」","l")
+					IF TALENT:53:恋慕 && TALENT:53:恋人
+						CALL CHARA_TEXT(53,@"「我们俩都好——喜欢你♥」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「真是个走运的%PRINT_MALE("男孩", MASTER)%～」","l")
+					ENDIF
+				CASE 11
+					IF K53_TSUN()
+						PRINTFORMDL 辉夜把你的前列腺液抹在你的肉棒上，帝则在一旁戳着它……
+						CALL CHARA_TEXT(53,@"「黏糊糊的……」","l")
+						CALL CHARA_TEXT(62,@"「这样才更好嘛♥」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「弹一下，弹一下～诶嘿嘿～」","l")
+						CALL CHARA_TEXT(62,@"「弹一下，弹一下～」","l")
+						PRINTFORMDL 两人最后都把它当玩具玩了起来……
+					ENDIF
+				CASE 12
+					IF IS_ERECT(MASTER) > 1
+						CALL CHARA_TEXT(62,@"「夫君，你好硬♥」","l")
+						IF K53_TSUN()
+							CALL CHARA_TEXT(53,@"「好恶心……」","l")
+						ELSE
+							CALL CHARA_TEXT(53,@"「是吧？♥」","l")
+						ENDIF
+					ELSE
+						CALL CHARA_TEXT(62,@"「夫君，要辉夜帮你重新硬起来吗？♥」","l")
+						CALL CHARA_TEXT(53,@"「我们一起上吧，辉夜大人！」","l")
+					ENDIF
+			ENDSELECT
+		ELSEIF TALENT:恋慕 || TALENT:愛欲 || TALENT:思慕 || TALENT:セフレ || TCVAR:媚薬 || TCVAR:発情 || CFLAG:TARGET:溜まってる度 > 850
+			SELECTCASE RAND:6
+				CASE 0
+					IF ABL:53:奉仕精神 > ABL:62:奉仕精神
+						CALL CHARA_TEXT(53,@"「辉夜大人，要这样弄哦～」","l")
+						CALL CHARA_TEXT(62,@"「哦，多谢指教。」","l")
+					ELSEIF ABL:53:奉仕精神 < ABL:62:奉仕精神
+						CALL CHARA_TEXT(53,@"「诶，原来是那么弄的？」","l")
+						CALL CHARA_TEXT(62,@"「没错。这才是让%HE_SHE_CN(MASTER)%舒服的正确做法。」","l")
+						CALL CHARA_TEXT(53,@"「辉夜大人懂得真多～」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「我们多这样弄的话，%HE_SHE_CN(MASTER)%会喜欢吗？」","l")
+						CALL CHARA_TEXT(62,@"「试试就知道了♥」","l")
+					ENDIF
+				CASE 1
+					CALL CHARA_TEXT(53,@"「辉夜大人，我们一起让%HE_SHE_CN(MASTER)%射出来♥」","l")
+					CALL CHARA_TEXT(62,@"「好呀♥」","l")
+				CASE 2
+					CALL CHARA_TEXT(62,@"「嗯……让我再多摸摸♥」","l")
+					IF (TALENT:53:恋慕 && TALENT:53:恋人) || TALENT:53:愛欲
+						CALL CHARA_TEXT(53,@"「%CALLNAME:MASTER%的鸡巴好——受欢迎啊～」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「真是个走运的%PRINT_MALE("男孩", MASTER)%～」","l")
+					ENDIF
+				CASE 3
+					IF K53_TSUN()
+						CALL CHARA_TEXT(53,@"「味道会沾到手上的……」","l")
+						CALL CHARA_TEXT(62,@"「啊，再多给我一点那味道♥」","l")
+						CALL CHARA_TEXT(53,@"「诶——？」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「嘿嘿，%HE_SHE_CN(MASTER)%的鸡巴味沾了我们满手♥」","l")
+						CALL CHARA_TEXT(62,@"「啊，再多给我一点那味道♥」","l")
+					ENDIF
+				CASE 4
+					CALL CHARA_TEXT(62,@"「我可以摸上一整天♥」","l")
+					IF K53_TSUN() || !RAND:2
+						CALL CHARA_TEXT(53,@"「要不要我去拿点胶水来？」","l")
+						IF !RAND:6
+							CALL CHARA_TEXT(62,@"「……嗯♥」","l")
+							PRINTFORMDL 她真的在认真考虑……
+						ENDIF
+					ELSE
+						CALL CHARA_TEXT(53,@"「是吧？♥」","l")
+					ENDIF
+				CASE 5
+					IF K53_TSUN()
+						PRINTFORMDL 辉夜把你的前列腺液抹在你的肉棒上，帝则在一旁戳着它……
+						CALL CHARA_TEXT(53,@"「黏糊糊的……」","l")
+						CALL CHARA_TEXT(62,@"「这样才更好嘛♥」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「弹一下，弹一下～诶嘿嘿～」","l")
+						CALL CHARA_TEXT(62,@"「弹一下，弹一下～」","l")
+						PRINTFORMDL 两人最后都把它当玩具玩了起来……
+					ENDIF
+			ENDSELECT
+		ELSE
+			SELECTCASE RAND:6
+				CASE 0
+					IF ABL:53:奉仕精神 > ABL:62:奉仕精神
+						CALL CHARA_TEXT(53,@"「辉夜大人，要这样弄哦～」","l")
+						CALL CHARA_TEXT(62,@"「哦，多谢指教。」","l")
+					ELSEIF ABL:53:奉仕精神 < ABL:62:奉仕精神
+						CALL CHARA_TEXT(53,@"「诶，原来是那么弄的？」","l")
+						CALL CHARA_TEXT(62,@"「没错。这才是让%HE_SHE_CN(MASTER)%舒服的正确做法。」","l")
+						CALL CHARA_TEXT(53,@"「辉夜大人懂得真多～」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「我们多这样弄的话，%HE_SHE_CN(MASTER)%会喜欢吗？」","l")
+						CALL CHARA_TEXT(62,@"「试试就知道了……」","l")
+					ENDIF
+				CASE 1
+					CALL CHARA_TEXT(53,@"「辉夜大人，我们一起让%HE_SHE_CN(MASTER)%射出来♥」","l")
+					CALL CHARA_TEXT(62,@"「好呀……」","l")
+				CASE 2
+					CALL CHARA_TEXT(62,@"「让我想想……我这样弄你喜欢吗？」","l")
+					CALL CHARA_TEXT(53,@"「来，我来帮忙～」","l")
+				CASE 3
+					CALL CHARA_TEXT(53,@"「辉夜大人，你喜欢%HE_SHE_CN(MASTER)%的鸡巴吗？」","l")
+					CALL CHARA_TEXT(62,@"「嗯……也许我该多试试？」","l")
+				CASE 4
+					IF IS_ERECT(MASTER) > 1
+						CALL CHARA_TEXT(62,@"「好硬啊……」","l")
+						IF K53_TSUN()
+							CALL CHARA_TEXT(53,@"「好恶心……」","l")
+						ELSE
+							CALL CHARA_TEXT(53,@"「是吧？♥」","l")
+						ENDIF
+					ELSE
+						CALL CHARA_TEXT(62,@"「我们得帮它硬起来，对吧？」","l")
+						CALL CHARA_TEXT(53,@"「我们一起上吧，辉夜大人！」","l")
+					ENDIF
+				CASE 5
+					IF K53_TSUN()
+						PRINTFORMDL 辉夜把你的前列腺液抹在你的肉棒上，帝则在一旁戳着它……
+						CALL CHARA_TEXT(53,@"「黏糊糊的……」","l")
+						CALL CHARA_TEXT(62,@"「这样应该会更舒服的……」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「弹一下，弹一下～诶嘿嘿～」","l")
+						CALL CHARA_TEXT(62,@"「弹一下，弹一下～」","l")
+						PRINTFORMDL 两人最后都把它当玩具玩了起来……
+					ENDIF
+			ENDSELECT
+		ENDIF
+	CASE 72
+		SELECTCASE RAND:12
+			CASE 0
+				IF ABL:53:奉仕精神 > ABL:72:奉仕精神
+					CALL CHARA_TEXT(53,@"「师傅，要这样弄哦～」","l")
+					CALL CHARA_TEXT(72,@"「哦，原来如此……失礼了。」","l")
+				ELSEIF ABL:53:奉仕精神 < ABL:72:奉仕精神
+					CALL CHARA_TEXT(72,@"「帝，这样试试。」","l")
+					CALL CHARA_TEXT(53,@"「哦哦～师傅，你真厉害！」","l")
+				ELSE
+					CALL CHARA_TEXT(53,@"「我们俩谁更厉害？是我还是师傅？」","l")
+					CALL CHARA_TEXT(72,@"「这又不是比赛。我们都是在让%CALLNAME:MASTER%舒服。」","l")
+				ENDIF
+			CASE 1
+				IF K53_TSUN()
+					CALL CHARA_TEXT(53,@"「你真让我们摸这根臭烘烘的鸡巴啊……」","l")
+					CALL CHARA_TEXT(72,@"「别夸张了。那是男人天然的气味。」","l")
+				ELSE
+					CALL CHARA_TEXT(53,@"「嘿嘿，亲一口♥」","l")
+					PRINTFORMDL 帝在你的龟头上亲了一下。
+					CALL CHARA_TEXT(72,@"「呼呼，看着倒像是你在亲爱人的嘴唇呢♥」","l")
+				ENDIF
+			CASE 2
+				IF IS_ERECT(MASTER) > 1
+					CALL CHARA_TEXT(72,@"「哎呀，已经这么硬了♥」","l")
+					IF K53_TSUN()
+						CALL CHARA_TEXT(53,@"「好恶心～」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「嘿嘿嘿～」","l")
+					ENDIF
+				ELSE
+					CALL CHARA_TEXT(72,@"「乖，乖，我们会让它重新硬起来的♥」","l")
+					IF K53_TSUN()
+						CALL CHARA_TEXT(53,@"「软着的时候我才不想摸呢……」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「我们会把鸡巴先生伺候得精神百倍♥」","l")
+					ENDIF
+				ENDIF
+			CASE 3
+				IF TALENT:53:胸圍 < TALENT:72:胸圍 && TALENT:72:胸圍 > 1 && !RAND:2
+					CALL CHARA_TEXT(53,@"「师傅那对巨乳是很厉害，可我的手指功夫也不会输！」","l")
+					CALL CHARA_TEXT(72,@"「嗯？我的胸部怎么了？」","l")
+					PRINTFORMDL 永琳单手托起自己的胸部，那画面让人分心……
+				ELSE
+					CALL CHARA_TEXT(53,@"「我是不会输给师傅的！」","l")
+					CALL CHARA_TEXT(72,@"「是吗？那就加油吧。」","l")
+				ENDIF
+			CASE 4
+				CALL CHARA_TEXT(72,@"「这个部位叫做%SPLIT_G(@"系带，连接着包皮:阴茎缝，就在下面这一侧:尿道，你应该知道:海绵体")%……」","l")
+				CALL CHARA_TEXT(53,@"「哦哦——……」","l")
+				PRINTFORMDL 永琳一一讲解你阴茎的每个部位，帝听得入了神。
+			CASE 5
+				CALL CHARA_TEXT(53,@"「师傅，你会帮我的，对吧？」","l")
+				CALL CHARA_TEXT(72,@"「那当然。我们好好抚慰%HE_SHE_CN(MASTER)%的那根吧。♥」","l")
+			CASE 6
+				CALL CHARA_TEXT(72,@"「想射的时候随时都可以哦？♥」","l")
+				IF K53_TSUN()
+					CALL CHARA_TEXT(53,@"「随你什么时候想射……」","l")
+				ELSE
+					CALL CHARA_TEXT(53,@"「我会帮你的♥」","l")
+				ENDIF
+			CASE 7
+				IF K53_TSUN()
+					CALL CHARA_TEXT(53,@"「你要射的话，最好先跟我说一声。」","l")
+					CALL CHARA_TEXT(72,@"「想射在我身上也行哦♥」","l")
+				ELSE
+					CALL CHARA_TEXT(53,@"「要射的话就射在我脸上，好吗？♥」","l")
+					CALL CHARA_TEXT(72,@"「不行，射在我的胸部上♥」","l")
+				ENDIF
+				IF NOWEX:MASTER:射精
+					CALL CHARA_TEXT(53,@"「啊，%HE_SHE_CN(MASTER)%要射了！%HE_SHE_CN(MASTER,1)%就要射出来了！」","l")
+					PRINTFORMDL 两人争着指挥你的射精方向……
+				ENDIF
+			CASE 8
+				CALL CHARA_TEXT(72,@"「一二，一二……」","l")
+				PRINTFORMDL 永琳精神抖擞地开始套弄起你的茎身。
+				CALL CHARA_TEXT(53,@"「师傅，你还挺认真的嘛……」","l")
+				CALL CHARA_TEXT(72,@"「我只是在给%HE_SHE_CN(MASTER)%的鸡巴做做运动，好让它保持健康♥」","l")
+			CASE 9
+				CALL CHARA_TEXT(53,@"「这根鸡巴算健康吗？」","l")
+				CALL CHARA_TEXT(72,@"「还不好说……那就好好检查一番吧♥」","l")
+			CASE 10
+				CALL CHARA_TEXT(72,@"「乖，乖，让我好好让你舒服舒服♥」","l")
+				PRINTFORMDL 永琳用温柔的声音和柔滑的手指安抚着你。帝在一旁看得入迷。
+				CALL CHARA_TEXT(53,@"「师傅的母性光环真不是盖的……」","l")
+			CASE 11
+				CALL CHARA_TEXT(53,@"「鸡巴先生兴奋起来了——……」","l")
+				CALL CHARA_TEXT(72,@"「是啊，它的脉搏跳得可欢了♥」","l")
+				CALL CHARA_TEXT(53,@"「你连这个都在测啊？」","l")
+		ENDSELECT
+	CASE 100
+		SELECTCASE RAND:4
+			CASE 0
+				IF ABL:53:奉仕精神 > ABL:100:奉仕精神
+					CALL CHARA_TEXT(53,@"「要这样弄才对，看懂了吗？」","l")
+					CALL CHARA_TEXT(100,@"「原来如此……地上的兔子是这么弄的啊？」","l")
+				ELSEIF ABL:53:奉仕精神 < ABL:100:奉仕精神
+					CALL CHARA_TEXT(100,@"「我觉得这样弄效果更好呢……」","l")
+					CALL CHARA_TEXT(53,@"「你说得对！你也太擅长了～」","l")
+				ELSE
+					CALL CHARA_TEXT(53,@"「我地上兔子的技术可不会输给月兔！」","l")
+					CALL CHARA_TEXT(100,@"「那可要试试看了！」","l")
+				ENDIF
+			CASE 1
+				IF ABL:53:奉仕精神 > ABL:100:奉仕精神 && !RAND:2
+					IF K53_TSUN()
+						CALL CHARA_TEXT(53,@"「虽然有点烦，不过要这样弄。%CALLNAME:MASTER%更喜欢这样。」","l")
+					ELSE
+						CALL CHARA_TEXT(53,@"「%CALLNAME:MASTER%喜欢这样弄～」","l")
+					ENDIF
+					CALL CHARA_TEXT(100,@"「原来如此，原来如此！」","l")
+				ELSE
+					CALL CHARA_TEXT(53,@"「%CALLNAME:MASTER%，我这样弄你喜欢吗？」","l")
+					LOCAL = GETCOLOR()
+					CALL SET_KOJO_COLOR([[鈴仙二號]])
+					CALL HPH_PRINT,@"「Ah, I think %HE_SHE_CN(MASTER)% does...HPH」","L"
+					SETCOLOR LOCAL
+				ENDIF
+			CASE 2
+				IF ABL:53:奉仕精神 > ABL:100:奉仕精神 && !RAND:2
+					CALL CHARA_TEXT(100,@"「这些东西沾到手上了……肯定是不洁之物……」","l")
+					CALL CHARA_TEXT(53,@"「没事啦，没事啦～」","l")
+				ELSE
+					CALL CHARA_TEXT(100,@"「啊啊，好黏……」","l")
+					CALL CHARA_TEXT(53,@"「很黏吧？」","l")
+				ENDIF
+			CASE 3
+				IF ABL:53:奉仕精神 > ABL:100:奉仕精神 && !RAND:2
+					CALL CHARA_TEXT(53,@"「你越来越熟练了……」","l")
+					CALL CHARA_TEXT(100,@"「真的吗？」","l")
+				ELSE
+					CALL CHARA_TEXT(53,@"「我们越来越厉害了对吧，%CALLNAME:MASTER%？」","l")
+					CALL CHARA_TEXT(100,@"「我一定不会让你失望的！」","l")
+				ENDIF
+		ENDSELECT
+ENDSELECT
+WAIT
+RETURN 1
+
+;==================================================
+;9,ダブルフェラ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_9
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_9
+TFLAG:SKIPASSIKOJO = 1
+	;Block dialogue from the other participant.
+CALL K53_DOUBLE_BLOWJOB(MASTER_POSE(4,1,1))
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_9_2
+CALL K53_DOUBLE_BLOWJOB(MASTER_POSE(4,1,0))
+
+
+@K53_DOUBLE_BLOWJOB(ARG)
+CALL D_LINE
+IF ARG == 52
+	RESULT = 0
+	CALL K53_REISEN_DOUBLE_HANDJOB
+	SIF RESULT
+		RETURN 1
+ENDIF
+IF !RAND:2
+	LOCAL = 53
+	LOCALS = Tewi
+	LOCALS:1 = %CALLNAME:ARG%
+ELSE
+	LOCAL = ARG
+	LOCALS = %CALLNAME:ARG%
+	LOCALS:1 = Tewi
+ENDIF
+IF IS_MALE(MASTER) && !RAND:8
+	PRINTFORMDL %LOCALS%%SPLIT_G(@"含住你%TINKO(MASTER)%的顶端吸吮:把你的%TINKO(MASTER)%整根含进%HE_SHE_CN(LOCAL)%嘴里")%，同时%LOCALS:1%%SPLIT_G(@"吸吮:舔弄:轻搔")%着你的%FSYN_CN("蛋蛋")%……
+ELSE
+	PRINTFORMDL %SPLIT_G(@"%LOCALS%含着你%TINKO(MASTER)%的顶端吸吮，%LOCALS:1%则套弄着你的茎身:%LOCALS%和%LOCALS:1%一起在你%TINKO(MASTER)%的两侧又舔又吸:%LOCALS%和%LOCALS:1%一起把嘴凑上你的顶端吸吮，几乎像是在接吻:%LOCALS%和%LOCALS:1%轮流吞下你的%TINKO(MASTER)%:%LOCALS%把你的%TINKO(MASTER)%吞进%HE_SHE_CN(LOCAL)%的喉咙深处，%LOCALS:1%则在一侧%SPLIT_G(@"吸吮:舔吸")%:%LOCALS%和%LOCALS:1%一边抬头望着你的眼睛，一边一起吸吮着你的%TINKO(MASTER)%")%……
+ENDIF
+PRINTFORMDW
+IF LOCAL == 52
+	LOCALS:2 = %UNICODE(0x2665)%
+ELSEIF LOCAL == 62 || LOCAL == 72
+	LOCALS:2 = ♥
+ELSE
+	LOCALS:2 = %UNICODE(0x2764)%
+ENDIF
+LOCAL:3 = GETCOLOR()
+RESETCOLOR
+SIF FLAG:口上色
+	CALL SET_KOJO_COLOR(LOCAL)
+PRINTFORM 「
+LOCAL:2 = 0
+FOR LOCAL:2, 0, RAND:7
+	PRINTFORM %SPLIT_G(@"%FSYN_CN("嘴唇闷音")%:%RANDKISS_CN("吸")%")%...%SPLIT_G(@"%LOCALS:2%:")% 
+NEXT
+PRINTFORML %SPLIT_G(@"%FSYN_CN("嘴唇闷音")%:%RANDKISS_CN("吸")%")%...%LOCALS:2%」
+SETCOLOR LOCAL:3
+IF ARG == 52
+	IF CFLAG:53:K53C_REISEN_DOUBLE_BLOWJOB_EVENT > 4
+		PRINTFORMDL %SPLIT_G(@"她们不停地想把对方挤开:她们老是撞到一起:两人都使劲把鸡巴往自己这边拉，想独占它:%LOCALS:1%把%LOCALS%挤到一边，自己一口吞了下去:她们为谁能含到它争个不停")%。
+	ELSE
+		PRINTFORMDL %SPLIT_G(@"她们争着吸引你的注意:她们全身心投入:她们耐心地互相配合:她们争着讨你欢心:谁都不肯退让:她们做得一丝不苟:她们贪婪地吞噬着你的鸡巴:她们互相夸耀自己的技术:她们使尽浑身解数取悦你:她们满怀热情:她们拼命地吸吮")%，%SPLIT_G(@"都想压对方一头:都不想输给对方:都想让你认可她们的技术:都想让你呻吟出声:全心全意地做着:全力以赴:全程互相挑衅:绝不让对方占上风:一边还互相蹭着身子:越来越淫靡:彻底沉迷在比拼里")%。
+	ENDIF
+ENDIF
+
+;==================================================
+;10,ダブル素股
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_10
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_10
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_10_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_10_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW 
+		RETURN 1
+	;恋慕
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+;未記入
+;CALLFORM M_KOJO_EGG_MESSAGE_COM_K53_{SELECTCOM}_1
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_10_2
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW 
+		RETURN 1
+	;恋慕
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;11,ダブル乳交
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_11
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_11
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_11_1
+RETURN RESULT
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_11_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW 
+		RETURN 1
+	;恋慕
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+;未記入
+;CALLFORM M_KOJO_EGG_MESSAGE_COM_K53_{SELECTCOM}_1
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_11_2
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW 
+		RETURN 1
+	;恋慕
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;12,乳交フェラ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_12
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_12
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_12_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_12_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;13,交互挿入
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_13
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_13
+CALL K53_ALTERNATE_INSERTION(MASTER_POSE(6,1,1))
+RETURN RESULT
+
+@K53_ALTERNATE_INSERTION(ARG)
+CALL D_LINE
+SIF FLAG:70
+	RETURN 0
+SIF CFLAG:MASTER:イタズラ == 2
+	RETURN 0
+SIF TCVAR:强行
+	RETURN 0
+CALL K53_REMOVE_CONTRACEPTION()
+IF ARG == 52
+	RESULT = 0
+	CALL K53_REISEN_ALTERNATE_INSERTION
+	SIF RESULT
+		RETURN 1
+ENDIF
+IF !RAND:2
+	LOCAL = 53
+	LOCALS = Tewi
+	LOCAL:1 = ARG
+	LOCALS:1 = %CALLNAME:ARG%
+ELSE
+	LOCAL = ARG
+	LOCALS = %CALLNAME:ARG%
+	LOCAL:1 = 53
+	LOCALS:1 = Tewi
+ENDIF
+PRINTFORMDL 你%SPLIT_G(@"轮流在%LOCALS%和%LOCALS:1%体内抽插:把注意力分给%LOCALS%和%LOCALS:1%:先在%LOCALS%体内抽插几下，再换到%LOCALS:1%:把%LOCALS%和%LOCALS:1%的小穴并排摆好，然后一插而下:让%LOCALS%和%LOCALS:1%自己坐到你的%TINKO(MASTER)%上:把%TINKO(MASTER)%插进%LOCALS%和%LOCALS:1%体内")%，%SPLIT_G(@"品味着两人小穴在紧致与触感上的差别:%SPLIT_G(@"取悦:满足:干着")%她们两个:享受着她们快活的呻吟:根据她们调整着力度:让她们并排挨在一起:而她们呻吟着互相蹭着身子:在两人之间保持着稳定的节奏:力求让两人都同样舒服:维持着让人愉悦的节奏:把爱分给她们两个:任由她们的小穴按摩着你:在每一个里面都深深地探索:卖力得直喘粗气:牢牢地把她们按住:而她们扭动着腰肢互相磨蹭:而她们配合着你摆动腰肢")%……
+PRINTFORMDW
+IF TALENT:53:妊娠 && !RAND:12
+	PRINTFORMDL 帝把手覆在怀有身孕的肚子上，护着它……
+ELSEIF TALENT:ARG:妊娠 && !RAND:12
+	PRINTFORMDL %CALLNAME:ARG%把手覆在怀有身孕的肚子上，护着它……
+ENDIF
+IF LOCAL == 52
+	LOCALS:2 = %UNICODE(0x2665)%
+ELSEIF LOCAL == 62 || LOCAL == 72
+	LOCALS:2 = ♥
+ELSE
+	LOCALS:2 = %UNICODE(0x2764)%
+ENDIF
+LOCAL:2 = GETCOLOR()
+RESETCOLOR
+IF FLAG:口上色
+	CALL SET_KOJO_COLOR(LOCAL)
+ENDIF
+LOCAL:3 = 0
+PRINTFORM 「
+FOR LOCAL, 0, RAND:6
+	PRINTFORM %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%LOCALS:2%:")% 
+NEXT
+PRINTFORML %MOAN_CN("m",3,RAND(2,4))%...%LOCALS:2%」
+RESETCOLOR
+IF LOCAL:1 == 52
+	LOCALS:2 = %UNICODE(0x2665)%
+ELSEIF LOCAL:1 == 62 || LOCAL:1 == 72
+	LOCALS:2 = ♥
+ELSE
+	LOCALS:2 = %UNICODE(0x2764)%
+ENDIF
+IF FLAG:口上色
+	CALL SET_KOJO_COLOR(LOCAL:1)
+ENDIF
+LOCAL = 0
+PRINTFORM 「
+FOR LOCAL, 0, RAND:6
+	PRINTFORM %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%LOCALS:2%:")% 
+NEXT
+PRINTFORML %MOAN_CN("m",3,RAND(2,4))%...%LOCALS:2%」
+SETCOLOR LOCAL:2
+IF ARG == 52 && CFLAG:53:K53C_REISEN_DOUBLE_INSERTION_EVENT > 0
+	IF CFLAG:53:K53C_REISEN_DOUBLE_INSERTION_EVENT > 4 && TALENT:53:恋慕 && TALENT:53:恋人 && TALENT:52:恋慕 && TALENT:52:恋人 && !RAND:6
+		PRINTFORMDW %SPLIT_G(@"你享用她们的时候，两只兔子深深吻在一起:帝吻着铃仙的胸部和锁骨，铃仙则抚摸着帝的头发和耳朵:铃仙把帝搂在胸前，帝则吮着她的乳头:铃仙和帝互相蹭着身子，乳头贴在一起磨蹭:铃仙张开双臂抱住帝，在她的头顶印下一吻:铃仙玩弄着帝的尾巴，帝则吮着她的乳头:她们互相依偎，浑身上下紧紧相贴")%。
+	ELSE
+		PRINTFORMD 帝%SPLIT_G(@"抚摸着铃仙的胸部:吮着铃仙的乳头:捏着铃仙的乳头:舔着铃仙的乳头:在你插着她的时候揉着铃仙的阴蒂:一边吸着她的乳头一边抚弄她的臀部")%，而铃仙
+		IF CFLAG:53:K53C_REISEN_DOUBLE_INSERTION_EVENT > 4
+			PRINTFORMDL %SPLIT_G(@"揉着帝的胸部:抚摸着帝的尾巴:抚摸着帝的头发:快活地呻吟着:揉着帝的屁股:把帝搂得更紧:毫不掩饰地笑着")%。
+		ELSE
+			PRINTFORMDL %SPLIT_G(@"不自在地扭着身子:把通红的脸藏在手后面:抗议地叫出声:闭上眼睛摇着头:有气无力地想把她推开:含着眼泪抱怨着")%。
+		ENDIF
+	ENDIF
+ENDIF
+
+;==================================================
+;14,Ｓ状結腸責め
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_14
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_14
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_14_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_14_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;15,膣裏責め
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_15
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_15
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_15_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_15_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	IF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+		CALL K53_2_AUTO_PVOICE
+		WAIT
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;17,乳首同時吸い
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_17
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_17
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_17_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_17_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 1
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;時姦中
+	IF FLAG:70
+		PRINTFORMW 
+		RETURN 1
+	;恋慕
+	ELSEIF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+;未記入
+;CALLFORM M_KOJO_EGG_MESSAGE_COM_K53_{SELECTCOM}_1
+RETURN 1
+
+;==================================================
+;19,授乳プレイ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_SCOM_K53_19
+RETURN 0
+
+@M_KOJO_EGG_MESSAGE_SCOM_K53_19
+CALL M_KOJO_EGG_MESSAGE_SCOM_K53_19_1
+RETURN 1
+@M_KOJO_EGG_MESSAGE_SCOM_K53_19_1
+;-------------------------------------------------
+;記入チェック（=0, 非表示、1, 表示）
+LOCAL = 0
+;-------------------------------------------------
+IF LOCAL
+	;-------------------------------------------------
+	;小分岐
+	;-------------------------------------------------
+	;初めて
+	;記入チェック
+	LOCAL:1 = 0
+	;-------------------------------------------------
+	IF LOCAL:1 && FIRSTTIME(TFLAG:50 + 500)
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+	;基本セット
+	;恋慕
+	IF TALENT:恋慕
+		PRINTFORMW 
+		RETURN 1
+	;屈服3
+	ELSEIF MARK:不埒刻印 == 3
+		PRINTFORMW 
+		RETURN 1
+	;それ以外
+	ELSE
+		PRINTFORMW 
+		RETURN 1
+	ENDIF
+ENDIF
+;未記入
+;CALLFORM M_KOJO_EGG_MESSAGE_COM_K53_{SELECTCOM}_1
+RETURN 1

@@ -1,0 +1,352 @@
+﻿;更新日期：2025年7月18日
+;Stuff that isn't quite a special event, but doesn't fit anywhere else.
+
+@K53_REMOVE_CONTRACEPTION
+	;After having had at least one child, Tewi will refuse all forms of contraception.
+IF CFLAG:53:儿童人数 > 0 && !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行 && EXISTVAR("nChildrenPresent")
+	IF CFLAG:53:出産経過日 < CHILD_就学 || (CFLAG:53:妊娠経過日数 <= 30 && TALENT:53:妊娠) || (CFLAG:53:妊娠経過日数 > 70 && TALENT:53:妊娠)
+		IF !VAR_OR_DEFAULT("FLAG:STABLEBYPASS") && !(TALENT:HYPERFERTILE)
+			RETURN 0
+		ENDIF
+	ENDIF
+	LOCAL = 0
+	IF TEQUIP:MASTER:避孕套
+		PRINTFORML 「%SPLIT_G(@"不要！:免谈！:我们才不干那个！:给我！:直接来吧！:我想要\@ PREGNANCY_MULTIPLES(53) ? 好多宝宝 # 一个宝宝 \@！:我讨厌那玩意儿！:驳回！:否决！:你干什么呢？！")%」
+		PRINTFORMDL %SPLIT_G(@"你还没来得及戴上:你还没反应过来:你正要戴上时:以迅雷不及掩耳之势")%，帝%SPLIT_G(@"一把把避孕套从你手里抢走:偷走了避孕套:把避孕套从你的鸡巴上扯了下来:一把把避孕套从你手里夺走")%，然后%SPLIT_G(@"随手一丢:把它扔掉:把它丢到一边:用牙把它撕烂:往肩后一抛:远远甩开:扔得老远")%。
+		PRINTFORML 「%SPLIT_G(@"我们才不需要那种东西%UNICODE(0x2764)%:你用不上那个%UNICODE(0x2764)%:把那玩意儿忘了吧%UNICODE(0x2764)%:何必让它更不舒服呢？%UNICODE(0x2764)%:直接插进来就行%UNICODE(0x2764)%:那种东西对你来说肯定也不舒服吧？%UNICODE(0x2764)%:别这样嘛，为什么呀？%UNICODE(0x2764)%")%」
+		TEQUIP:MASTER:避孕套 = 0
+		LOCAL = 1
+	ENDIF
+	IF TCVAR:53:口服避孕薬
+		PRINTFORMDL 帝%SPLIT_G(@"把头扭到一边:侧过脸去:把头歪向一旁:猛地把头别开")%，%SPLIT_G(@"吐出了什么东西:从嘴里吐出了什么东西:把什么东西划出一道弧线吐了出来")%……
+		PRINTFORMDL 那%SPLIT_G(@"看着像:似乎是:怎么看都是:很像:看着应该是")%避孕药。%SPLIT_G(@"你一发现，她就朝你咧嘴笑:她眼里闪着恶作剧的光:她吐着舌头，一脸坏笑:她扭着身子，得意地朝你笑")%。
+		TCVAR:53:口服避孕薬 = 0
+		LOCAL = 1
+	ENDIF
+ENDIF
+RETURN LOCAL
+
+@K53_3P(ARG)
+	;Threesome initiation lines, to be called in other dialogues.
+	;Return 1 to override the target dialogue with the 3P variant from here.
+SIF CFLAG:53:口上セレクタ != 0
+	RETURN 0
+IF IS_HERE([[帝]], [[鈴仙]], [[輝夜]], [[永琳]]) ;eientei gang
+	CFLAG:53:K53C_REISEN_GROUP_SEX ++
+	CALL M_KOJO_EGG_DIARYSETTING_K53(51)
+	SELECTCASE RAND:5
+		CASE 0
+			CALL CHARA_TEXT(52,@"「咦惹……你是想让全家一起来吗？」","w")
+			CALL CHARA_TEXT(53,@"「这可是个事关家里的大事哦！」","w")
+			CALL CHARA_TEXT(72,@"「请不要说得好像这样子很不适宜」","w")
+			CALL CHARA_TEXT(52,@"「我、我觉得这就很不适宜……」","w")
+			CALL CHARA_TEXT(62,@"「别说了，咱做就是了，好不？」","w")
+		CASE 1
+			CALL CHARA_TEXT(62,@"「各位啊，加油哦！」","w")
+			CALL CHARA_TEXT(53,@"「就是说啊，大家都一起努力吧！」","w")
+			CALL CHARA_TEXT(72,@"「开心最重要哦」","w")
+			CALL CHARA_TEXT(52,@"「这到底是开啪还是办运动会啊？」","w")
+		CASE 2
+			CALL CHARA_TEXT(72,@"「谁先来呢？还是说，你直接一次就来满足我们所有人？」","w")
+			CALL CHARA_TEXT(53,@"「那你可得长好几只手了，嘿嘿」","w")
+			CALL CHARA_TEXT(62,@"「永琳，你能让%HE_SHE_CN(MASTER)%多长些手出来吗？」","w")
+			PRINTFORMDW 永琳端起下巴思索起来
+			CALL CHARA_TEXT(72,@"「……嗯……」","w")
+			CALL CHARA_TEXT(52,@"「她居然真的有在考虑……」","w")
+			CALL CHARA_TEXT(53,@"「好——啦！快点来做吧！」","w")
+		CASE 3
+			CALL CHARA_TEXT(53,@"「好啦，各位！一起来一次井然有序、积极向上的的群交吧！」","w")
+			CALL CHARA_TEXT(52,@"「别毁气氛了，帝」","w")
+			CALL CHARA_TEXT(72,@"「这倒是提醒我了。你们有好好洗干净身体吗？」","w")
+			CALL CHARA_TEXT(52,@"「师匠，也请你别……」","w")
+			IF IS_HERE([[妹紅]])
+				CALL CHARA_TEXT(61,@"「呃，我感觉我身上还有点灰，抱歉咯」","w")
+			ENDIF
+			CALL CHARA_TEXT(62,@"「我还没有做拉伸……咱们要不要先停一会？」","w")
+			CALL CHARA_TEXT(53,@"「顺便一提，要是有谁需要能量饮料或者媚药的话，我这里有卖！」","w")
+			CALL CHARA_TEXT(52,@"「啊啊啊，@ITALIC@你们都给我闭上嘴直接开干吧！@」","strw")
+			PRINTFORMDW 铃仙双眼发红，然后大家都不说话了。她们面朝向你，开始抓起你……
+		CASE 4
+			CALL CHARA_TEXT(52,@"「那么，我们都要来么？」","w")
+			CALL CHARA_TEXT(72,@"「当然呢，可别让%CALLNAME:MASTER%失望哦，优昙华」","w")
+			IF TALENT:62:恋人 || (TALENT:62:迷信 && TALENT:MASTER:追加種族 == 4)
+				CALL CHARA_TEXT(62,@"「这么多人一起，真让人兴奋呢，是吧？」","w")
+			ELSE
+				CALL CHARA_TEXT(62,@"「这儿感觉挺挤的呢，不是吗？」","w")
+			ENDIF
+			IF IS_HERE([[妹紅]])
+				CALL CHARA_TEXT(61,@"「起开，辉夜！我要让%HE_SHE_CN(MASTER)%出来第一发！」","w")
+			ENDIF
+			CALL CHARA_TEXT(53,@"「%CALLNAME:MASTER%，好好疼我们吧——！」","w")
+	ENDSELECT
+	RETURN 1
+ELSEIF IS_HERE([[帝]], [[鈴仙]]) ;Reisen only
+	CFLAG:53:K53C_REISEN_GROUP_SEX ++
+	CALL K53_REISEN_RAW_CONVINCE
+	IF RESULT
+		RETURN 1
+	ELSE
+		SELECTCASE RAND:9
+			CASE 0
+				CALL CHARA_TEXT(53,@"「好吧！这方面的话我不会输给铃仙的！」","w")
+				CALL CHARA_TEXT(52,@"「我、我们很快就会见分晓的……」","w")
+			CASE 1
+				CALL CHARA_TEXT(53,@"「照顾好我哦，铃仙——！」","w")
+				CALL CHARA_TEXT(52,@"「为什么你看起来那么高兴啊？」","w")
+			CASE 2
+				CALL CHARA_TEXT(53,@"「铃仙啊，一起和%CALLNAME:MASTER%去吧！」","w")
+				CALL CHARA_TEXT(52,@"「别、别贴着我……」","w")
+			CASE 3
+				CALL CHARA_TEXT(53,@"「加油哦，铃仙～！我会一直看着你的，所以不要放弃啊！」","w")
+				CALL CHARA_TEXT(52,@"「那、那么说可不好！」","w")
+			CASE 4
+				IF CFLAG:53:儿童人数 > 0 && HAS_PENIS(MASTER) && !TALENT:53:妊娠 && !TALENT:52:妊娠
+					CALL CHARA_TEXT(53,@"「铃仙啊，今天我们就一起做爱吧！」","w")
+					CALL CHARA_TEXT(52,@"「别、别说那种话啊……」","w")
+					CALL CHARA_TEXT(53,@"「我们的孩子都会是双胞胎的！%UNICODE(0x2764)%」","w")
+					CALL CHARA_TEXT(52,@"「才不是那么回事吧！」","w")
+				ELSEIF HAS_PENIS(MASTER) && !TALENT:53:妊娠 && !TALENT:52:妊娠
+					CALL CHARA_TEXT(53,@"「诶嘿，铃仙啊，要是我们都一起怀孕了会怎么样呢？」","w")
+					CALL CHARA_TEXT(52,@"「别、别说那种话啊……」","w")
+				ELSEIF HAS_PENIS(MASTER) && TALENT:53:妊娠 && TALENT:52:妊娠
+					CALL CHARA_TEXT(53,@"「%CALLNAME:MASTER%啊，我们都已经怀孕了哦！你是想再要几个嘛？%UNICODE(0x2764)%」","w")
+					CALL CHARA_TEXT(52,@"「帝，不是这样的哦……」","w")
+					CALL CHARA_TEXT(53,@"「是啊是啊，要是我们都有了双胞胎，那就是四胞胎了！」","w")
+					CALL CHARA_TEXT(52,@"「问题不是那个啊！而且那样说也不对！」","w")
+				ELSEIF HAS_PENIS(MASTER) && !THINKS_IS_VIRGIN(53) && THINKS_IS_VIRGIN(52)
+					CALL CHARA_TEXT(53,@"「%CALLNAME:MASTER%，铃仙的处女还在呢，你知道要怎么做吧？」","w")
+					CALL CHARA_TEXT(52,@"「等、等等啊，别就这样随便决定了！」","w")
+				ELSEIF HAS_PENIS(MASTER) && THINKS_IS_VIRGIN(53) && !THINKS_IS_VIRGIN(52)
+					CALL CHARA_TEXT(52,@"「好好想想吧，帝，你不还是个处女么？」","w")
+					CALL CHARA_TEXT(53,@"「咦惹……铃仙的眼神好吓人啊」","w")
+					CALL CHARA_TEXT(52,@"「我只是在想啊，能看到现在这样温顺的帝还挺好的……不过也就这一次了」","w")
+					PRINTFORMDW 铃仙微微一笑……
+				ELSE
+					CALL CHARA_TEXT(53,@"「和铃仙做爱吧！和她做吧！」","w")
+					CALL CHARA_TEXT(52,@"「呃，%K53_REISEN_MASTERNAME()%难道不才是重点么……？」","w")
+					CALL CHARA_TEXT(53,@"「%CALLNAME:MASTER%和铃仙一起做爱吧！」","w")
+				ENDIF
+			CASE 5
+				CALL CHARA_TEXT(52,@"「帝啊，你觉得你会赢是么？你应该知道我和%CALLNAME:MASTER%的相性更好吧」","w")
+				CALL CHARA_TEXT(53,@"「哦——嚯！铃仙今天感觉不错嘛！好啊，我就接受你的挑战了！」","w")
+			CASE 6
+				CALL CHARA_TEXT(52,@"「我这次一定会比你更好的，帝！」","w")
+				CALL CHARA_TEXT(53,@"「偷袭！」","w")
+				IF !RAND:2
+					PRINTFORMDW 帝突然伸手摸向铃仙胯下，用力安抚起来
+					CALL CHARA_TEXT(52,@"「噫呀——！」","w")
+					CALL DIALOGUE_SEX(53,52,1,-1,-1)
+				ELSE
+					PRINTFORMDW 帝突然冲到铃仙身后然后开始揉她的胸
+					CALL CHARA_TEXT(52,@"「呜呀——！」","w")
+					CALL DIALOGUE_SEX(53,52,1,3,-1)
+				ENDIF
+				PALAM:62:欲情 += 1000
+				CALL CHARA_TEXT(53,@"「啊，真是效果拔群呢！」","w")
+				CALL CHARA_TEXT(52,@"「哎哟，你干嘛……！」","w")
+				PRINTFORMDW 铃仙想摆出防御姿态，可是身体早已动弹不得
+				CALL CHARA_TEXT(52,@"「现在，%CALLNAME:MASTER%啊！干掉她吧！」","w")
+			CASE 7
+				CALL CHARA_TEXT(52,@"「请对我温柔一点……」","w")
+				CALL CHARA_TEXT(53,@"「那其实说她想要你猛烈些哦」","w")
+				CALL CHARA_TEXT(52,@"「闭、闭嘴！」","w")
+			CASE 8
+				CALL CHARA_TEXT(53,@"「好吧，那就来做吧！我会让你们看看谁才是第一哦！」","w")
+				CALL CHARA_TEXT(52,@"「真勇……好-好吧，我也不会输的！」","w")
+		ENDSELECT
+	ENDIF
+	RETURN 1
+ENDIF
+
+@K53_PENETRATION(Position,Continued)
+#DIM DYNAMIC Position
+#DIM DYNAMIC Continued
+CALL D_LINE
+SIF !FLAG:70 && CFLAG:MASTER:イタズラ != 2 && !TCVAR:强行
+	CALL K53_REMOVE_CONTRACEPTION()
+IF FLAG:70
+	PRINTFORMDL 你把%TINKO(MASTER)%狠狠顶进帝的%K53_2_MANKO()%，享受着她僵硬的紧致……
+	PRINTFORMDW
+	RETURN 1
+ENDIF
+IF CFLAG:MASTER:イタズラ == 2
+	PRINTFORMDL 你把%TINKO(MASTER)%在帝的%K53_2_MANKO()%里来回抽插……
+	PRINTFORMDW
+	RETURN 1
+ENDIF
+IF TCVAR:强行
+	PRINTFORMDL 你无视帝恐惧的哭喊，把%TINKO(MASTER)%狠狠顶进她的%K53_2_MANKO()%……
+	PRINTFORMDW
+	RETURN 1
+ENDIF
+IF THINKS_IS_VIRGIN(53)
+	CALL K53_VIRGINITY_LOSS(0)
+	RETURN 1
+ENDIF
+IF GET_TARGETNUM() == 1 && IS_ERECT(MASTER) > 1
+	RESULT = 0
+	CALL K53_PENETRATION_EVENT(0)
+	IF RESULT
+		RETURN 1
+	ENDIF
+ENDIF
+IF TEQUIP:0 & 2 && !Continued && GROUPMATCH(Position,2,3,4)
+	PRINTFORMD %SPLIT_G(@"帝把%SHOW_BOTTOM(TARGET,2)%拨到一边，然后:帝把%SHOW_BOTTOM(TARGET,2)%拨开:帝把%SHOW_BOTTOM(TARGET,2)%拨到一旁")%
+ELSEIF TEQUIP:0 & 2 && !Continued
+	PRINTFORMD %SPLIT_G(@"你把她的%SHOW_BOTTOM(TARGET,2)%拨到一边，然后:你把她的%SHOW_BOTTOM(TARGET,2)%拨开:你把她的%SHOW_BOTTOM(TARGET,2)%拨到一旁")%
+ELSE
+	PRINTFORMD 帝
+ENDIF
+SELECTCASE Position
+	CASE 0
+			;Missionary.
+		PRINTFORMDL %SPLIT_G(@"抓住帝的双腿，把%TINKO(MASTER)%狠狠顶进她的%K53_2_MANKO()%:在帝身上狠狠抽插，感受着她%K53_2_MANKO()%紧紧绞住你肉棒的压迫感:硬是把%TINKO(MASTER)%在帝那钳子般的小穴里抽插:抓住帝的双腿，猛干她的%K53_2_MANKO()%:顶进帝的%K53_2_MANKO()%，忍受着她娇小身躯带来的压迫:把%TINKO(MASTER)%滑进帝的%K53_2_MANKO()%，让你们的腰贴在一起:抓着她的大腿，在她的%K53_2_MANKO()%里来回抽插:抓住帝的大腿，狠狠顶进她的%K53_2_MANKO()%:用%TINKO(MASTER)%插进帝的%K53_2_MANKO()%，双手抓住她的大腿:抓着帝的小腿，在她的%K53_2_MANKO()%里猛插:帝仰面躺着时，你把%TINKO(MASTER)%送进她的%K53_2_MANKO()%:让帝仰面躺下，把%TINKO(MASTER)%狠狠塞进她的%K53_2_MANKO()%:让帝仰面躺下，把%TINKO(MASTER)%猛地捅进她的%K53_2_MANKO()%")%……
+	CASE 1
+			;Doggy style.
+		PRINTFORMDL %SPLIT_G(@"抓住帝的屁股，从后面把%TINKO(MASTER)%狠狠顶进她的%K53_2_MANKO()%:从后面狠狠抽插帝，感受着她%K53_2_MANKO()%紧紧绞住你肉棒的压迫感:硬是把%TINKO(MASTER)%在帝那钳子般的小穴里抽插:抓住帝的双腿，猛干她的%K53_2_MANKO()%:从后面顶进帝的%K53_2_MANKO()%，忍受着她娇小身躯带来的压迫:把%TINKO(MASTER)%滑进帝的%K53_2_MANKO()%，让你们的腰贴在一起:抓着她的腰，在她的%K53_2_MANKO()%里来回抽插:抓住帝的屁股，狠狠顶进她的%K53_2_MANKO()%:用%TINKO(MASTER)%插进帝的%K53_2_MANKO()%，双手抓住她的腰:抓着帝的臀肉，在她的%K53_2_MANKO()%里猛插:帝四肢着地蹲着时，你把%TINKO(MASTER)%送进她的%K53_2_MANKO()%:让帝弯下腰，从后面把%TINKO(MASTER)%狠狠塞进她的%K53_2_MANKO()%:让帝弯下腰，从后面把%TINKO(MASTER)%猛地捅进她的%K53_2_MANKO()%")%……
+	CASE 2,3,4
+			;Cowgirl, Lotus, Reverse Lotus.
+		PRINTFORMDL %SPLIT_G(@"坐到%TINKO(MASTER)%上，开始上下起伏:\@ Position == 2 ? 在你的%TINKO(MASTER)%上 # 在你怀里 \@一蹦一蹦:你\@ Position == 2 ? 躺在下面 # 端坐着 \@时，她骑着你的肉棒:在%TINKO(MASTER)%上抬起又落下:在%TINKO(MASTER)%上一颠一颠，耳朵也跟着上下甩动:在%TINKO(MASTER)%上上下滑动，大声呻吟着:一上一下地颠着，把自己戳在你的%TINKO(MASTER)%上:像兔子一样在你的%TINKO(MASTER)%上一蹦一蹦:你\@ Position == 2 ? 向上顶着她 # 托着她上下 \@时，她骑着你的%TINKO(MASTER)%:坐在你的%TINKO(MASTER)%上，任由你\@ Position == 2 ? 挺腰 # 用手 \@把她抛上抛下")%……
+	CASE 5
+			;G Spot Tease.
+		PRINTFORMDL 你%SPLIT_G(@"用%TINKO(MASTER)%顶撞着帝%K53_2_MANKO()%的上壁:用%TINKO(MASTER)%敲打着帝%K53_2_MANKO()%的上壁:顶着帝的敏感点，让她感官彻底沦陷:猛插帝%K53_2_MANKO()%里的G点，让她被快感淹没:用%TINKO(MASTER)%逗弄着帝%K53_2_MANKO()%的上壁")%……
+	CASE 6
+			;Cervix Tease.
+		PRINTFORMDL 你%SPLIT_G(@"把%TINKO(MASTER)%尽根没入帝的%K53_2_MANKO()%:一插到底，整根塞进帝的%K53_2_MANKO()%:强忍着巨大的压迫感，把%TINKO(MASTER)%穿过帝的缝隙直达尽头:整根顶进帝的%K53_2_MANKO()%，敲响了子宫的门:一插到底，用%TINKO(MASTER)%的顶端抵住帝的子宫口")%……
+ENDSELECT
+SELECTCASE TALENT:MASTER:形状
+	CASE 4
+		PRINTFORMDL %SPLIT_G(@"你的肉棒泛起耀眼的光:你们交合之处，你的肉棒亮得刺眼:每次抽出，你的肉棒都在两人之间闪闪发亮，照亮了她的身体和脸:你的肉棒充满生机地发着光，插进她的体内")%……
+	CASE 5,10
+		IF TALENT:MASTER:形状 == 5 || ((TALENT:MASTER:形状 == 6 || TALENT:MASTER:形状 == 10) && EXP:53:Ｖ経験 < 60)
+			PRINTFORMDL %SPLIT_G(@"插进去时，她露出痛苦的表情:她皱着脸，一副难受的样子:你的肉棒蹂躏着她，她眼里泛起了泪光:你顶进去时，她痛得哭了出来:她的身体痛得发抖:被你的肉棒弄得又痛又怕，她浑身颤抖")%……
+		ENDIF
+ENDSELECT
+PRINTFORMDW
+IF PALAM:53:潤滑 < 1000
+	PRINTFORMDL 她干涩的肉壁磨得你的肉棒生疼……
+ELSEIF TALENT:53:淫壺 && !RAND:6
+	PRINTFORMDL %SPLIT_G(@"她把小穴往你的肉棒上狠狠坐下去，把它吸得更深:她的小穴像是把你吸了进去，越陷越深:她的小穴紧紧缠着你的肉棒，把它往里吸:她的小穴贪婪地吞咽着你的肉棒，吞得更深:想拔出来都费劲，她的小穴像是有意识地把你往回拽:她的小穴死死缠住你的肉棒，不肯放它出来")%。
+ELSEIF !RAND:6
+	PRINTFORMDL %SPLIT_G(@"她的小穴一阵痉挛，死死绞住你的肉棒:你那根被她紧窄的甬道勒得透不过气:她的阴道肌肉紧紧箍住你的肉棒:那份紧致几乎让人难以忍受:你的肉棒像是被她窄小的小穴挤压着:你的肉棒很快就滑了进去，却被里面惊人的压迫力迎面撞上:感觉你的肉棒在她体内被死死绞住:她的小穴像机器一样夹住你的肉棒:你的肉棒被她狭窄内壁的压力拧绞着")%。
+ENDIF
+PRINTFORM 「
+LOCAL = 0
+FOR LOCAL, 0, RAND:6
+	PRINTFORM %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%UNICODE(0x2764)%:")% 
+NEXT
+PRINTFORML %MOAN_CN("m",3,RAND(2,4))%...%UNICODE(0x2764)%」
+IF IN_HEAT()
+	PRINTFORMDL %SPLIT_G(@"你能感受到她下半身传来的灼热……:她几乎像发烧一般，在情热中磨蹭着双腿。:你能感受到她炽烈的情欲……:她的呼吸沉重而炽热，带着几分焦渴……:她的肌肤摸起来滚烫，浑身布满细汗……:她像被催眠了一般，在情欲的恍惚中紧紧夹住你的肉棒……:她的呼吸越来越沉重……:她在迷乱中呻吟着、喃喃着……:她的私密处传来强烈的热意，呼吸里浸透了情欲的色彩……:她焦渴地扭动着腰肢……")%
+ENDIF
+IF TCVAR:53:泥酔 == 1
+	PRINTFORMDL %SPLIT_G(@"她醉醺醺地朝你傻笑……:你闻到了她呼吸里的酒气……:她浑身酒气……:空气里弥漫着酒精的味道……:她脸上挂着大大的傻笑……:她的身体前后摇晃……:她笑得停不下来……")%
+ENDIF
+IF TALENT:恋慕 && TALENT:恋人 && !RAND:6
+	PRINTFORML 「%MOAN_CN("m",3,3)%……%SPLIT_G(@"我爱你:爱你:我好爱你:你太厉害了:我想要你:你太棒了:继续")%……%UNICODE(0x2764)%」
+ELSEIF (TALENT:愛欲 || CFLAG:53:K53C_RAPE_ASSISTANT || IN_HEAT()) && !RAND:6
+	PRINTFORML 「%MOAN_CN("m",3,3)%……%SPLIT_G(@"再用力点:再来:再多给我:再狠一点:好厉害:我想要:我想要你的肉棒:继续")%……%UNICODE(0x2764)%」
+ENDIF
+IF TALENT:53:胸圍 > -1 && !TEQUIP:53:1
+	PRINTFORMDL %SPLIT_G(@"她的胸部上下晃动:她的胸部猛地弹起:她的胸部颤个不停:她的胸部摇摇晃晃:她的胸部剧烈起伏")%，%SPLIT_G(@"你顶撞着她的身体:你推动着她的身体:她的身体随之晃动:你摇晃着她的身体:你顶进她的体内:你撞得她身体一颤")%。
+ENDIF
+IF HAS_PENIS(53) && !TEQUIP:53:0
+	PRINTFORMDL %SPLIT_G(@"她的肉棒上下晃动:她的肉棒猛地弹起:她的肉棒颤个不停:她的肉棒摇摇晃晃:她的肉棒甩来甩去")%，%SPLIT_G(@"你顶撞着她的身体:你推动着她的身体:她的身体随之晃动:你摇晃着她的身体:你顶进她的体内:你撞得她身体一颤")%。
+ENDIF
+IF OUTROOF(CFLAG:MASTER:現在位置) && !RAND:6
+	PRINTFORML 「%MOAN_CN("m",3,3)%……%SPLIT_G(@"要是被人看见怎么办？:在外面随时都可能被看到……:要是有人在看着呢……？:你觉得我们被人看到了吗？:在外面做这种事……真刺激啊……:会有人看到的……:像野兽一样在外面交配%UNICODE(0x2764)%:会被人看见的……:我们要被抓到了……:别让我叫得那么大声，会被人听见的:会有人听到我的——")%%UNICODE(0x2764)%」
+ENDIF
+IF !TALENT:53:妊娠願望 && CFLAG:53:儿童人数 > 0 && !TEQUIP:MASTER:避孕套 && !TCVAR:53:口服避孕薬 && !RAND:6
+	PRINTFORML 「%SPLIT_G(@"你要再往我肚子里种一个宝宝对吧？:全都射在我里面%UNICODE(0x2764)% 让我怀孕:怀孕吧，怀孕吧，怀孕吧……:这次我一定会怀上的……我要再生一个宝宝:把你的精液全都给我，%CALLNAME:MASTER%:好舒服——～……这次一定行:让我怀孕%UNICODE(0x2764)% 来吧:上啊，%CALLNAME:MASTER%！让我怀上！我知道你行的！:给我个宝宝！给我个宝宝！:想想宝宝的事……蹦蹦跳跳的小兔宝宝……:让我怀孕！不，是双份的怀孕！给我\@ PREGNANCY_MULTIPLES(53) ? 一支足球队 # 三胞胎 \@！:这次你可一定要让我怀上啊，%CALLNAME:MASTER%～:把我配种吧%UNICODE(0x2764)% 用你的奶灌满我%UNICODE(0x2764)% 让我怀孕:我们下一个\@ PREGNANCY_MULTIPLES(53) + 1 || TALENT:53:HYPERFERTILE ? 孩子们 # 孩子 \@该起什么名字好？边做边想吧:全都射出来！来吧，快！")%%UNICODE(0x2764)%」
+ENDIF
+IF NOWEX:Ｃ絶頂 || NOWEX:Ｖ絶頂 || NOWEX:Ａ絶頂 || NOWEX:Ｂ絶頂 || NOWEX:Ｍ絶頂
+	PRINTFORMDL %SPLIT_G(@"她的小穴开始高潮，死死绞住你的肉棒:临近高潮时，她夹起双腿把你的肉棒紧紧夹住:临近绝顶，她紧紧攥住你的手腕:她快活得高声叫喊，整个身子都缩成一团:临近高潮时，她娇小的身躯剧烈颤抖:她开始因快感而颤抖，失去了对身体的控制:她失去了理智，头前后摇摆，眼神涣散:她整个人被快感定住了:她捂着脸，哭喊得更加大声:她快活得叫出声来，身子前后晃动:她被快感淹没，发出幸福的叫喊:临近高潮时，她的眼神开始涣散:她浑身是汗，叫得更大声了:她攥紧拳头，在快感的洪流中高声哭喊")%。
+	IF TALENT:恋慕 && TALENT:恋人 && !RAND:6
+		PRINTFORML 「%SPLIT_G(@"我爱你！我爱你！我爱你！:爱你———:嗯嗯嗯我爱你我爱你我爱你———！")%%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%」
+	ELSEIF IS_HERE(52) && !RAND:2
+		LOCALS = Reisen
+		$COMING_3P
+		PRINTFORML 「%SPLIT_G(@"我要去了……%LOCALS%，看着我——！:%CALLNAME:MASTER%……%LOCALS%，我快要去了——！:你要让我去了……%LOCALS%，%CALLNAME:MASTER%要让我去了——！:我要去了……！%LOCALS%，别看……不，看着我！:%LOCALS%，%HE_SHE_CN(MASTER)%的肉棒要让我去了——！:好舒服……%LOCALS%，好舒服……！:%LOCALS%，%HE_SHE_CN(MASTER)%要让我去了……！:先别让我去！先让%LOCALS%去——！%MOAN_CN("h",3,4)%——！")%%UNICODE(0x2764)%%UNICODE(0x2764)%%SPLIT_G(@"%UNICODE(0x2764)%:")%」
+	ELSEIF IS_HERE(62) && !RAND:2
+		LOCALS = Master
+		GOTO COMING_3P
+	ELSEIF IS_HERE(72) && !RAND:2
+		LOCALS = Kaguya-sama
+		GOTO COMING_3P
+	ELSEIF (TALENT:愛欲 || CFLAG:53:K53C_RAPE_ASSISTANT || IN_HEAT()) && !RAND:12
+		PRINTFORML 「%SPLIT_G(@"好！好！好！:好厉害！好厉害！太棒了！舒服死——了！:我要飞——了！:我要去了！我要去了！:让我去吧！我马上就要去了！:不要——，我还不能去！再忍一下！")%%UNICODE(0x2764)%%UNICODE(0x2764)%」
+	ELSEIF !RAND:3
+		CALL K53_2_AUTO_PVOICE
+	ENDIF
+	PRINTFORML 「%SPLIT_G(@"%MOAN_CN("h",3,RAND(2,4))%ーーー%UNICODE(0x2764)%:%MOAN_CN("h",3,RAND(3,5))%ーーー%UNICODE(0x2764)%%UNICODE(0x2764)%")%」
+ELSE
+	PRINTFORMDL %SPLIT_G(@"她扭动着腰肢，把你的肉棒套得更狠:她整个身子上下起伏，简直像要在你的肉棒上蹦跳:她沉溺在快感中，紧紧握住你的手:她一边扭动腰肢，一边把手覆在你的手上:她微微并拢双腿，让压迫感更强:她闭上眼睛，沉浸在快感里:你猛干她的时候，她盯着你的眼睛笑了:她毫不掩饰地咧嘴笑，把心情都写在脸上:她一边配合着你的动作扭动腰肢，一边高声叫喊:她让自己的腰肢配合着你的抽插:她发出一声尖细的快感叫声:每被顶一下，她浑身就颤抖一下，只能用手撑住自己:她的胸膛剧烈起伏，努力控制着自己:她满心幸福，大笑出声:她配合着你扭动腰肢，一边呻吟一边咯咯笑:她配合着你扭动腰肢，一边痛得皱起脸:她不安地扭动着，努力适应你那根:她仰面躺下，用双臂遮住脸:她仰面躺下，已经撑不起身子")%。
+	IF !RAND:3
+		CALL K53_2_AUTO_PVOICE
+	ENDIF
+	IF TALENT:53:妊娠 && !RAND:12
+		PRINTFORMDL 她把手覆在怀有身孕的肚子上，护着它……
+	ENDIF
+	PRINTFORM 「
+	LOCAL = 0
+	FOR LOCAL, 0, RAND:6
+		PRINTFORM %MOAN_CN("m",3,RAND(2,4))%...%SPLIT_G(@"%UNICODE(0x2764)%:")% 
+	NEXT
+	PRINTFORML %MOAN_CN("m",3,RAND(2,4))%...%UNICODE(0x2764)%」
+ENDIF
+WAIT
+RETURN 1
+
+@K53_REISEN_WINGMAN_GREETING(CallMethod)
+	;Tewi plays a trick to make Reisen like the player more.
+	;Occurs once a day when one of the three characters enters an area with the other two present.
+	;CallMethod -
+		;0: The player enters an area with Tewi and Reisen present.
+		;1: One of the two characters enters an area with the player and the other character present.
+#DIM DYNAMIC CallMethod
+SIF CFLAG:53:口上セレクタ != 0
+		;Tewi's dialogue must be this one.
+	GOTO FAIL
+SIF !IS_HERE(52) || !IS_HERE(53)
+		;Both must be present.
+	GOTO FAIL
+SIF !K53_REISEN_WINGMAN()
+		;Tewi must be trying to pair Reisen with the player.
+	GOTO FAIL
+SIF CFLAG:52:同行 || CFLAG:53:同行
+		;If either character is following, the next condition can be skipped.
+	CallMethod = 1
+SIF !CallMethod && ONCE("Wingman1",0,53)
+		;This is called in both Tewi's and Reisen's dialogue, and should only trigger on the second character to greet the player.
+	GOTO FAIL
+IF !ONCE("Wingman",0,53)
+	$FAIL
+	RESULT = 0
+	RETURN 0
+ENDIF
+SELECTCASE RAND:2
+	CASE 0
+			;Lying to make the player look good.
+		CALL CHARA_TEXT(53,@"「%SPLIT_G(@"哦，铃仙，:铃仙你知道吗？:之前啊，:对了铃仙，:说起来，:说到这个，:哦哦，我刚想起来！:你知道吗，前些天，:其实，不久之前，:哦，我跟你说过吗？")%%CALLNAME:MASTER%%SPLIT_G(@"从%SPLIT_G(@"陷阱里:别人的炖锅里:猎人手里:捕食者口中:破产的境地")%救下了一只兔子！:替你把药房收拾干净了。:发现你忘在外面的样本并帮你收好，才没让它变质。:把你一些坏掉的药材换掉了。%HE_SHE_CN(MASTER,1)%本来不想告诉你的，不过～……")%」","w")
+		CALL CHARA_TEXT(52,@"「%SPLIT_G(@"真的吗，%HE_SHE_CN(MASTER)%做的？:%HE_SHE_CN(MASTER,1)%做的？……真是太感谢了。:真的吗？我都不知道……:我都不知道……%K53_REISEN_MASTERNAME()%，你真是太好了。:哦，真的吗？")%」","w")
+		PRINTFORMDW 铃仙%SPLIT_G(@"多了几分温柔:带着敬佩:带着一丝惊叹:有些不一样了:带着%SPLIT_G(@"淡淡的:微微的")%笑意")%看着你……
+	CASE 1
+			;Pranking her and letting the player come to her rescue.
+		CALL CHARA_TEXT(53,@"「%SPLIT_G(@"机会来了！:铃仙，你破绽百出！:嘿嘿，你往别处看了！:你放松警惕了！:偷袭！:啊哈！:抓到你了！")%」","w")
+		PRINTFORMDW 帝%SPLIT_G(@"跳起来拽住铃仙的兔耳往下拉，让她一个趔趄向前扑倒。:跳起来推了一把铃仙的后背，让她一个趔趄向前扑倒。:从铃仙腿下钻过去绊了她一跤，让她仰面摔了个结结实实。:跳起来在铃仙头顶一蹬，把她撞得摔倒在地。:把一只兔子扔到铃仙脸上，让她在想把兔子扯下来时绊倒摔了一跤。")%
+		CALL CHARA_TEXT(52,@"「%SPLIT_G(@"呜哇:呜呀:哇啊:呀啊:呜呃:哇啊啊")%——！」","w")
+		PRINTFORMDW 帝带着%SPLIT_G(@"少女般的:嘲弄的:坏心眼的:调皮的:欢快的:喜悦的:兴奋的::")%的%SPLIT_G(@"轻笑:轻笑:大笑:大笑:坏笑")%，%SPLIT_G(@"跑掉了:一溜烟跑了:蹦跳着逃走了:飞奔而去:逃之夭夭:溜之大吉:冲了出去:逃走了")%，你赶紧跑过去把铃仙扶了起来。
+		CALL CHARA_TEXT(52,@"「%SPLIT_G(@"谢谢你……她这是怎么了？:我真搞不懂她最近在想什么……不过谢谢你，%K53_REISEN_MASTERNAME()%。:她太过分了……谢谢你，%K53_REISEN_MASTERNAME()%。:唉……你可别学她啊，%K53_REISEN_MASTERNAME()%。")%」","w")
+		PRINTFORMDW 铃仙%SPLIT_G(@"朝你露出感激的微笑:感激地笑了:带着谢意笑了:靠着你的搀扶，颤巍巍地站了起来")%……
+		CFLAG:53:同行 = 0
+		CALL GETOUT(53)
+	;CASE 2
+			;Bringing up commonalities.
+		;CALL CHARA_TEXT(53,@"「%SPLIT_G(@"Hmm, you two always go to the same places:Hehe, you guys always change expression at the same time, it's like you're in sync:You guys look at each other the same way every time, it's so weird")%～」","w")
+		;CALL CHARA_TEXT(52,@"「%SPLIT_G(@"You think so?:I never noticed that...:Hmm, really? I didn't know.:Do we?")%」","w")
+		;PRINTFORMDW Reisen looks at you%SPLIT_G(@" a bit differently: in thought: carefully")%...
+ENDSELECT
+CALL CHANGE_CFLAG(2, 52, 20)
+CALL CHANGE_CFLAG(4, 52, 20)
+RESULT = 1
+RETURN 1

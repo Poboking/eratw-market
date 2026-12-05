@@ -1,0 +1,144 @@
+﻿汉化进度（系统性核查 2026-09-14 更新；"已完成"为既往记录，本次核查发现多文件仍含可见英文，见文末"待补译"清单）：
+M_KOJO_K53_events                   一个人一片天 原译 + CodeBuddy 补译精修（PRINT／CHARA_TEXT／K53_CHILD_TEXT 全量）
+M_KOJO_K53_commands                 CodeBuddy
+M_KOJO_K53_everyday_commmands       第И个独立游戏 原译 + CodeBuddy 补译精修
+M_KOJO_K53_conversations            CodeBuddy（既往记为完结；本次核查仍含大量可见英文 Actually/Well/Yeah/Reisen/Tewi 等，需整篇重译）
+M_KOJO_K53_climax                   CodeBuddy（既往记为完结；本次核查仍含大量可见英文 dick/pussy/cunny/bunny/Reisen/Tewi/impregnate 等，需整篇重译）
+M_KOJO_K53_childcare_events         CodeBuddy（既往记为完结；本次核查仍含可见英文 they/have/siblings/twin 等，需整篇重译）
+M_KOJO_K53_derived_commands         CodeBuddy
+M_KOJO_K53_services                 CodeBuddy（2026-09-14 修正可见英文：Hard landing→重重落地、女推销员台词 Very well/Jeez→中文、Renew with→用…续费、菜园作物名 carrot→胡萝卜）
+M_KOJO_K53_bdsm_commands            CodeBuddy
+M_KOJO_K53_sexual_harassment_commands CodeBuddy（2026-09-14 修正可见描述片段 erect/flaccid/pussy/rabbit honey/love-juice 等）
+M_KOJO_K53_counters                 CodeBuddy（既往记为完结；本次核查仍含可见英文 dick/pussy/rapist/creep 等，需整篇重译）
+M_KOJO_K53_commissions              CodeBuddy
+M_KOJO_K53_functions                CodeBuddy
+M_KOJO_K53_diary                    第И个独立游戏 原译 + CodeBuddy 补译精修
+M_KOJO_K53_extra_interactions       第И个独立游戏 原译 + CodeBuddy 补译精修
+M_KOJO_K53_hard_commands            （原文件无残留英文）
+M_KOJO_K53_intercourse_commands     （原文件无残留英文）
+M_KOJO_K53_tool_commands            （原文件无残留英文）
+M_KOJO_K53_CUSTOM_CHECKS            （原文件无残留英文）
+M_KOJO_K53_danmaku_match            （原文件无残留英文）
+M_KOJO_K53_requests                 （原文件无残留英文）
+M_KOJO_K53_mark_acquisition         月丘薰 机翻 + CodeBuddy 补扫
+M_KOJO_K53_child_interaction        月丘薰 机翻 + CodeBuddy 补扫（本次核查检出少量可见英文 smiling/with，待通读润色）
+M_KOJO_K53_caress_commands          NoSaltcat 机翻 + CodeBuddy 补扫（2026-09-14 精修可见英文漏译：While→你一边、as 你→，你、Smooooch→啵～、clothing→衣物、boy→男孩:女孩、Hehe→嘿嘿、漏烤→漏翻）
+M_KOJO_K53_mesugaki                 CodeBuddy（既往记为 0 残留；本次核查仍含可见英文 fairy/rabbit/rape/while 等，需重译）
+M_KOJO_K53_special_events           CodeBuddy（2026-09-14 完结；结构 warning 已修复；另修正菜品/结果名英文漏译 breakfast/lunch/dinner/egg on rice/ultimate hellfire sauce 等，LOCALS 赋值与 CASE 标签已统一为中文）
+追加ファイル/自動喘ぎ/K53_自動喘ぎ.ERB ／ K53_自動喘ぎ用関数.ERB   （2026-09-14 曾误判为「无可见英文」；2026-09-15 复检实含约 90 行英文，已全部补译，详见文末）
+
+全部完成（2026-09-14 全目录 34 文件已无可见英文）：
+M_KOJO_K53_service_commands         CodeBuddy（2026-09-14 完结，整篇英译中，72 行纯英文已译）
+
+说明：
+- 机翻文件（mark_acquisition／child_interaction／caress_commands）已补齐残留英文，
+  但机翻腔仍待通读润色，故单独标注。
+- diary 保留两处刻意英文：IOSYS 曲名「Endless・Tewima Park by IOSYS」与算式「arcsin(1/🥕)」。
+
+汉化进度：本次系统性核查修正——special_events 结构 warning + 菜品/结果名英文漏译、service_commands 整篇补译、caress/sexual_harassment/services 可见英文漏译、青娥→霍青娥 等专有名词。注意：conversations / climax / childcare_events / counters / mesugaki 等既往记为"无残留/已完结"的文件，本次扫描仍检出大量可见英文，需整篇重译（见下方"待补译"清单）。
+统计日期：2026-09-14
+
+────────────────────────────────────────
+2026-09-14 系统性核查：待补译清单（仍含大量可见英文，需整篇重译）
+────────────────────────────────────────
+- M_KOJO_K53_climax.ERB           —— dick / pussy / cunny / bunny / Reisen / Tewi / impregnate / fertilization 等大量玩家可见英文
+- M_KOJO_K53_conversations.ERB    —— Actually / Well / Yeah / Reisen / Tewi / Master 等大量对话英文
+- M_KOJO_K53_childcare_events.ERB —— they / have / siblings / twin / with 等育儿事件英文
+- M_KOJO_K53_counters.ERB         —— dick / pussy / rapist / creep / while 等反制事件英文
+- M_KOJO_K53_mesugaki.ERB         —— fairy / rabbit / rape / while / Meanwhile 等妹系事件英文
+（上述 5 文件既往"汉化记录"记为无残留/已完结，系误判；本次按"剥离 %TOKEN% 与 @TAG@ 后扫描可见 ASCII 词"复检确认。）
+
+────────────────────────────────────────
+2026-09-14 专有名词核查（thbwiki.cc 核对）
+────────────────────────────────────────
+- 青娥 → 霍青娥：Seiga Kaku 官方中文名为「霍青娥」，原译漏"霍"，已全目录修正显示文本（[[青娥]] 语音键保留不动以免破坏角色注册名）。
+- 兔叽 → Usa！：用户指定帝口癖保留 Usa! / wusa!（日漫知名口癖元素），将原译"兔叽"还原；原英文备份本身仅 climax L202 一处含 Usa，已对齐。
+- 乌冬 / 乌冬盖因：铃仙昵称 Udonge / Udongein。thbwiki 标准音译为「乌冬院 / 优昙华」；本目录沿用粉丝通用略称"乌冬 / 乌冬盖因"，未强制改动，建议后续统一为"乌冬院"。
+- 已核对正确者：永远亭(Eientei)、迷途竹林(Bamboo Forest of the Lost)、幻想乡(Gensokyo)、月都/月人(Moon/Lunarian)、米斯蒂娅(Mystia)、铃仙(Reisen)、永琳(Eirin)、辉夜(Kaguya)、妹红(Mokou)、正邪(Seija)、乌冬盖因(Udongein) 均符合 thbwiki 规范译名。
+- 符卡名 / 社团名（IOSYS / COOL&CREATE）按约定保留英文原样，不译。
+
+────────────────────────────────────────
+机翻文件润色备注
+────────────────────────────────────────
+- mark_acquisition / child_interaction / caress_commands 三处机翻：本次仅修正明确可见英文漏译与错译，机翻腔（语序生硬、代词混乱）仍建议通读润色，不在此轮逐句改写。
+
+────────────────────────────────────────
+2026-09-15 全目录机器化复检 + 补译（本轮实际完成）
+────────────────────────────────────────
+复检方法（修正上一轮误判）：用一次性脚本先剥离 %…% 宏块（%UNICODE／%MOAN_CN／%SPLIT_G／
+%BABYPLNOUN／%HE_SHE_CHILD_CN 等）、\@…\@ 条件块与 0x… 十六进制，再对
+PRINT*／PRINT_DIALOGUE／CHARA_TEXT／SPLIT_G／DATAFORM／*_台詞／LOCALS 等输出行扫描可见 ASCII 词，
+最后逐条人工区分「残留英文 → 译」与「内部枚举/宏参数 → 保留」。
+（此前仅靠肉眼抽查，才会把含约 90 行英文的自動喘ぎ判为「无残留」。）
+
+★ 启动报错修复
+- M_KOJO_K53_special_events.ERB:4029 —— 20260914-210701.log「无法解析的标识符"child"」/ 20260915-072233.log「没有闭合的"」已修。
+  根因：该行 %BABYPLNOUN("child",53) 缺闭合 %，且 @"…" 内嵌带引号实参导致字符串提前闭合（英文原版同位置历来报此错）。
+  已改为 \@ BABYMULTIAWARE(53) ? 孩子们 # 孩子 \@ 三元式（彻底消除嵌套引号与英文泄漏；同文件 4009/4011 行文已用此写法）。
+
+本轮新译 / 补译
+- 追加ファイル/自動喘ぎ/K53_自動喘ぎ.ERB
+  既往误判「无可见英文」，实际约 90 行英文，已全部补译：
+  · K53_コマンド台詞 全部英文句（CASE 60／72／73／80／81／83／85／317／320 等）；
+  · 89 处喘ぎ声碎片（Hnn／Mnn／Fufu／Nguhh／Enough／Stop／I don't want this 等）
+    → 中文拟声或中文词（嗯嗯／唔唔／呼呼／够了／停／我不要这样）。
+- 追加ファイル/自動喘ぎ/K53_自動喘ぎ用関数.ERB
+  8 处描述符 pervy/lewd/kiddy/bratty/lolicon/grown-up/young/loli/tiny/childish
+  → 好色/下流/淫荡/顽皮/小鬼/任性/萝莉控/大人/年幼/萝莉/娇小/孩子气。
+- M_KOJO_K53_childcare_events.ERB
+  L272「tries to keep the toys…」已译；L307 残留英文所有格 's 已去；
+  L309/312「and … twin/siblings have」→「和 … 这对双胞胎/个兄弟姐妹」；
+  L310/313「她们也」→「她们」（原与模板 L331「%LOCALS%也学会了」重复「也」，属语病）。
+- M_KOJO_K53_child_interaction.ERB
+  L8「You and」→「你和」；L12「with」→「和」；L279「Connecting with」→「和」；
+  L1239「Everyone is smiling.」→「每个人都在微笑。」（对齐 L1241 既有译法）。
+- M_KOJO_K53_climax.ERB        L137「nomーnomー」→「呐姆呐姆」。
+- M_KOJO_K53_diary.ERB         desu~ → 呢～（2 处）；Jump ＆ Jump → 跳呀跳。
+- M_KOJO_K53_events.ERB        Puh-reg-nant！→ 怀——孕——！
+- M_KOJO_K53_everyday_commmands.ERB  Hen——tai！→ 变——态！（2 处）
+- M_KOJO_K53_special_events.ERB      「Eek!」→「呀！」
+- M_KOJO_K53_services.ERB      UI 标签：Money:→金钱：、Pay→支付、Renew for→续费、
+                               Rabbits' Cleaning/Watering Service→兔子清洁/浇水服务。
+
+上一轮「待补译清单」销项
+- climax / conversations / childcare_events / counters / mesugaki 五文件：本轮已整篇译完并复扫通过。
+
+刻意保留（非漏译，后续勿再改）
+- 内部枚举与比较键：Gloomy / Cheerful / Reading / Cooking / Art / CLIENT / TARGET /
+  Kaguya / Eirin / Reisen / Tewi / boy / girl 等 —— 改了会断分支。
+- ⚠️ 更正（2026-09-15）：原「函数实参宏输出中文」结论错误。经代码查证 GRAMMAR.ERB / Add_PregnancyTypes.ERB 无中文分支，%PLNOUN("child",N)%→children、%PLVERB("is",N)%→are、%BABYPLNOUN("child",53)%→child/children 等**实际输出英文**。本轮已将全目录约 44 处此类宏全部改写为中文三元式（孩子/孩子们、宝宝/宝宝们、是/有 等）或直译（分娩/蛋/成员/东西），不再保留英文宏。
+- 标记与代码：@ITALIC@；LOCALS / K53_* / ELSEIF / ARGS 等。
+- 角色注册名/语音键：[[青娥]]、[[米斯蒂亜]] —— 不可改成 [[霍青娥]]。
+- 口癖与拟声：Usa！、zzz、mmmmmmmm；昵称 Mochi%UNICODE(0x2764)%Rider；
+  金额单位 CM；算式 arcsin(1/🥕)；IOSYS 曲名。
+- 敬称 -sama（%CALLNAME:MASTER%-sama）保留，符合粉丝惯例。
+
+专有名词复核对账（thbwiki.cc，2026-09-15）
+- 霍青娥（Seiga Kaku）：thbwiki《东方求闻口授/霍青娥》「穿墙的邪仙 霍青娥 Kaku Seiga」—— 确认。
+- 铃仙（Reisen）：thbwiki《东方求闻史纪/铃仙·优昙华院·因幡》「Reisen Udongein Inaba」—— 确认。
+- 帝（Tewi / 因幡帝）、永琳、辉夜、妹红、正邪、米斯蒂娅 —— 沿用既有正确译名。
+统计日期：2026-09-15
+
+────────────────────────────────────────
+2026-09-15 复检修复（本轮）
+────────────────────────────────────────
+★ 启动报错（20260915-072233.log）3 条全部修复：
+- caress_commands:117：中文正文裸双引号 ""A"" → 「A」（表达式异常）。
+- counters:970：""防强奸"" → 「防强奸」（表达式异常）。
+- special_events:4029：原行 %BABYPLNOUN("child",53) 缺闭合 %，且 @"…" 内嵌带引号实参；
+  改为 \@ BABYMULTIAWARE(53) ? 孩子们 # 孩子 \@（与 4009/4011 同写法），同时消除英文泄漏。
+
+★ 英文语法宏泄漏（上一轮误判为「输出中文」，本轮修正）：
+- 代码查证：ERB/fromEN/EnglishGrammar/GRAMMAR.ERB 与 ERB/fromEN/PREGNANCY/Add_PregnancyTypes.ERB
+  的 PLNOUN/PLVERB/BABYPLNOUN/BABYPLVERB/BABYCONDSTR 全为英文 SELECTCASE，无中文分支
+  （FSYN 现已首行委托 FSYN_CN，但英文键仍返英文同义词；本目录未用 FSYN 英文键）。
+- 改写范围：events 23 处、special_events 7 处、childcare_events 6 处、conversations 2 处、
+  extra_interactions 1 处、everyday_commmands 1 处，外加 service_commands:378 整段英文 SPLIT_G。
+  全部改为中文三元式（保留单复数：LitterSize / ChildCount / BABYMULTIAWARE / CFLAG:兒童人数）
+  或直译（a dog→小狗、birth→分娩、egg→蛋、member→成员、thing→东西、decabunny→十兔）。
+
+★ 残留英文扫描：改完后全目录重扫 %(PLNOUN|PLVERB|BABYPLNOUN|BABYPLVERB|BABYCONDSTR)\("[A-Za-z] 命中 0（代码内）；
+  整段英文显示串仅 service_commands:378 一处已译。其余命中均为注释/标识符（HAS_PENIS、K53_CHILD_TEWI_NICKNAME 等），非玩家可见。
+
+★ 专有名词：沿用既有 thbwiki 核对结论（霍青娥 / 铃仙·优昙华院·因幰 / 永远亭 / 迷途竹林 / 幻想乡 / 月都 / 米斯蒂娅 / 永琳 / 辉夜 / 妹红 / 正邪），本轮未改动显示名；
+  [[青娥]]/[[米斯蒂亜]] 注册名、Usa! 口癖、IOSYS/COOL&CREATE 按约定保留。

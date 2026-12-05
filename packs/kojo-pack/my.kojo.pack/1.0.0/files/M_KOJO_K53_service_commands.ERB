@@ -1,0 +1,394 @@
+﻿;※※※※※※※※※※※※※※※※※※※※※※※※※
+;奉仕系コマンド
+;※※※※※※※※※※※※※※※※※※※※※※※※※
+;==================================================
+;Handjob
+;80,手淫
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_80
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_80
+CALL D_LINE
+IF FLAG:70
+	PRINTFORMDL 你用帝的手给自己打手冲，享受她小巧柔软的手指……
+	PRINTFORMDW
+	RETURN 1
+ELSEIF CFLAG:MASTER:イタズラ == 2
+	PRINTFORMDL 你趁帝熟睡，用她的手给自己打手冲，享受她小巧柔软的手指……
+	PRINTFORMDW
+	RETURN 1
+ENDIF
+IF GET_TARGETNUM() == 1
+	RESULT = 0
+	CALL K53_HANDJOB
+	IF RESULT
+		RETURN 1
+	ENDIF
+ENDIF
+CALL TRAIN_MESSAGE
+IF !RAND:4
+	SELECTCASE TALENT:MASTER:形状
+		CASE 1
+			$CHILD
+			PRINTFORML 「%SPLIT_G(@"小宝宝肉棒，加油哦～%UNICODE(0x2764)%:好可爱的小肉棒先生～:我好喜欢这根小%PRINT_MALE("男孩:女孩", MASTER)%肉棒%UNICODE(0x2764)%:小肉棒先生，好可爱%UNICODE(0x2764)%:加油哦，小肉棒%UNICODE(0x2764)%:调皮的小奶娃肉棒，硬得这么厉害……%UNICODE(0x2764)%:小肉棒先生好努力想长大%UNICODE(0x2764)%")%」
+		CASE 2
+			PRINTFORML 「%SPLIT_G(@"嘿嘿～……:加油哦，小肉棒%UNICODE(0x2764)%:肉棒先生好努力想长大%UNICODE(0x2764)%")%」
+		CASE 4
+			IF !RAND:6
+				IF IS_CHILD(MASTER)
+					GOTO CHILD
+				ELSE
+					GOTO NORMAL
+				ENDIF
+			ENDIF
+			PRINTFORML 「%SPLIT_G(@"亮起来吧，肉棒先生%UNICODE(0x2764)%:嘿嘿，它越来越亮我好喜欢%UNICODE(0x2764)% 看得出来你很开心%UNICODE(0x2764)%:发光吧肉棒先生～尽情亮起来%UNICODE(0x2764)%:亮——亮～%UNICODE(0x2764)%:它亮成这样真厉害，对吧？%UNICODE(0x2764)%:亮起来吧，我的小灯塔%UNICODE(0x2764)%")%」
+		CASE 5
+			IF !RAND:6
+				IF IS_CHILD(MASTER)
+					GOTO CHILD
+				ELSE
+					GOTO NORMAL
+				ENDIF
+			ENDIF
+			PRINTFORML 「%SPLIT_G(@"开心点，怪咖肉棒先生%UNICODE(0x2764)%:怪怪肉棒，怪肉棒～:加油哦，丑丑肉棒～")%」
+		CASE 6,10
+			IF !RAND:6 && !IS_CHILD(MASTER)
+				GOTO NORMAL
+			ENDIF
+			PRINTFORML 「%SPLIT_G(@"肉棒先生好——好大%UNICODE(0x2764)%:这东西这么大，得从你脑袋抽走多少血呀？%UNICODE(0x2764)%:搓这么大一根真费劲%UNICODE(0x2764)%:开心点，大肉棒先生%UNICODE(0x2764)%")%」
+		CASEELSE
+			$NORMAL
+			PRINTFORML 「%SPLIT_G(@"好大好棒的肉棒%UNICODE(0x2764)% 肉棒先生好健康%UNICODE(0x2764)%:一个小姑娘正揉着你的大%PRINT_MALE("男孩:女孩", MASTER)%肉棒%UNICODE(0x2764)% 很棒吧？%UNICODE(0x2764)%:肉棒在我手里好大%UNICODE(0x2764)%:好大好开心的肉棒%UNICODE(0x2764)%")%」
+	ENDSELECT
+ELSE
+	PRINTFORML 「%SPLIT_G(@"舒服吗？～:这就兴奋了呀？～:诶嘿嘿～:撑住哦，肉棒先生%UNICODE(0x2764)%:好肉棒先生，好孩子%UNICODE(0x2764)%:嘿嘿，肉棒先生玩得挺开心嘛%UNICODE(0x2764)%:玩得开心吗，肉棒先生？%UNICODE(0x2764)%:肉棒先生好兴奋，真是个好孩子%UNICODE(0x2764)%:肉——棒～%UNICODE(0x2764)% 肉——棒～%UNICODE(0x2764)%♪:我好爱肉——棒～%UNICODE(0x2764)%♪ 肉棒，肉棒，肉——棒～%UNICODE(0x2764)%♪:可爱的肉棒先生～%UNICODE(0x2764)%:嘿嘿，我最爱的胡萝卜%UNICODE(0x2764)%:开心的肉棒，开心的肉棒～%UNICODE(0x2764)%♪:肉棒先生好开心%UNICODE(0x2764)% 它好可爱%UNICODE(0x2764)%:嘿嘿，你一脸可爱的表情%UNICODE(0x2764)%:你看起来很开心，%CALLNAME:MASTER%%UNICODE(0x2764)%:我正在施法让你开心……管用吗？%UNICODE(0x2764)%:蹦蹦蹦～%UNICODE(0x2764)%:哎呀，肉棒先生真不要脸……:你还要多久才出来呀，我猜猜？～:唔姆ー～%UNICODE(0x2764)%")%」
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;Fellatio
+;81,フェラチオ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_81
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_81
+CALL D_LINE
+IF FLAG:70
+	PRINTFORMDL 你挺送肉棒，在帝的嘴里进进出出……
+	PRINTFORMDW
+	RETURN 1
+ELSEIF CFLAG:MASTER:イタズラ == 2
+	PRINTFORMDL 你轻轻把肉棒在帝张开的嘴里滑进滑出……
+	PRINTFORMDW
+	RETURN 1
+ELSEIF TCVAR:强行
+	PRINTFORMDL 你顶送肉棒在帝嘴里进出，她一边呻吟一边抗拒……
+	PRINTFORMDW
+	RETURN 1
+ELSE
+	CALL M_KOJO_EGG_DIARYSETTING_K53(26)
+	PRINTFORMDL 帝%SPLIT_G(@"上下舔弄你的棒身，含住龟头吮吸:细心地含弄你的肉棒:晃着脑袋，把你的肉棒吞进吐出:把你的肉棒一直顶到喉咙深处:吮吸时舌头绕着肉棒打转:用嘴唇夹住棒身，舌尖挑弄龟头:用门牙轻刷你的肉棒边吮边舔:在含入前先舔弄龟头几下挑逗:先啃了啃你的包皮再含进肉棒:张开嘴含住龟头，用舌头挑逗:双手握住棒身，吮着龟头:吐出舌头歪着头，在含入前顺着棒身上下舔:把肉棒含进嘴里吮吸:双手一起握住肉棒吮吸:在肉棒上反复横吮，细细品味:以最快的速度在肉棒上反复横吮:用嘴唇夹住肉棒，挤出处女汁:吮吸前先在肉棒上轻吻一下:反复把肉棒吞到喉咙再拔出，发出啵啵声:用嘴唇夹住肉棒不同部位试探反应:把头抵住你的肉棒，舌尖压上龟头根部再吮:从棒侧吮起，一路舔到龟头再含入:用手指捏住肉棒根部边吮:双手撑住你的胯部，埋头吮你的肉棒:夸张地吞吐肉棒，发出大声吸吮声:吮吸时发出响亮啧啧声:反复把嘴从肉棒上移开，拉出长长先走液自娱:边吮边左右摇头，把肉棒弯来弯去:让肉棒在嘴里进出，发出轻柔呻吟:让肉棒在嘴里进出，发出响亮啧啧声:像舔冰棍一样舔吮你的肉棒")%……
+	PRINTFORMDW
+	SELECTCASE RAND:2
+		CASE 0
+			SELECTCASE TALENT:MASTER:形状
+				CASE 1
+					PRINTFORMDL %SPLIT_G(@"她一口吞到根，贪恋你那点可怜的大小:她温柔对待，像在呵护你")%...
+				CASE 2
+					PRINTFORMDL %SPLIT_G(@"她一口吞到根，贪恋你那点可怜的大小:她试着用嘴把它抻长")%...
+				CASE 4
+					PRINTFORMDL %SPLIT_G(@"你能透过她脸颊看见它在发光:察觉到你的视线，她停下张大嘴。你能看见她口腔上颚被你肉棒的光芒照亮")%...
+				CASE 5
+					PRINTFORMDL %SPLIT_G(@"她因那感觉皱起眉:她小心对待，避开硬处")%...
+				CASE 6,10
+					PRINTFORMDL %SPLIT_G(@"她吞不下全部，却尽力伺候:对她嘴巴来说太大，但她够到能及之处")%...
+				CASEELSE
+					PRINTFORMDL %SPLIT_G(@"她能吞多深吞多深，差一点到根:她吞得太深，微微呛到")%...
+			ENDSELECT
+		CASE 1
+			IF K53_TSUN()
+				CALL K53_2_AUTO_PVOICE
+			ELSE
+				PRINTFORMDL %SPLIT_G(@"她偷笑起来:闷闷的呻吟从她唇间漏出:她对着你的肉棒哼起小调:她把它吐出来，用一根手指戳了戳，又带着少女般的笑意继续吮")%...
+			ENDIF
+	ENDSELECT
+	IF IN_HEAT()
+		PRINTFORMDL %SPLIT_G(@"透过她的嘴，你能感到她身子传来的灼热……:她几乎烧起来，发情中狼吞你的肉棒。:你能感到她炽烈情欲的热度……:她的呼吸沉重灼热，带着几分亟不可待……:她肌肤摸着发烫，额头沁出汗珠……:她像被蛊惑般，在情欲的恍惚中大口吞着你的肉棒……:她的呼吸越来越重……:她呻吟着，神志不清地嘟囔……:透过她的嘴能感到一阵灼热，她的呼吸染上情欲……:她的舌头亟不可待地舔着……")%
+	ENDIF
+	IF TCVAR:53:泥酔 == 1
+		PRINTFORMDL %SPLIT_G(@"她醉醺醺地对你傻笑……:你闻到她呼吸里的酒气……:她一身酒味……:空气里弥漫着酒气……:她脸上挂着大大的笑……:她身子前后摇晃……:她笑个不停……:她舔动的样子笨拙……")%
+	ENDIF
+	PRINTFORM 「
+	FOR LOCAL, 0, RAND:7
+		PRINTFORM %SPLIT_G(@"%FSYN_CN("嘴唇闷音")%:%RANDKISS_CN("吸")%")%...%SPLIT_G(@"%UNICODE(0x2764)%:")% 
+	NEXT
+	PRINTFORML %SPLIT_G(@"%FSYN_CN("嘴唇闷音")%:%RANDKISS_CN("吸")%")%...%UNICODE(0x2764)%」
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;Paizuri (Titfuck)
+;82,乳交
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_82
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_82
+CALL D_LINE
+IF TALENT:53:胸圍 < 0
+	IF FLAG:70 || CFLAG:MASTER:イタズラ == 2 || TCVAR:强行
+		PRINTFORMDL 你把自己的%TINKO(MASTER)%在帝胸前滑动，用先走液沾湿她的乳头……
+		PRINTFORMDW
+		RETURN 1
+	ELSEIF CFLAG:诶嘿嘿 != 2 && FIRSTTIME(SELECTCOM)
+		CALL K53_NAIZURI
+		RETURN 1
+	ELSE
+		PRINTFORMDL 帝%SPLIT_G(@"用同样平坦的胸膛把你的%TINKO(MASTER)%压平:把你的%TINKO(MASTER)%按向自己小腹:双手拢起那点可怜的胸部，绕着你的%TINKO(MASTER)%磨蹭:用乳头蹭你的%TINKO(MASTER)%:挺起胸膛在你的%TINKO(MASTER)%上上下滑动:用手把你的%TINKO(MASTER)%抵着自己乳头:搂住你，让你把%TINKO(MASTER)%在她胸前蹭")%……
+		PRINTFORMDW
+		IF NOWEX:MASTER:射精
+			PRINTFORML 「%SPLIT_G(@"你要出来了吗？快出来吧%UNICODE(0x2764)%:出来吧～出——来吧～%UNICODE(0x2764)%:为我出来吧，肉棒先生%UNICODE(0x2764)% 出——来吧～%UNICODE(0x2764)%:肉棒先生抖得好厉害～出来吧，出来吧～%UNICODE(0x2764)%:肉棒先生要发射了！♪ 上啊，肉棒先生！%UNICODE(0x2764)%:啊啊，要射我一身了吗？%UNICODE(0x2764)%:要让你出来吗？……好吧，出来吧%UNICODE(0x2764)%:出来！出来！出来！出来～！%UNICODE(0x2764)%:该出来了～快把种子浪费掉吧%UNICODE(0x2764)%%UNICODE(0x2764)%:你想出来？真的想？嘿嘿，那就出来吧！%UNICODE(0x2764)%:啊，等等，你还不能出来！不要——ー:出来吧～%UNICODE(0x2764)% 为我出来吧，肉棒先生%UNICODE(0x2764)%")%」
+		ELSE
+			IF !RAND:6
+				CALL K53_2_AUTO_PVOICE
+			ELSE
+				PRINTFORML 「%SPLIT_G(@"舒服吗？%UNICODE(0x2764)%:嘿嘿，你看起来很开心%UNICODE(0x2764)%:你喜欢这样？怪人%UNICODE(0x2764)%:肉棒先生兴奋起来了……%UNICODE(0x2764)%:肉棒先生面对这么点奶子也开心，是苦行僧吗？:%MOAN_CN("l",3,2)%…… %MOAN_CN("l",3,2)%……%UNICODE(0x2764)%:%MOAN_CN("m",3,2)%%UNICODE(0x2764)%")%」
+			ENDIF
+		ENDIF
+	ENDIF
+ELSE
+	IF FLAG:70 || CFLAG:MASTER:イタズラ == 2 || TCVAR:强行
+		PRINTFORMDL 你把自己的%TINKO(MASTER)%在帝双乳间滑动，用先走液沾湿她的乳头……
+		PRINTFORMDW
+		RETURN 1
+	ELSE
+		PRINTFORMDL 帝%SPLIT_G(@"用双乳在你%TINKO(MASTER)%上到处蹭:用乳房按摩你的%TINKO(MASTER)%:双手捧起双乳，夹着你的%TINKO(MASTER)%揉:用双乳裹住你的%TINKO(MASTER)%:挺着胸在你的肉棒上上下蹭:把你的肉棒夹在双乳间揉弄")%……
+		PRINTFORMDW
+		IF NOWEX:MASTER:射精
+			PRINTFORML 「%SPLIT_G(@"你要出来了吗？快出来吧%UNICODE(0x2764)%:出来吧～出——来吧～%UNICODE(0x2764)%:为我出来吧，肉棒先生%UNICODE(0x2764)% 出——来吧～%UNICODE(0x2764)%:肉棒先生抖得好厉害～出来吧，出来吧～%UNICODE(0x2764)%:肉棒先生要发射了！♪ 上啊，肉棒先生！%UNICODE(0x2764)%:啊啊，要射我一身了吗？%UNICODE(0x2764)%:要让你出来吗？……好吧，出来吧%UNICODE(0x2764)%:出来！出来！出来！出来～！%UNICODE(0x2764)%:该出来了～快把种子浪费掉吧%UNICODE(0x2764)%%UNICODE(0x2764)%:你想出来？真的想？嘿嘿，那就出来吧！%UNICODE(0x2764)%:啊，等等，你还不能出来！不要——ー:出来吧～%UNICODE(0x2764)% 为我出来吧，肉棒先生%UNICODE(0x2764)%")%」
+		ELSE
+			IF !RAND:6
+				CALL K53_2_AUTO_PVOICE
+			ELSEIF TALENT:53:妊娠 && !RAND:2
+				PRINTFORML 「%SPLIT_G(@"嘿嘿，怀孕的奶子♪:喜欢我怀孕的奶子吗？%UNICODE(0x2764)%:这奶子以后要喂我们的孩子%UNICODE(0x2764)%:我要用奶子榨干你～%UNICODE(0x2764)%")%」
+			ELSE
+				PRINTFORML 「%SPLIT_G(@"舒服吗？%UNICODE(0x2764)%:嘿嘿，你看起来很开心%UNICODE(0x2764)%:肉棒先生兴奋起来了……%UNICODE(0x2764)%:%MOAN_CN("l",3,2)%……%UNICODE(0x2764)%:%MOAN_CN("m",3,2)%%UNICODE(0x2764)%:开心的奶子，开心的肉棒♪")%」
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;Sumata (Thighfucking)
+;83,素股
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_83
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_83
+CALL D_LINE
+IF FLAG:70 || CFLAG:MASTER:イタズラ == 2 || TCVAR:强行
+	PRINTFORMDL 你在帝大腿间蹭着肉棒，擦过她的腿根……
+	PRINTFORMDW
+	RETURN 1
+ELSE
+	PRINTFORMDL %SPLIT_G(@"帝双腿夹住你的%TINKO(MASTER)%并收紧:双腿夹住你的%TINKO(MASTER)%互相磨蹭:你抽送时帝用双腿夹住你的%TINKO(MASTER)%:你把%TINKO(MASTER)%抵在帝大腿间，擦过她的小穴口:你用%TINKO(MASTER)%蹭着帝的小穴，她夹紧双腿:你把%TINKO(MASTER)%贴着帝的小穴，分开她的唇。她双腿合拢，用大腿蹭你的肉棒:你用%TINKO(MASTER)%挑逗帝的小穴，她用大腿回应着蹭你的肉棒")%……
+	PRINTFORMDW
+	SELECTCASE RAND:1
+		CASE 0
+			SELECTCASE TALENT:MASTER:形状
+				CASE 1,2
+					PRINTFORMDL %SPLIT_G(@"她似乎很难用腿夹住它:从另一边看不见它的尽头")%...
+				CASE 4
+					PRINTFORMDL %SPLIT_G(@"一股强烈光芒从她双腿间散发:她越用力，光越亮")%...
+				CASE 6,10
+					PRINTFORMDL %SPLIT_G(@"它太大，她腿合不拢:衬着她小巧的唇，它显得格外大")%...
+				CASEELSE
+					PRINTFORMDL %SPLIT_G(@"衬着她小巧的唇，它显得格外大:顶端顶进她的小穴，差点意外插进去")%...
+			ENDSELECT
+	ENDSELECT
+	IF IN_HEAT()
+		PRINTFORMDL %SPLIT_G(@"透过她下半身你能感到灼热……:她几乎烧起来，发情中夹紧双腿磨蹭。:你能感到她炽烈情欲的热度……:她的呼吸沉重灼热，带着几分亟不可待……:她肌肤摸着发烫，身上汗湿……:她像被蛊惑般，在情欲的恍惚中夹紧你的肉棒……:她的呼吸越来越重……:她呻吟着，神志不清地嘟囔……:透过她私处能感到一阵灼热，她的呼吸染上情欲……:她亟不可待地扭动腰肢……")%
+	ENDIF
+	IF TCVAR:53:泥酔 == 1
+		PRINTFORMDL %SPLIT_G(@"她醉醺醺地对你傻笑……:你闻到她呼吸里的酒气……:她一身酒味……:空气里弥漫着酒气……:她脸上挂着大大的笑……:她身子前后摇晃……:她笑个不停……:她蹭动的样子笨拙……")%
+	ENDIF
+	SELECTCASE RAND:6
+		CASE 0
+			CALL K53_2_AUTO_PVOICE
+		CASEELSE
+			PRINTFORML 「%SPLIT_G(@"舒服吗？%UNICODE(0x2764)%:喜欢我的大腿吗？%UNICODE(0x2764)%:嘿嘿，不许放进去哦～%UNICODE(0x2764)%:%MOAN_CN("l",3,2)%…… %MOAN_CN("l",3,2)%……%UNICODE(0x2764)%:%MOAN_CN("m",3,2)%%UNICODE(0x2764)%")%」
+	ENDSELECT
+ENDIF
+
+;==================================================
+;Foam Play
+;84,泡踊り
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_84
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_84
+CALL D_LINE
+IF FLAG:70 || CFLAG:MASTER:イタズラ == 2 || TCVAR:强行
+	PRINTFORMDL 你把帝浇满肥皂水，浑身爱抚……
+	PRINTFORMDW
+	RETURN 1
+ELSEIF FIRSTTIME(SELECTCOM)
+	CALL K53_FOAM_PLAY
+	RETURN 1
+ELSE
+	PRINTFORMDL %SPLIT_G(@"帝浑身浇满肥皂水，把身子贴上你的:帝抹了满身肥皂，抱住你:你把帝浇满肥皂水，浑身爱抚:你把肥皂涂满帝全身，逗得她笑:帝把肥皂涂满你全身，你便把身子贴上帝，搓出泡沫:你把肥皂涂满帝全身，她把身子贴上你，搓出泡沫")%...
+	PRINTFORMDW
+	IF !RAND:2
+		IF HAS_PENIS(MASTER)
+			PRINTFORMDL %SPLIT_G(@"她把肥皂涂在你的%TINKO(MASTER)%上，上下撸动:狠狠搓洗你的%TINKO(MASTER)%:她替你清洗包皮内侧:她刷洗你的%TINKO(MASTER)%把它弄干净:她用长耳朵当毛巾擦你的肉棒:她用沾肥皂的手给你的%TINKO(MASTER)%打手冲")%...
+			IF TALENT:MASTER:形状 == 4
+				PRINTFORMDL 你的肉棒被净化，光芒更盛。
+			ENDIF
+		ELSE
+			PRINTFORMDL %SPLIT_G(@"她刷洗你的乳头和小穴，确保干净:她把肥皂涂满你的双乳，弄得又滑又亮")%...
+		ENDIF
+	ELSE
+		PRINTFORMDL %SPLIT_G(@"你刷洗她的乳头和小穴，确保干净:她用长耳朵当毛巾擦你的身子:她拢起乳头边的泡沫，你揩去后露出湿润发亮的它们")%...
+	ENDIF
+	IF IN_HEAT()
+		PRINTFORMDL %SPLIT_G(@"透过她的身子你能感到灼热……:她几乎烧起来，发情中蹭着你身子。:你能感到她炽烈情欲的热度……:她的呼吸沉重灼热，带着几分亟不可待……:她肌肤摸着发烫……:她像被蛊惑般，在情欲的恍惚中磨蹭你的身子……:她的呼吸越来越重……:她呻吟着，神志不清地嘟囔……:透过她的身子能感到一阵灼热，她的呼吸染上情欲……:她亟不可待地摸索你的身子……")%
+	ENDIF
+	IF TCVAR:53:泥酔 == 1
+		PRINTFORMDL %SPLIT_G(@"她醉醺醺地对你傻笑……:你闻到她呼吸里的酒气……:她一身酒味……:空气里弥漫着酒气……:酒气与肥皂香混在一起……:她脸上挂着大大的笑……:她身子前后摇晃……:她笑个不停……:她蹭动的样子笨拙……")%
+	ENDIF
+	IF NOWEX:Ｃ絶頂 || NOWEX:Ｖ絶頂 || NOWEX:Ａ絶頂 || NOWEX:Ｂ絶頂 || NOWEX:Ｍ絶頂
+		PRINTFORMDL %SPLIT_G(@"她紧紧贴着你，小小的身子因快感颤抖。:临近高潮，帝把身子贴紧你。:逼近高潮，她手指掐进你皮肤。:她身子蹭着你，开始出来时骤然绷紧。:她在你身下臣服，身子瘫软下来。:她小小的身子一开始出来便轻颤。")%
+		PRINTFORML 「%SPLIT_G(@"%MOAN_CN("h",3,2)%ーーー%UNICODE(0x2764)%:%MOAN_CN("h",3,3)%ーーー%UNICODE(0x2764)%%UNICODE(0x2764)%")%」
+	ELSEIF !RAND:6 && !IS_FALLEN(53)
+		CALL K53_2_AUTO_PVOICE
+	ELSE
+		PRINTFORML 「%SPLIT_G(@"%MOAN_CN("l",3,2)%... %MOAN_CN("l",3,2)%...%UNICODE(0x2764)%:%MOAN_CN("m",3,2)%%UNICODE(0x2764)%")%」
+	ENDIF
+ENDIF
+RETURN 1
+
+;==================================================
+;Footjob
+;85,足扱き
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_85
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_85
+CALL D_LINE
+IF FLAG:70 || CFLAG:MASTER:イタズラ == 2 || TCVAR:强行
+	PRINTFORMDL 你用肉棒蹭着帝的脚掌……
+	PRINTFORMDW
+	PRINTFORMDW 虽说起码总是光脚，却没一点茧子。和她身上别处一样软。
+	RETURN 1
+ELSE
+	PRINTFORMDL 帝%SPLIT_G(@"用脚踩住你的%TINKO(MASTER)%，把体重压上去:用脚掌碾你的%TINKO(MASTER)%:脚跟抵住你龟头根部:脚掌踩上你的肉棒，用脚趾夹住棒身:一只脚踩住你的%TINKO(MASTER)%，再来回滑动:脚掌顺着你的%TINKO(MASTER)%上下滑动:用脚掌前段压着你的%TINKO(MASTER)%滑动")%……
+	PRINTFORMDW
+	IF TALENT:MASTER:形状 == 4
+		PRINTFORMDL 它因受压光芒更盛。
+	ENDIF
+	PRINTFORMDL %SPLIT_G(@"她对你的反应坏笑，继续用脚揉弄:她嗤笑你:她偷笑起来:她对你咧嘴笑:她一脸得意:她露出淘气的笑")%...
+	IF IN_HEAT()
+		PRINTFORMDL %SPLIT_G(@"透过她的脚你能感到她身子的灼热……:她几乎烧起来，发情中跺着你的肉棒。:你能感到她炽烈情欲的热度……:她的呼吸沉重灼热，带着几分亟不可待……:她肌肤摸着发烫，脚掌汗湿……:她像被蛊惑般，在情欲的恍惚中把你的肉棒踩平……:她的呼吸越来越重……:她神志不清地嘟囔……:透过她的脚能感到一阵灼热，她的呼吸染上情欲……:她脚上的动作对你的肉棒透着亟不可待……")%
+	ENDIF
+	IF TCVAR:53:泥酔 == 1
+		PRINTFORMDL %SPLIT_G(@"她醉醺醺地对你傻笑……:你闻到她呼吸里的酒气……:她一身酒味……:空气里弥漫着酒气……:她脸上挂着大大的笑……:她身子前后摇晃……:她笑个不停……:她脚上的动作笨拙……")%
+	ENDIF
+	IF NOWEX:MASTER:射精
+		PRINTFORML 「%SPLIT_G(@"你要出来了吗？快出来吧%UNICODE(0x2764)%:出来吧～出——来吧～%UNICODE(0x2764)%:为我出来吧，肉棒先生%UNICODE(0x2764)% 出——来吧～%UNICODE(0x2764)%:肉棒先生抖得好厉害～出来吧，出来吧～%UNICODE(0x2764)%:肉棒先生要发射了！♪ 上啊，肉棒先生！%UNICODE(0x2764)%:啊啊，要射我一身了吗？%UNICODE(0x2764)%:要让你出来吗？……好吧，出来吧%UNICODE(0x2764)%:出来！出来！出来！出来～！%UNICODE(0x2764)%:该出来了～快把种子浪费掉吧%UNICODE(0x2764)%%UNICODE(0x2764)%:你想出来？真的想？嘿嘿，那就出来吧！%UNICODE(0x2764)%:啊，等等，你还不能出来！不要——ー:出来吧～%UNICODE(0x2764)% 为我出来吧，肉棒先生%UNICODE(0x2764)%:被踩着就要出来了？～%UNICODE(0x2764)%")%」
+	ELSEIF !RAND:3
+		CALL K53_2_AUTO_PVOICE
+	ELSE
+		PRINTFORML 「%SPLIT_G(@"诶嘿嘿～:你现在一脸可爱的表情%UNICODE(0x2764)%:你表情好可爱%UNICODE(0x2764)%:肉棒先生太皮了，我得教教它规矩%UNICODE(0x2764)%")%」
+	ENDIF
+ENDIF
+WAIT
+RETURN 1
+
+;==================================================
+;Vacuum Fellatio
+;88,バキュームフェラ
+;==================================================
+;==================================================
+;Optional: Determines if the standard description should be skipped.
+;Return 0 if description and KOJO should be shown, 1 if description should be hidden and KOJO shown, 2 if description should be shown and KOJO hidden, and 3 if both description and KOJO should be hidden.
+;==================================================
+@M_KOJO_EGG_MESSAGE_MESSAGECHECK_COM_K53_88
+RETURN 1
+
+@M_KOJO_EGG_MESSAGE_COM_K53_88
+CALL D_LINE
+IF TCVAR:强行
+	PRINTFORMDL 你强行让帝用真空吸附含着你的肉棒……
+	PRINTFORMDW
+	RETURN 1
+ENDIF
+CALL M_KOJO_EGG_DIARYSETTING_K53(26)
+PRINTFORMDL 帝%SPLIT_G(@"用嘴唇在你肉棒周围形成真空吸附，沿棒身刮弄:用力吮你的%TINKO(MASTER)%，用门牙刮蹭:吮得这么用力，像在咬你的%TINKO(MASTER)%:吮得你的%TINKO(MASTER)%生疼:用嘴夹住肉棒，发出大声啧啧声")%……
+PRINTFORMDW
+IF !RAND:12
+	SELECTCASE TALENT:MASTER:形状
+		CASE 1
+			PRINTFORMDL %SPLIT_G(@"她一口吞到根，贪恋你那点可怜的大小:她温柔对待，像在呵护你")%...
+		CASE 2
+			PRINTFORMDL %SPLIT_G(@"她一口吞到根，贪恋你那点可怜的大小:她试着用嘴把它抻长")%...
+		CASE 4
+			PRINTFORMDL %SPLIT_G(@"你能透过她脸颊看见它在发光:察觉到你的视线，她停下张大嘴。你能看见她口腔上颚被你肉棒的光芒照亮")%...
+		CASE 5
+			PRINTFORMDL %SPLIT_G(@"她因那感觉皱起眉:她小心对待，避开硬处")%...
+		CASE 6,10
+			PRINTFORMDL %SPLIT_G(@"她吞不下全部，却尽力伺候:对她嘴巴来说太大，但她够到能及之处")%...
+		CASEELSE
+			PRINTFORMDL %SPLIT_G(@"她能吞多深吞多深，差一点到根:她吞得太深，微微呛到")%...
+	ENDSELECT
+ENDIF
+IF IN_HEAT()
+	PRINTFORMDL %SPLIT_G(@"隔着她的唇舌，你能感到她体内传来的滚烫……:她几乎像发了烧，在情热中啜吮着你的肉棒。:你能感到她强烈情欲的温度……:她的呼吸沉重而灼热，带着几分不顾一切的急切……:她的肌肤摸上去发烫，额头上泛着汗光……:她像被迷了魂，在情欲的恍惚里大口吞着你的肉棒……:她的呼吸越来越沉重……:她呻吟着，在迷乱中喃喃自语……:能从她口中感到一阵炽热，呼吸里染满了情欲……:她的舌尖慌乱地舔舐着……")%
+ENDIF
+IF TCVAR:53:泥酔 == 1
+	PRINTFORMDL %SPLIT_G(@"她醉醺醺地对你傻笑……:你闻到她呼吸里的酒气……:她一身酒味……:空气里弥漫着酒气……:她身子前后摇晃……:她笑个不停……:她吮吸的样子笨拙……")%
+ENDIF
+SELECTCASE RAND:3
+	CASE 0
+		CALL K53_2_AUTO_PVOICE
+	CASEELSE
+		PRINTFORM 「
+		FOR LOCAL, 0, RAND:8
+			PRINTFORM %SPLIT_G(@"%FSYN_CN("嘴唇闷音")%:%RANDKISS_CN("吸")%")%...%SPLIT_G(@"%UNICODE(0x2764)%:")% 
+		NEXT
+		PRINTFORML %SPLIT_G(@"%FSYN_CN("嘴唇闷音")%:%RANDKISS_CN("吸")%")%...%UNICODE(0x2764)%」
+ENDSELECT
+WAIT
+RETURN 1

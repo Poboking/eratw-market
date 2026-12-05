@@ -1,0 +1,784 @@
+﻿;更新日期：2025年7月21日
+;日記口上
+;使うなら@M_KOJO_EGG_K53(ARG)のCALL DIARY_BEFORE_CHECK_K53のコメントアウトを外すこと。
+;例によってK53をKキャラ番号、XXをキャラ番号に置換してね。
+;旧テンプレにはないのでその場合は該当箇所に追記しましょう。
+
+;一日の終了時の流れ
+;@DIARY_TEXT_K53（日記本文）→@DIARY_AFTER_CHECK_K53（フラグの処理）
+
+
+;◆日記の仕様◆
+;※１@DIARY_BEFORE_CHECK_K53で日記のフラグが立つ。
+;→未読フラグ(2)が立っていると一日の終わりにデイリーイベントとして日記が読まれる（既読になる）。
+;→※２未読フラグ(3)が立っていると[日記を読む]で読む事ができる。読むと既読(1)になる。
+;※１各所イベント口上やコマンド口上でフラグを立たせても良いです。
+;※２基本的には未読(2)推奨です。既読(1)、未読(3)はワンステップ必要。
+
+;[日記を読む]には、持ち主が[恋慕]なら自由に読むことができ、
+;そうでない場合は恋慕でない人物がその場に居ない時、もしくは時間停止することで盗み読みできる。
+;拠点住民でないキャラは恋慕であれば自宅（お招き部屋）で読むことができる。
+
+;MAX_DIARY_PAGE:XX　キャラ番号XXの日記の最大ページ数　限度は101（1～100）
+;DIARY:XX:YY　　　　キャラ番号XXの日記番号YYの情報
+;　　 3=未読　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
+;　　 2=未読　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
+;　　 1=既読　　　　デイリーイベントで読まれない。[日記を読む]で読める。
+;　　 0=読めない　　未解禁。
+;PAGESET:XX:YY　　　キャラ番号XXの実際に書かれたYYページ目の日記番号。
+;=============================
+@DIARY_K53_EXIST
+;存在判定
+;0だと日記は書かれません。
+;=============================
+RETURN 1
+
+;=============================
+@DIARY_AFTER_CHECK_K53
+;デイリーイベントで日記が読まれた際の後処理。
+;フラグの管理等自由に扱って良い。
+
+;条件フラグのリセットや判定追加もここに 
+;たとえば：今日構ったフラグ
+;今日構った日記が表示した後、構ったフラグをリセット。
+; CFLAG:XX:今日構ったフラグ = 0
+;あるいは何かの状態が続くことがフラグの場合
+;例：好感度がほぼ変わらない日が続くと
+;「你」の態度が冷たいな～みたいな日記を書く
+; SIF CFLAG:XX:好感度 <= LAST_LP+3
+; 	NOTOUCH_DAY ++
+;=============================
+
+
+;=============================
+@DIARY_BEFORE_CHECK_K53
+;常時チェックされる日記の状態情報。
+;ここでDIARY:XX:YYの更新を行う。
+;※DIARY:XX:0番は使えません。
+
+;ここで汎用発生条件を記入する
+;コマンド別の発生条件はM_KOJO_EGGの各ファイル中で追加してください。
+
+;基本的に発生条件には"DIARY:XX:YY == 0"を入れること。
+;そうしないと同じ日記が書かれたりしてしまう。
+
+;DIARY:XX:YY　　　　キャラ番号XXの日記番号YYの情報
+;　　 3=未読　　　　デイリーイベントで読まれない。[日記を読む]で読むと既読になる。
+;　　 2=未読　　　　デイリーイベントで読まれる。読まれるまでは[日記を読む]では読めない。読まれると既読になる。
+;　　 1=既読　　　　デイリーイベントで読まれない。[日記を読む]で読める。
+;　　 0=読めない　　未解禁。
+
+;○未読(2)にする場合（基本）
+;未読(2)にするとデイリーイベントとして発生し、一日の終わりに１つだけ読まれる。
+;複数のページが未読(2)になっている場合は番号が小さいものが読まれ、それ以外はリセット(0)される。
+;その為、複数同時に発生すると、発生したのに読まれずリセットされる場合もある。
+;未読(2)にするには単純にフラグに2を入れるだけで良い。
+
+;例１)初対面
+;SIF DIARY:XX:YY == 0 && CFLAG:XX:面識
+;	DIARY:XX:YY = 2
+
+;○未読(3)にする場合（応用）
+;未読(3)にするとデイリーイベントとして読まれず、書かれた時点で[日記を読む]によって読めるようになる。
+;プレイヤーが自主的に読まない限り読まれず、一日に複数ページ加筆される場合もある。
+;未読(3)にするにはフラグに3を入れた上で、CALL CHARA_DIARY_PAGESETTING(XX, YY)をする必要がある。
+
+;例２）好感度100以上
+;IF DIARY:XX:YY == 0 && CFLAG:XX:好感度 >= 100
+;	DIARY:XX:YY = 3
+;	CALL CHARA_DIARY_PAGESETTING(XX, YY)
+;ENDIF
+
+;例３）例２の日記が読まれた上で好感度1000以上
+;これをするとYYを読んだ直後にZZが書き込まれることも起こる。
+;IF DIARY:XX:ZZ == 0 && DIARY:XX:YY == 1 && CFLAG:XX:好感度 >= 1000
+;	DIARY:XX:ZZ = 3
+;	CALL CHARA_DIARY_PAGESETTING(XX, ZZ)
+;ENDIF
+
+;▽おせっかいな注釈
+;ファースト接吻は基本的に全員[無接吻経験]を所持しているので、"!TALENT:XX:無接吻経験"で判定できます。
+;デート帰りの接吻で分岐したいならデート帰りの接吻口上でフラグを立てます。
+;その場合、通常のファースト接吻喪失と重複しないように気をつけましょう。
+;処女喪失は初期設定で処女喪失している場合もあるので、処女喪失口上の方でフラグを立てた方が良いです。
+;その他告白・陥落等のイベントは各種イベント口上でフラグを立てます。初対面はそっちでも大丈夫です。
+;日付を正確に測るには別途フラグが必要です。例えば初めて会った日とか。
+;=============================
+SIF CHARANUM <= 53 + 1
+	RETURN
+;MAXPAGEはここで記入する
+MAX_DIARY_PAGE:53:0 = 100
+
+CALL M_KOJO_EGG_DIARYSETTING_K53(1)
+CALL M_KOJO_EGG_DIARYSETTING_K53(2)
+CALL M_KOJO_EGG_DIARYSETTING_K53(3)
+CALL M_KOJO_EGG_DIARYSETTING_K53(4)
+CALL M_KOJO_EGG_DIARYSETTING_K53(5)
+CALL M_KOJO_EGG_DIARYSETTING_K53(6)
+CALL M_KOJO_EGG_DIARYSETTING_K53(7)
+IF CFLAG:53:面識
+	IF CFLAG:53:K53C_DAY_FIRST_MET < 1
+		CFLAG:53:K53C_DAY_FIRST_MET = DAY
+	ENDIF
+	SIF !CFLAG:53:K53C_MESUGAKI
+		CALL M_KOJO_EGG_DIARYSETTING_K53(8)
+	SIF CFLAG:53:好感度 >= 100 && CFLAG:52:面識 && !TALENT:53:思慕 && !TALENT:53:恋慕 && !TALENT:53:恋人 && !TALENT:52:思慕 && !TALENT:52:恋慕 && !TALENT:52:恋人
+		CALL M_KOJO_EGG_DIARYSETTING_K53(9)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 1
+		CALL M_KOJO_EGG_DIARYSETTING_K53(10)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 3
+		CALL M_KOJO_EGG_DIARYSETTING_K53(11)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 6
+		CALL M_KOJO_EGG_DIARYSETTING_K53(12)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 7
+		CALL M_KOJO_EGG_DIARYSETTING_K53(13)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 10
+		CALL M_KOJO_EGG_DIARYSETTING_K53(14)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 14 && !TALENT:53:妊娠
+		CALL M_KOJO_EGG_DIARYSETTING_K53(15)
+	SIF CFLAG:53:好感度 > 999
+		CALL M_KOJO_EGG_DIARYSETTING_K53(16)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 33
+		CALL M_KOJO_EGG_DIARYSETTING_K53(17)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 34
+		CALL M_KOJO_EGG_DIARYSETTING_K53(18)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 19
+		CALL M_KOJO_EGG_DIARYSETTING_K53(19)
+	SIF CFLAG:53:好感度 > 2000
+		CALL M_KOJO_EGG_DIARYSETTING_K53(20)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 26
+		CALL M_KOJO_EGG_DIARYSETTING_K53(21)
+	SIF TALENT:53:無接吻経験 == 0
+		CALL M_KOJO_EGG_DIARYSETTING_K53(24)
+	SIF CFLAG:53:既成事実 > 0 && ABL:53:欲望 > 2
+		CALL M_KOJO_EGG_DIARYSETTING_K53(27)
+	SIF CFLAG:53:K53C_INITIAL_VIRGIN && !THINKS_IS_VIRGIN(53)
+		CALL M_KOJO_EGG_DIARYSETTING_K53(28)
+	SIF TALENT:53:セフレ
+		CALL M_KOJO_EGG_DIARYSETTING_K53(29)
+	SIF TALENT:53:セフレ && ABL:53:欲望 > 5
+		CALL M_KOJO_EGG_DIARYSETTING_K53(30)
+	SIF ABL:53:精液中毒 > 3
+		CALL M_KOJO_EGG_DIARYSETTING_K53(31)
+	SIF CFLAG:53:K53C_REISEN_GROUP_SEX
+		CALL M_KOJO_EGG_DIARYSETTING_K53(32)
+	SIF TALENT:53:愛欲 && ABL:53:欲望 > 11
+		CALL M_KOJO_EGG_DIARYSETTING_K53(34)
+	SIF TALENT:53:愛欲 && ABL:53:欲望 > 12 && CFLAG:53:好感度 > 4999
+		CALL M_KOJO_EGG_DIARYSETTING_K53(35)
+	SIF HAS_PENIS(53)
+		CALL M_KOJO_EGG_DIARYSETTING_K53(52)
+	SIF MARK:53:反発刻印 == 3
+		CALL M_KOJO_EGG_DIARYSETTING_K53(55)
+	SIF TALENT:53:子宮口性感
+		CALL M_KOJO_EGG_DIARYSETTING_K53(59)
+	SIF TALENT:53:器用な指 && HAS_PENIS(MASTER)
+		CALL M_KOJO_EGG_DIARYSETTING_K53(60)
+	SIF CFLAG:53:K53C_REISEN_GROUP_SEX > 2
+		CALL M_KOJO_EGG_DIARYSETTING_K53(68)
+	SIF CFLAG:53:K53C_REISEN_GROUP_SEX > 5
+		CALL M_KOJO_EGG_DIARYSETTING_K53(69)
+	SIF (DAY-CFLAG:53:K53C_DAY_FIRST_MET) > 360
+		CALL M_KOJO_EGG_DIARYSETTING_K53(70)
+	SIF !TALENT:53:恋人 && !TALENT:53:恋慕 && TALENT:52:思慕
+		CALL M_KOJO_EGG_DIARYSETTING_K53(71)
+	SIF !TALENT:53:恋人 && !TALENT:53:恋慕 && TALENT:52:恋慕
+		CALL M_KOJO_EGG_DIARYSETTING_K53(72)
+ENDIF
+
+
+;=============================
+@DIARY_TEXT_K53, PAGENUM, MODE, PAGECOUNT
+;日記の内容
+;PAGENUM   = 日記番号（日記のパターン）
+;MODE      = "デイリー":一日終了時のデイリーイベントでの読み上げ
+;          = "コマンド":[日記を読む]コマンドでの読み上げ
+;PAGECOUNT = 何ページ目に書かれているか
+;=============================
+#DIM PAGENUM
+#DIMS MODE
+#DIM PAGECOUNT
+
+;口上色指定あるならコメントアウトを外す
+CALL M_KOJO_EGG_COLOR_K53
+
+;グループマッチに日記のIDを入れて、表示させたい顔絵を表示する
+;表情・服装・特殊画像をオプション指定で表示（省略可）
+;書式は\resources\顔.CSVと下の例を参照
+
+;以下はサンプル
+IF MODE == "デイリー"
+;	IF GROUPMATCH(PAGENUM, 1) 
+;		CALL PRINT_FACE, XX, "発情", "裸", "_1"
+;	ELSEIF GROUPMATCH(PAGENUM, 2)
+;		CALL PRINT_FACE, XX, "笑顔", "服1"
+;	ELSEIF GROUPMATCH(PAGENUM, 3)
+;		CALL PRINT_FACE, XX, "憤怒"
+;	ELSE
+;		CALL PRINT_FACE, XX
+;	ENDIF
+ENDIF
+
+PRINTFORMDL - 帝的《幸福指南》 第%ORDINAL(PAGECOUNT)%页 --------------------------------------------------------------------------------------
+PRINTL 
+
+;※PAGENUM:0は使えません
+SELECTCASE PAGENUM
+	CASE 1
+		PRINTFORML 我打算写下一本能够引领幸福的指南！
+		PRINTFORML
+		PRINTFORML 幻想乡的人类和妖怪不懂得怎么做才能快乐。这就是为什么我要用微笑来拯救他们！%UNICODE(0x2764)%
+		PRINTFORML 只要遵循我的方法，人人都能快乐！你的这一生都会好运连连！
+		PRINTFORML
+		PRINTFORML 要开始的话，就先学习做一个基本的落穴吧！经典永不过时！%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%
+		PRINTFORML 首先，你需要一个目标，是谁都不要紧。为了方便，我们就挑一个女孩子R！%UNICODE(0x2764)%
+		PRINTFORML 挖一个宽度和深度至少为12尺的洞！不要在大小上吝啬，不然她就有可能逃出去了！
+		PRINTFORML 用木棍做成的网格盖上洞，然后再拿一些叶子盖上去！用料别太多！我会在下一页提供详细一点的情况！
+		PRINTFORML 现在，告诉R：师匠叫她有事。在旁边的灌木丛里躲起来，然后准备在她掉下去时出来！
+		PRINTFORML 记住，后续的伏守也跟这个陷阱同样重要！%UNICODE(0x2764)%
+		PRINTFORML 如果你想要多困她一会，你可以试着用竹子做个盖子盖上洞以免她飞出去！
+		PRINTFORML
+		PRINTFORML 这方面有许多细节，不过这样子大家才能开心。我会一直指导你的！翻到下一页继续我们的学习！%UNICODE(0x2764)%
+	CASE 2
+		PRINTFORMDL (这一页只画了一只正在大口咀嚼着胡萝卜的毛茸茸可爱兔子)
+	CASE 3
+		PRINTFORMDL (这一页充满了兔子、胡萝卜、竹子和药的涂鸦。旁边还写下了一些化学式)
+		PRINTFORML
+	CASE 4
+		PRINTFORMDL (这一页画了一个又大又圆的满月，有着不规则的环形山和海洋。一只又可爱又毛茸茸的兔子坐在顶上。)
+	CASE 5
+		PRINTFORMDL (这一页有着更多的涂鸦，还有铃仙的漫画。她的大腿被画得很夸张)
+	CASE 6
+		PRINTFORML 哇，我刚才就在库房里发现了这本书！显然我是想写什么幸福指南的来着！
+		PRINTFORML 我上次写这个是什么时候了？我想应该有30年了！
+		PRINTFORML 傻小子啊，幸福没那么复杂！没人会愿意读这些难懂的指示，也没人会把它写下来的！
+		PRINTFORML 幸福是门艺术，你用不着跟着什么指南去创造艺术！
+		PRINTFORML
+		PRINTFORML 不过话说回来，我是需要一个笔记本，就拿这个来写点给自己的小点子好了！这可不是说我老了就有点健忘是不是？（因为我还是个孩子！）
+		PRINTFORML 也许写得够多了，最后还是会变成指南？哈哈，应该是吧！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORML 我有个很棒的主意：跟师匠学下铃仙的耳朵是怎么运作的，然后想办法给她发条假消息！
+		CALL CHARA_TEXT([[鈴仙二號]], "「月兔指挥官，我们已经渗透进永远亭了！我们最新的技术可以防止我们被任何穿衣服的人看见！有了这个，我们将势不可挡！」")
+		PRINTFORML 铃仙真的会开始裸奔吗？很可能不会吧！%UNICODE(0x2764)%
+	CASE 7
+		PRINTFORML 我让师匠给我那些信息了，可太难懂了，我只好放弃了
+		PRINTFORML 看吧，正如我所说！幸福没那么复杂！要是什么都不在乎的话，就不会烦扰了！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (上面画了一只比着peace手势的毛茸茸兔子。它身旁环绕着星星和花朵)
+		PRINTFORML
+		PRINTFORML 今天，我要编造一个假星象让铃仙相信它。这就简单得多！不过，想让她裸奔什么的估计还是办不到
+	CASE 8
+		IF TALENT:MASTER:動物耳 == 2
+			PRINTFORML 今天我见到了一个新人！%HE_SHE_CN(MASTER,1)%是只\@ TALENT:MASTER:年齢 < 1 ? # 老 \@兔子，叫%CALLNAME:MASTER%！
+		ELSEIF TALENT:MASTER:年齢 > 0
+			PRINTFORML 今天我见到了一个新人！%HE_SHE_CN(MASTER,1)%是个老%PRINT_MALE_CN("男人", MASTER)%，叫%CALLNAME:MASTER%！
+		ELSE
+			PRINTFORML 今天我见到了一个新人！%HE_SHE_CN(MASTER,1)%是个%PRINT_MALE_CN("男孩", MASTER)%，叫%CALLNAME:MASTER%！
+		ENDIF
+		PRINTFORML 我应该捉弄%HE_SHE_CN(MASTER)%吗？我想了一下，可是我还是让%HE_SHE_CN(MASTER)%暂时不受打扰
+		PRINTFORML 为什么？因为如果%HE_SHE_CN(MASTER)%开始躲避我的话，就不好玩了！%HE_SHE_CN(MASTER)%可不像铃仙，%HE_SHE_CN(MASTER)%随时都有可能离开！
+		PRINTFORML 幸福提醒：恶作剧要适度！至少等到他们逃不掉为止！%UNICODE(0x2764)%
+		PRINTFORML 虽然说，我最后还是会捉弄%HE_SHE_CN(MASTER)%的
+	CASE 9
+		PRINTFORML 我发现铃仙在看着%CALLNAME:MASTER%呢！她是不是对那个人来了兴趣呢？！
+		PRINTFORML %HE_SHE_CN(MASTER,1)%们在一起真的很可爱呢！好，我就把%HE_SHE_CN(MASTER,1)%们推到一块去！%UNICODE(0x2764)%
+		PRINTFORML 当然，只是想看铃仙尴尬的样子！
+		PRINTFORML 幸福提醒：捉弄别人，让他们快乐起来吧！有时候，该好好撮合一下哦？%UNICODE(0x2764)%
+	CASE 10
+		PRINTFORML 你的女朋友最近是不是变胖了？身上的肉长的地方不对？担心跟不上她？没事！
+		PRINTFORML 永远亭精心准备的"塑形"方案能够在不让她注意到的情况下解决您的问题，还您一个值得追求的女孩子！！
+		PRINTFORML 告诉她这都是因为她的努力，然后就等着看她的自尊心起作用吧！现在正是特价期间，第一个月会有八折优惠！！！
+		PRINTFORML
+		PRINTFORML 副作用可能包括恶心呕吐眩晕胰腺炎胃部不适及异食综合征
+	CASE 11
+		PRINTFORMDL (这一页只画了一只可爱的山羊)
+	CASE 12
+		PRINTFORML 该想想怎么除掉这些积怨了！我们可不能让我们新来的女孩子报了仇！这可不行！💀
+		PRINTFORML 给她一个大蛋糕吧！给她讲个爱情故事吧！给她一个加了“电脑配件的大蛋糕“吧！帮她跟一个兔子男孩定场约会吧！！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了一只可爱兔子，挥舞着刀刺死了一个人。天狗们在附近的一座山的山顶看着)
+		PRINTFORML
+		PRINTFORML 幸福小贴士：自私的行为对谁都不好！好好想想你那些兔子同伴吧！！！🐰
+	CASE 13
+		PRINTFORMDL (在这一页上，握着刀的可爱兔子和另一只兔子握着手。它们中间画了一颗心)
+		PRINTFORML
+		PRINTFORMDL %UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%圆满结局！！%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%
+	CASE 14
+		PRINTFORMDL (这一页画了永琳那可怕的脸，上面还冒出来一个对话框)
+		CALL CHARA_TEXT([[永琳]], "「惩罚时间——」")
+	CASE 15
+		PRINTFORML 幸福提醒：喝点啤酒吧！🍺
+		PRINTFORML
+		PRINTFORMDL (这一页满是一群喝着一大壶起泡沫酒的兔子。线条还越来越晃，纸上还沾有一点啤酒)
+	CASE 16
+		PRINTFORMDL (这一页画了一幅你的画。\@ IS_MALE(MASTER) ? 你看起来很帅 # 你穿着一条漂亮的褶边裙子\@)
+	CASE 17
+		PRINTFORML 开个养蜂场吧！%UNICODE(0x2764)%
+		PRINTFORML 不仅有蜜蜂，蜂蜜，还有钱！用蜂箱来干点大事吧！%UNICODE(0x2764)%%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这里画了一幅养蜂场的图表，附带一些注释和后勤笔记)
+		PRINTFORML
+		PRINTFORML 在永远亭制作好全部设备 → 把它们散布到各处 → ？？？？？ → 赚大钱%UNICODE(0x2764)%
+	CASE 18
+		PRINTFORML 辉夜大人讨厌蜜蜂！以后再也没有蜜蜂养了！
+		PRINTFORML
+		PRINTFORMDL (这一页画了愤怒的辉夜，正拿着一根火把烧掉蜂箱。兔子们聚集在四周，都露出悲伤的表情，有几只还哭了出来)
+	CASE 19
+		PRINTFORMD (这里画了一根胡萝卜的横断面，每一部分都做了标记。然而，中心的木质部被标记为
+		PRINTFORM  「胃」)
+		PRINTFORMDL (另外，这胡萝卜还有一张嘴，长着一排排尖牙，侧边还伸出几只触手般的根)
+		PRINTFORML 主要饮食：人类。主要天敌：兔子。没有兔子，这些生物就会让整个世界荒无人烟
+		PRINTFORML
+		PRINTFORMDL 底下有一行不太一样的字迹
+		CALL CHARA_TEXT([[永琳]], "胡萝卜可不是这个样子的。零分")
+	CASE 20
+		CALL COLORMESSAGE(@"Endless・Tewima Park by IOSYS",C_GRAY, 1, 0)
+		PRINTFORML 下雨的日子里，刮风的日子里            %UNICODE(0x2764)%
+		PRINTFORML 在预定未定的永远亭里 ♪
+		PRINTFORML 今天呢 今天也要      %UNICODE(0x2764)%
+		PRINTFORML 呆在家里面~ ♪                           ✨
+		PRINTFORML                                 %UNICODE(0x2764)%
+		PRINTFORML 开开心心快快乐乐 ♪
+		PRINTFORML “音程怎么好像有点不安定？”      🍺
+		PRINTFORML 那样的意见 ♪
+		PRINTFORML 全部都否定
+		PRINTFORML                              🐰         %UNICODE(0x2764)%
+		PRINTFORML 很幸福呢
+		PRINTFORML 很幸福呢，很幸福对吧？ ♪                                         ✨
+		PRINTFORML                                  %UNICODE(0x2764)%
+		PRINTFORML 低体温也好低血压也好 ♪
+		PRINTFORML 人生不断向前是人的天性呢
+		PRINTFORML                                                   %UNICODE(0x2764)%
+		PRINTFORML 很幸福呢 ♪
+		PRINTFORML 很幸福呢，很幸福对吧？            %UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORML 大概呢，虽然头脑不是很好 🥕
+		PRINTFORML 但是无论何时，都是你的伙伴 ♪   %UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORML 万物都有意想不到的联系                           💕
+		PRINTFORML 只将这快乐的心情打包带走吧 ♪
+		PRINTFORML 彻头彻尾彻彻底底的
+		PRINTFORML 总而言之 ＪＵＭＰ　ＡＮＤ　ＪＵＭＰ！
+		PRINTFORML
+		PRINTFORML 竖起耳朵心跳不止 ♪
+		PRINTFORML 让这开心的心情现在起飞吧      🐰
+		PRINTFORML 被称为幸福的方程式 ♪
+		PRINTFORML 就是能够在你身边呢～
+		PRINTFORML                                                   arcsin(1/🥕)
+		PRINTFORML 从容地对你展现微笑 ♪
+		PRINTFORML 无用的抵抗什么的快点放弃吧                               %UNICODE(0x2764)%
+		PRINTFORML 无论如何如果相信我的话 ♪                     %UNICODE(0x2764)%
+		PRINTFORML 那就认真起来吧 跳呀跳
+		PRINTFORML                                                 🥕
+		PRINTFORML 笑容的绒毛变得广阔起来 ♪
+		PRINTFORML 现在朝着明天起飞吧
+		PRINTFORML 被称为幸福的方程式 ♪                             e=mc🥕
+		PRINTFORML 就是能够在你身边呢～ %UNICODE(0x2764)%
+        ;这里的翻译全部来源于网易云音乐（笑）
+	CASE 21
+		PRINTFORML 幸福小贴士：不要忘了身体！健康最重要！
+		PRINTFORML 快乐的笑容是幸福的良药！笑一笑，十年少！
+		PRINTFORML
+		PRINTFORML 当然，来点啤酒也可以！🍺但是不要喝太多了！！不然就会变得跟铃仙一样！！！
+	CASE 22
+		PRINTFORML 幸福小贴士：记得在早晨穿好胖次！
+		PRINTFORML 我突然发现我那里什么都没穿！糟！我很确信我是穿了的！
+		PRINTFORML
+		PRINTFORML 不过嘛，我可不想再穿什么了！今天是“真空日”！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了只穿了裙子遮盖着自己的毛茸茸兔子，脸还很红)
+	CASE 23
+		PRINTFORML 幸福小贴士：切勿独善其身！如果你落单了，就去找别人一起玩！
+		PRINTFORML 辉夜大人是个很好的玩伴！铃仙也是，不过她不太一样！
+		PRINTFORML 但最有趣的人还是%CALLNAME:MASTER%！所以我以后会和%HE_SHE_CN(MASTER)%多多玩的！！
+		PRINTFORML
+		PRINTFORMDL (这一页画了你和一群兔子在玩)
+	CASE 24
+		PRINTFORML 我亲了%CALLNAME:MASTER%%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORML 这软软的感觉是什么呢？会不会是幸福呢？！
+		PRINTFORML 好好做个调查吧！%UNICODE(0x2764)%%UNICODE(0x2764)%
+	CASE 25
+		IF CFLAG:53:K53C_INITIAL_VIRGIN
+			PRINTFORML 我那身为纯净无暇千年老処女的日子，结束了！%UNICODE(0x2764)%我还能结婚吗？！
+		ELSE
+			PRINTFORML 哎呀，我们做了“那个”呢！%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%
+		ENDIF
+		PRINTFORML 我感觉身体里面又怪又轻柔又快乐！真的真的！这就是H带来的力量吗！
+		PRINTFORML 幸福提醒：找个有趣的人做爱！%UNICODE(0x2764)%我以后也该想要怎么做了……那就再多来几次吧！%UNICODE(0x2764)%
+	CASE 26
+		PRINTFORML 我往嘴里塞了根“胡萝卜”，嗯，不是那种寻常的食物%UNICODE(0x2764)%
+		PRINTFORML 不仅如此，我还吸了一口%UNICODE(0x2764)%%UNICODE(0x2764)%
+		PRINTFORML 真想知道什么时候还能再尝尝%HE_SHE_CN(MASTER)%的“胡萝卜”呢……%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%
+	CASE 27
+		PRINTFORMDL (这一页装绘着你摆着艺术造型的裸体素描画。画得很用心)
+	CASE 28
+		PRINTFORML 幸福，有时很伤人！
+		PRINTFORML 要知道，维持那数千年的身体可不难！再说了，谁会想要那啥呢？
+		PRINTFORML 我以前是这样想的，但是我最后还是交出去了！而且，这样很痛！！痛啊！！！痛死啦！！！！！！
+		PRINTFORML 但尽管那么痛，我却不知为什么感觉很开心呢！好想再来一次啊！！
+		PRINTFORML 幸福提醒：找一根鸡巴！%UNICODE(0x2764)%
+	CASE 29
+		PRINTFORML 幸福提醒：找个炮友！%UNICODE(0x2764)%
+		PRINTFORML 真不敢相信我会写上这个！但是总之我找上了一个！这会不会是什么新的开始呢？！
+		PRINTFORML 这样子有点吓人，可是又很兴奋！幸福有时候也就是像这样的！
+	CASE 30
+		PRINTFORMDL (这一页画了一堆“鸡鸡”)
+	CASE 31
+		PRINTFORML 幸福提醒：多喝牛奶！
+		PRINTFORML 怎么搞？当然是从肉棒里榨出来啦%UNICODE(0x2764)%
+		PRINTFORML 一开始我不是很喜欢这味道，但是我渐渐迷上了呢！好想再喝点啊！想要好多好多！！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了一根正在射精的阴茎)
+	CASE 32
+		PRINTFORML 幸福提醒：三人一组！
+		PRINTFORML 铃仙的身体真的好美呢！但是我可不会输！！
+		PRINTFORML 我可是尽了我的力呢，我们都感觉很快乐哦！这才是最重要的！！！
+		PRINTFORML
+		PRINTFORMD (这一页画了帝正骑在你的阴茎上
+		PRINTFORM  「冠军！」
+		PRINTFORMDL 写在了她的上方)
+		PRINTFORMD (同时，赤裸着身子的铃仙一脸敬畏地看过来，旁边标着
+		CALL CHARA_TEXT([[鈴仙]], "「喜提第二名！」", "")
+		PRINTFORMDL )
+	CASE 33
+		PRINTFORML 想快乐吗？去做爱吧！%UNICODE(0x2764)%
+		PRINTFORML 要快乐，就去找个鸡鸡嘬一口！%UNICODE(0x2764)%
+		PRINTFORML 要快乐，就要把自己的身体填满！%UNICODE(0x2764)%
+		PRINTFORML 想再来一点吗？那就让它进来吧！%UNICODE(0x2764)%
+		PRINTFORML 想进一步吗？那就再加把劲！%UNICODE(0x2764)%
+		PRINTFORML 快乐到什么也不想去思考哦！%UNICODE(0x2764)%
+		PRINTFORML 快乐到只为了爱爱而活哦！%UNICODE(0x2764)%
+		PRINTFORML 所以，还想要快乐吗？那做爱吧！%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%
+	CASE 34
+		PRINTFORMDL (这一页画了一堆正在交配的兔子)
+	CASE 35
+		PRINTFORML 女孩子想要快乐，关键在于……和%CALLNAME:MASTER%来一发！
+		PRINTFORML 还有别的吗？就这些啦！
+		PRINTFORML 教别人怎么让%HE_SHE_CN(MASTER)%感到满意？怎么诱惑%HE_SHE_CN(MASTER)%？怎么拥有一个良好的感觉？
+		PRINTFORML 才不会写呢！一点都不想！！！
+		PRINTFORML 也许以后我可能会在这里再加一点东西的！也许……不会！没人知道未来会是什么样子！！
+		PRINTFORML 现在，在此给出工口大师·帝——的最后一课！
+		PRINTFORML 多多做爱，多做爱做，做爱多多！%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%
+	CASE 36
+		PRINTFORML 幸福提醒：去约会吧！
+		PRINTFORML 不过也用不着以结婚为前提哦！这不过是玩乐罢了！
+		PRINTFORML 即使最后结果很糟糕，也好歹算是有了经验，这就是生活嘛！
+		PRINTFORML 只要想的话，就可以去捉弄捉弄%HE_SHE_CN(MASTER)%呢！
+	CASE 37
+		PRINTFORML 幸福提醒：别把别的感情错认为爱情！
+		PRINTFORML 爱，是不是那种能随便捡起来的东西呢？肯定不是啊！老练的女孩子才不会轻易上了道呢！（虽说我还只是个孩子啦！）
+		PRINTFORML 要怎么样才能确定一种感情是不是真正的爱情呢？
+		PRINTFORML 所以说，这个是需要一番调查的！从现在起，我会好好盯紧%CALLNAME:MASTER%的！
+	CASE 38
+		PRINTFORML 牢记：恋人之间的爱，只会变得更多！
+		PRINTFORML 还没确定关系时%HE_SHE_CN(MASTER)%就发起告白的话，也不需要去回绝。最后，一切自会水到渠成！
+		PRINTFORML 别放弃哦，要相信自己！♪
+	CASE 39
+		PRINTFORML 幸福有时会以一种奇怪的方式找上你！
+		PRINTFORML 我还是感觉有点紧张，不过这样也不差！我绝对、绝对已经爱上%CALLNAME:MASTER%了！
+		PRINTFORML 虽然这样说很尴尬，可是我真的很想大喊一声：我和%CALLNAME:MASTER%相爱了，而且是啊，%HE_SHE_CN(MASTER)%也一样爱我呢！%UNICODE(0x2764)%
+		PRINTFORML 这本来应该是本幸福指南的，可是我不知道这段时间有没有感受到真正的幸福
+		PRINTFORML 我还得加油呢！我会全心全意去爱%CALLNAME:MASTER%的，我会成为懂得幸福的大师的！！！
+	CASE 40
+		PRINTFORML 我怀孕了
+		PRINTFORML %CALLNAME:MASTER%要为此付出代价
+		PRINTFORML 该弄几条蛇了💀
+	CASE 41
+		PRINTFORML 我怀孕了！
+		PRINTFORML 太吓人了！太刺激了！太恐怖了！太可爱了！好想大叫一声！！！！
+		PRINTFORML 我该是什么感觉呢？我想感觉还好吧！虽然很难说清楚就是了！！
+		PRINTFORML %CALLNAME:MASTER%，会支持我的！肯定会是这样！所以说无论发生什么，到最后都会好好的！
+		PRINTFORML 好啦！我已经拥有了一切，拥有了生下这个孩子的一切！以后就把这本书改成《妈妈指南》好啦！
+		PRINTFORML
+		PRINTFORMDL (这一页画了一只大兔子正在抱着一只小兔子。它们笑得很安心)
+	CASE 42
+		PRINTFORML %CHILDNAME:53:1%！
+		PRINTFORML 我们决定好了！这就是\@ CHILD_SEX:53:1 == 1 ? 她的 # 他的\@名字！
+		PRINTFORML \@ CHILD_SEX:53:1 == 1 ? 她 # 他\@真漂亮！我爱\@ CHILD_SEX:53:1 == 1 ? 她 # 他\@，没有比这更好的东西了，虽然我们才见面！这样会不会有点太怪了？
+		IF IS_MALE(MASTER) && CHILD_SEX:53:1 == 2
+			PRINTFORML 希望他长大后像他爸爸一样强壮健康！一定会是那样的！
+		ELSEIF CHILD_SEX:53:1 == 2
+			PRINTFORML 希望他长大后我们能親密些！我要陪伴他的一生！
+		ELSE
+			PRINTFORML 希望她长大后会是个漂亮的女孩子！我会为她做任何事，教给她很多很多东西！
+		ENDIF
+		PRINTFORML \@ CHILD_SEX:53:1 == 1 ? 她 # 他\@可是宝贵的孩子呢……我还想要一个！这么快说这个是不是不太好啊？希望%CALLNAME:MASTER%也会尽力去爱\@ CHILD_SEX:53:1 == 1 ? 她 # 他\@吧！
+		PRINTFORML
+		PRINTFORMDL (这一页画了%CHILDNAME:53:1%刚出生时的素描，其上包含着母亲观察到的所有细节)
+	CASE 43
+		PRINTFORML 我又怀孕了！
+		PRINTFORML 我上次已经学到不少了！我想这次我会好好当个妈妈的！
+		PRINTFORML 幸福小贴士：生个孩子！有了孩子，一切就都没问题了！可不要像我这样荒废了数千年哦！
+		PRINTFORML
+		PRINTFORMDL (这一页画了两只兔子，其中一只比另一只要大一点)
+	CASE 44
+		PRINTFORML %CHILDNAME:53:2%！我亲爱的！
+		PRINTFORML 现在我有两个孩子了！没想到我会如此高兴呢！
+		PRINTFORML %CALLNAME:MASTER%，感谢您为我展示了真正的幸福是什么样子！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了一幅%CHILDNAME:53:2%刚出生时的素描，画得很用心，能从中感受到深切的爱)
+	CASE 45
+		PRINTFORML 女孩子就该生至少十个孩子！我决定啦！
+		PRINTFORML 孩子越多就越快乐！越快乐，和孩子们在一起就越幸福！！
+		PRINTFORML 我是不是发现了生命的真正意义呢？！
+		PRINTFORML 不管怎样，我怀了第三个了！加油啊，帝！要努力和%CALLNAME:MASTER%达到那个目标呢！
+		PRINTFORML
+		PRINTFORMDL (这一页画了三只快乐的兔子，都拥抱在一起)
+	CASE 46
+		PRINTFORML 这个孩子的名字是%CHILDNAME:53:3%啦！ \@ CHILD_SEX:53:1 == 1 ? 她 # 他\@都要让我高兴死了！
+		PRINTFORML 但我才不呢！我会为了\@ CHILD_SEX:53:3 == 1 ? 她 # 他\@做这世上做好的妈妈的，合着%CHILDNAME:53:1%和%CHILDNAME:53:2%的份一起！
+		PRINTFORML
+		PRINTFORMDL (这一页画了%CHILDNAME:53:3%刚出生时的素描，充满了母爱)
+	CASE 47
+		PRINTFORML 又怀孕了！这……还有什么可说的呢？！
+		PRINTFORML 我爱我的小兔子们！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了四只快乐的兔子，都垛在一块)
+	CASE 48
+		PRINTFORML %CHILDNAME:53:4%！%CHILDNAME:53:4%！%CHILDNAME:53:4%！%UNICODE(0x2764)%
+		PRINTFORML 我，不可阻挡，不可战胜，不可估量！生二十的孩子对我来说也不成问题！干脆来五十个好了！
+		PRINTFORML 当然可不要搞错什么！我可是会爱我每一个孩子也会对他们了如指掌的哦？！
+		PRINTFORML 只是祝福自己可不顶事呢！好好爱他们吧！这就是今天的幸福提醒了！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了%CHILDNAME:53:4%刚出生时的素描，能看出其中的爱意)
+	CASE 49
+		PRINTFORML 这个孩子一生下来，我就离十个还有一半的数量了
+		PRINTFORML 虽说，我之前好像……写我要生五十个？！
+		PRINTFORML 那样或许要花点时间，不过嘛，想成功就要稳扎稳打，一步一个脚印！ (兔子这样说恰当么？)
+		PRINTFORML 以后也得加油哦，帝！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了五只快乐的兔子，都堆在一起)
+	CASE 50
+		PRINTFORML %CHILDNAME:53:5%，终于来了！
+		PRINTFORML 就算是已经生过孩子，我也还要忙呢！我现在还会有时间画画么？！
+		PRINTFORML 即使没时间了，我也会把我未来所有孩子的面容铭刻在心的！我还没有忘记我第一次看到%CHILDNAME:53:1%的时候呢！
+		PRINTFORML 但是，现在我得给%CHILDNAME:53:5%和%CHILDNAME:53:3%摊点时间了！\@ CHILD_SEX:53:1 == 1 ? 她 # 他\@身体还有点弱，不过没关系！ 我也会爱%CHILDNAME:53:3%和%CHILDNAME:53:1%的！%CHILDNAME:53:1%，你一定要好起来啊！
+		PRINTFORML 只要\@ CHILD_SEX:53:1 == 1 ? 她 # 他\@还健康，我就会一直爱\@ CHILD_SEX:53:1 == 1 ? 她 # 他\@！这就是幸福的终极秘密！%UNICODE(0x2764)%%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了%CHILDNAME:53:5%刚出生时的素描。有些泪水沾在纸上（喜极而泣？）)
+	CASE 51
+		PRINTFORML 幸福小贴士：开后宫！
+		PRINTFORML 真不敢相信我、铃仙、师匠，还有辉夜大人，都跟%CALLNAME:MASTER%%UNICODE(0x2764)%做过！ 能一起分享，感觉棒棒的呢！
+		PRINTFORML 这么说可能有点奇怪。难道我自己不想让%HE_SHE_CN(MASTER)%只属于我呢？那肯定想啊！
+		PRINTFORML 不过即使这样，我们也在一块生活，所以大家都很特别哦！此外，能做正宫也是值得的！
+		PRINTFORML 幸福就是要跟他人分享的！尤其是和亲朋好友一起！！！
+	CASE 52
+		PRINTFORML 幸福提醒：长根鸡鸡？？？
+		PRINTFORML 这我还真不知道，可是这事就发生在我身上了！生活有时就是这样奇怪。我可不是男孩子啊！
+		PRINTFORML 我试着摸了一下，感觉……很棒！以后我会找个好机会用上它的！
+		PRINTFORML
+		PRINTFORML 当然，不说玩笑话了。实际上今天的提醒是：要积极看待生活！
+	CASE 53
+		PRINTFORML 幸福提醒：长根鸡鸡！！！
+		PRINTFORML 能把它插进%CALLNAME:MASTER%身体里可真舒服呢！%UNICODE(0x2764)%有这么个宝真是太幸运啦！
+		PRINTFORML 好——的！那我可得用这肉棒去干点大事啦！从现在起会变得更加有趣起来的！
+		PRINTFORML
+		PRINTFORMDL (这一页画了一只可爱羞脸的兔子，身下是……庞然大物)
+	CASE 54
+		PRINTFORML 能有根鸡鸡真是太棒了！这么说有点怪，但这的确是真的哦！
+		PRINTFORML 我都没想过我会在铃仙里面射出来呢！生活就是如此刺激着我么！她那手足无措的样子真的好可爱好可爱！！
+		PRINTFORML 她要是有了我的孩子会怎么样呢？%UNICODE(0x2764)%
+	CASE 55
+		PRINTFORMDL (这一页画了倒在地上的你，双眼大大的叉。一只兔子骄傲地站在你身上)
+	CASE 56
+		PRINTFORML 我要搬走啦！拜啦，各位！
+		PRINTFORML 我不会忘记和你们一起熬夜一起玩乐的日子的！我爱你们大家！
+		PRINTFORML 幸福提醒：即使和家人分离是很艰难的事，可是和新人们一起生活也会很刺激的！
+		PRINTFORML 不要怕！就让生活指引你的方向吧！
+	CASE 57
+		PRINTFORML %CALLNAME:MASTER%决定搬过来了！大家都好好欢迎了%HE_SHE_CN(MASTER)%呢！
+		PRINTFORML 从现在起我们会为每一位住客举办留宿晚宴的！真是太好啦！
+		PRINTFORML 幸福提醒：特别之人来到家里，就好好欢迎吧！%UNICODE(0x2764)%
+	CASE 58
+		PRINTFORML %CALLNAME:MASTER%摸着我大肚子的那一刻，我感到了圆满！%UNICODE(0x2764)%
+		PRINTFORML 能再怀个孩子，真是太好啦！我很快乐哦！我很幸福哦！！
+		PRINTFORML 想快乐的话，就让那个会带个孩子给你的Ta摸摸你的肚肚吧！%UNICODE(0x2764)%
+	CASE 59
+		PRINTFORML 当“它”在我体内时，我都快夹不住“它”了！%UNICODE(0x2764)%
+		PRINTFORML 我应该承认么？写这个真的好么？我都不想把“它”拿出来！%UNICODE(0x2764)%%UNICODE(0x2764)%
+		PRINTFORML 玩具什么的，一点用都没有！必须得是%CALLNAME:MASTER%的才对哦！越里面越好哦！%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了一只被插的兔子，很是“喜悦”，里面被挑弄着的子宫也画出来了)
+	CASE 60
+		PRINTFORML 我的手可巧啦。我绝对是个雕刻大师！
+		PRINTFORML 所以我想用黏土捏一个……但是我还做不到，干脆就在这里画一个好了！
+		PRINTFORML 我最喜爱的艺术品哟！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画了一柱雕塑，不会错的，是你的“屌塑”。每一点细节都体现出来了，很可能是按照记忆来创作的)
+	CASE 61
+		PRINTFORML 了解别人的唯一办法，就是跟他们说话！问问他们的兴趣爱好吧！
+		PRINTFORML 展示自己的喜好吧，人们会喜欢你的！试着去理解他们吧，这样你就会收获幸福了！
+		PRINTFORML 今天，我就问了%CALLNAME:MASTER%%HE_SHE_CN(MASTER)%最喜欢的事物是什么！当然啦，我不会告诉别人%HE_SHE_CN(MASTER)%说了什么的！%UNICODE(0x2764)%
+		PRINTFORML 至于我自己？答案可不是只有一个么！🥕
+	CASE 62
+		PRINTFORML 女孩子们，要幸福，就要可爱哟！兔子的话，还有先天优势！
+		PRINTFORML 有些孩子也很性感呢！说到这个，兔子也是最棒的！
+		PRINTFORML 那又可爱又性感的怎么办？那我可就要狠狠嫉妒了！真的！我应该是最幸运的那个吧，那铃仙怎么会那样有魅力呢？！
+		PRINTFORML 几乎是完胜啊！但是我不会放弃的！女孩子也应该要有个强大的心灵！
+		PRINTFORML 之后，我会好好报复她的，就找个有人的地方掀她的裙子！可是那样的话，她尴尬的样子也一定会巨可爱的啊！这不公平啊！！！！
+	CASE 63
+		PRINTFORML 水气球！
+		PRINTFORML 把它扔向铃仙，然后等着她的表演吧！乐趣无穷哦！
+		PRINTFORML 除非，我的用完了！我要看看%CALLNAME:MASTER%会不会试试的！
+		PRINTFORML 幸福提醒：抓紧机会去捣蛋吧！
+		PRINTFORML
+		PRINTFORMDL (这一页画了铃仙，从头湿到脚。更多的气球砸向她，她挥着手悲泣着)
+	CASE 64
+		PRINTFORML 问师匠叫她不要拿我做试验很过分吗？她本来是个天才嘛，那她为什么还需要这么多的帮助？！
+		PRINTFORML 她就应该自己喝了那试验品的！💀
+		PRINTFORML 我身上的肌肉都感觉要爆炸了！我难道要在床上躺一整天么？才不要啊！
+		PRINTFORML 幸福提醒：不要喝师匠给你的任何东西！！！！！！！
+	CASE 65
+		PRINTFORML 问师匠叫她不要拿我做试验很过分吗？她本来是个天才嘛，那她为什么还需要这么多的帮助？！
+		PRINTFORML 她就应该自己喝了那试验品的！💀
+		PRINTFORML 至少%CALLNAME:MASTER%来救了我！可怜的家伙， %HE_SHE_CN(MASTER)%就那样融化到地上了！你的牺牲我们不会忘记的！！！
+		PRINTFORML 幸福提醒：不要喝师匠给你的任何东西！！！！！！！
+	CASE 66
+		PRINTFORMDL (这一页画了一幅四格漫画。第一幕：帝交给铃仙一个小东西)
+		PRINTFORML 「来一块幸运饼干吧！」
+		CALL CHARA_TEXT([[鈴仙]], "「哦，看起来很不错！」")
+		PRINTFORML
+		PRINTFORMDL (第二幕：饼干在铃仙的脸上爆炸了，在火光中能看到她的双眼)
+		PRINTFORMDL 轰！
+		PRINTFORML
+		PRINTFORMDL (第三幕：冒着眼的铃仙威胁似的向帝伸出拳头)
+		CALL CHARA_TEXT([[鈴仙]], "「我会让你为此付出代价的！」")
+		PRINTFORML 「但是，你有没有看那条签语呢？」
+		PRINTFORML
+		PRINTFORMDL (第四幕：铃仙拿着一张签条)
+		PRINTFORML 愿你有爆炸般的好运
+		CALL CHARA_TEXT([[鈴仙]], "「哦，所以说我到头来是个幸运儿咯！谢谢你啊，帝！！！」")
+	CASE 67
+		PRINTFORML 和别人分享活动也是建立羁绊的好方式！当然，好的关系也会带来幸福！
+		PRINTFORML 今天，%CALLNAME:MASTER%帮我在永远亭做饭了！真的好有趣，以后我还要再试一试！ 
+		PRINTFORML 可是我不想起灶啊，那我们就得去别的地方弄些食物了！不做饭的饭宴！那样会不会？！……
+		PRINTFORML 切，这可不好玩！这主意蠢死啦！
+		PRINTFORML
+		PRINTFORMDL (这一页画了一只饱餐一顿后的胖兔子，肚子隆到天上睡着大觉。旁边有个空盘子)
+	CASE 68
+		PRINTFORML 我已经跟铃仙一起做%UNICODE(0x2764)%了三次了！
+		PRINTFORML 要知道她有时候很没烦人，可是挑弄起来就很好玩了！%UNICODE(0x2764)%%CALLNAME:MASTER%很喜欢她呢，我也很高兴！
+		PRINTFORML 幸福提醒：找个可爱的家伙，在床上狠狠欺负！%UNICODE(0x2764)% (开玩笑的！)
+		PRINTFORML
+		PRINTFORMDL (这一页画着光着身子，显得很羞涩的铃仙。她试图遮盖自己)
+	CASE 69
+		PRINTFORML 铃仙越来越能取悦%CALLNAME:MASTER%呢！我为她感到骄傲！
+		PRINTFORML 我们已经做%UNICODE(0x2764)%了这么多次了，简直就像発情了的兔子呢！等等，我们不就是那样的么！
+		PRINTFORML %CALLNAME:MASTER%，你也是，可得尽力让我们快乐哦！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL (这一页画着光着身子的铃仙，她以一种很色情的倚姿用很糟%UNICODE(0x2764)%糕的眼光看着你)
+	CASE 70
+		PRINTFORML 真不敢相信自从我遇见%CALLNAME:MASTER%起已经过去好几年了！
+		PRINTFORML 一想到在这么短的时间里我的生活改变了不知多少，我的心都要翻跟头了！
+		PRINTFORML %CALLNAME:MASTER%，以后也一定要跟我一起过明年哦，还有明年的明年，明年的明年的明年……就这样一直过下去！！
+		PRINTFORML
+		PRINTFORMDL (这一页画着你和帝互相牵着手)
+	CASE 71
+		PRINTFORML 铃仙在%CALLNAME:MASTER%身边时，完全就变了个人呢！我就知道%HE_SHE_CN(MASTER)%们有缘分的！%UNICODE(0x2764)%
+		PRINTFORML 正如我所料，%HE_SHE_CN(MASTER)%们真是炒鸡可爱啊！我都要嫉妒了！下次一定要拿这事好好嘲弄嘲弄她！
+		PRINTFORML 能看到人们这样快乐着，生活不就是如此美好么？
+	CASE 72
+		PRINTFORML 铃仙终于是恋爱了！别问我怎么知道的，那种事她根本藏不住！
+		PRINTFORML 那我们要怎么做呢？天知道！生活就是不断探索啊！
+		PRINTFORML 幸福提醒：幸福是需要分享的，也要给别人一点幸福哦！显而易见，这些都要归功于我！！
+		PRINTFORML
+		PRINTFORMDL (这一页画了铃仙，双手紧紧按着胸口，似乎在渴望着什么。她的头上画着一个大大的爱心)
+	CASE 73
+		PRINTFORML %CALLNAME:MASTER%居然是个大变态！多么冲击性的事实啊！！ 
+		PRINTFORML %HE_SHE_CN(MASTER,1)%馋我的身子·，但我可不会放过他！要是%HE_SHE_CN(MASTER)%还敢再来的话，我就给%HE_SHE_CN(MASTER)%一个教训！
+		PRINTFORML 幸福提醒：不要让别人随意摆布你！有必要的话，就用身体去回击！
+	CASE 74
+		PRINTFORML 幸福小贴士：对付捣乱的家伙，就用上你的全部招数吧！%UNICODE(0x2764)%
+		PRINTFORML 女孩子，拥有着最强大的性之里技！凭借这个，甚至能够做到化敌为友！
+		PRINTFORML  不要停下来啊！%UNICODE(0x2764)%%UNICODE(0x2764)%
+	CASE 75
+		PRINTFORML 我迷路了……
+		PRINTFORML 但是自我感觉良好！！！！！！
+		PRINTFORML 想再这样下去呢……是不是有点糟糕了啊？光是想想就要发抖了呢！%UNICODE(0x2764)%
+		PRINTFORML %CALLNAME:MASTER%，快点回来吧！%UNICODE(0x2764)%%UNICODE(0x2764)%%UNICODE(0x2764)%
+	CASE 76
+		PRINTFORML 胡萝卜🥕骑士！♪ 直面艰难人生！♪ 胡萝卜🥕骑士！♪ 把恐惧吞下去！♪ 跳起来，冲啊！♪ 别停下来！♪
+		PRINTFORML
+		PRINTFORMDL (这一页画着胡萝卜骑士🥕的裸体英雄像)
+	CASE 77
+		PRINTFORML 年糕%UNICODE(0x2764)%骑士！♪ 翻过高山！♪ 年糕%UNICODE(0x2764)%骑士！♪ 把它捣个稀烂！♪ 跳起来，冲啊！♪ 别停下来！♪
+		PRINTFORML
+		PRINTFORMDL (这一页画着Mochi%UNICODE(0x2764)%Rider的裸体英雄像)
+	CASE 78
+		PRINTFORML 我受了好多苦啊！生孩子真不容易，尤其是一连生这么多次！
+		PRINTFORML 但是！我的小兔崽子们！！！它们太漂亮了！！！！我好爱它们每一张小脸，把它们抱在怀里的幸福感简直难以置信！！！！！！！
+		PRINTFORML 它们太珍贵了，我还想要更多！这么快就说出这种话，是不是不太好？希望%CALLNAME:MASTER%也一样爱它们！
+		PRINTFORML
+		PRINTFORMDL （这里画着新生儿们的细致素描。她把每张小脸都画得一丝不苟。）
+	CASE 79
+		PRINTFORML 小小的兔宝宝！我此生挚爱！
+		PRINTFORML 现在我已经是第二次当妈妈了！我从不知道自己能这么幸福！
+		PRINTFORML %CALLNAME:MASTER%，谢谢你让我知道了什么是真正的幸福！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL （这里画着新生儿们的细致素描。你能从中感受到深深的怜爱。）
+	CASE 80
+		PRINTFORML 新一批宝宝来啦！它们太棒了，我幸福得要死！
+		PRINTFORML 不过我还不能死！我要当世界上最好的妈妈，为了它们，也为了它们所有的兄弟姐妹！
+		PRINTFORML
+		PRINTFORMDL （这里画着新生儿们的细致素描。满满都是母爱。）
+	CASE 81
+		PRINTFORML 兔宝宝！兔宝宝！兔宝宝！%UNICODE(0x2764)%
+		PRINTFORML 我感觉自己势不可挡、战无不胜、无人能敌！就算三十个孩子我也不在话下！干脆来五十个吧！
+		PRINTFORML 不过别误会哦！它们每一个我都爱，每一个我都了如指掌，知道吗？！
+		PRINTFORML 别只是数着自己有多幸福！要好好珍惜！这就是今天的幸福小贴士！%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL （这里画着新生儿们的细致素描。画得简直到了偏执的地步。）
+	CASE 82
+		PRINTFORML 最新的一批终于来啦！
+		PRINTFORML 刚生完就忙得不可开交！往后我还不知道有没有工夫画画呢？！
+		PRINTFORML 就算没时间，我也要把未来每一个孩子的脸都刻在心上！我到现在还记得第一次见到%CHILDNAME:53:1%时的模样！
+		PRINTFORML 不过现在，我会为每一个孩子挤出时间的！我会一直爱着它们，直到它们长大健壮！
+		PRINTFORML 等它们长大健壮了，我还要继续爱它们！这就是幸福的终极秘诀！%UNICODE(0x2764)%%UNICODE(0x2764)%
+		PRINTFORML
+		PRINTFORMDL （这里画着新生儿们的细致素描。纸页上沾着（喜悦的？）泪痕。）
+ENDSELECT
+PRINTFORML
+RESETCOLOR
+
+;=============================
+@M_KOJO_EGG_MESSAGE_COM_K53_406
+;=============================
+CALL M_KOJO_EGG_MESSAGE_COM_K53_406_1
+RETURN RESULT
+
+;=============================
+@M_KOJO_EGG_MESSAGE_COM_K53_406_1
+;コマンド口上
+;TFLAG:194（誰の日記を読んでいるか）
+;TFLAG:194がXXでない場合は他人の日記なので注意。
+;PAGEは書かれてあるページ数。
+;SHIRAHU(XX)はキャラXXの状態が正常かどうか。
+;=============================
+
+CALL M_KOJO_EGG_COLOR_K53
+IF SHIRAHU(53) && TFLAG:194 == 53
+	IF FIRSTTIME("TewiDiary")
+		PRINTFORMW 「诶？！你居然真的在看那个？！那可是女孩子的私密哦！」
+		PRINTFORMDW 这本书的名字说是《幸福指南》，那她这不就是想让别人去读么？
+		PRINTFORMW 「诶嘿嘿，是这样没错，这的确是本指南……不过其实它更像是本画册，或者说日记……」
+		PRINTFORMW 「总之，这很让我为难！就连我都不知道我在里面写了什么！」
+		PRINTFORMW 「也许我写了一些私事……或者我那秘密武器的计划……」
+		PRINTFORMDW 秘密武器……难道有什么意外惊喜？你告诉帝你想看看
+		PRINTFORMW 「呃，那……好吧。只是你、你要记住啊，别看得太认真了！这只不过是我打趣随便弄的玩意！」
+	ENDIF
+ENDIF
+
+;=============================
+@M_KOJO_EGG_DIARYSETTING_K53(ARG, ARG:1 = 0)
+;日記発生処理の一括管理関数
+;=============================
+SIF DIARY:53:ARG != 0
+	RETURN
+IF ARG:1
+	DIARY:53:ARG = 2
+ELSE
+	DIARY:53:ARG = 3
+ENDIF
+CALL CHARA_DIARY_PAGESETTING(53, ARG)
+
