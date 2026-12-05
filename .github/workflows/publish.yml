@@ -243,6 +243,20 @@ jobs:
             fi
             url="$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq ".assets[] | select(.name == \"$asset\") | .browser_download_url")"
             [ -n "$url" ] || { echo "FAIL release $tag 查不到资产 $asset（release 被删过 / 资产被换名，请人工处理）"; exit 1; }
+            # 2026-12-05 MARKET-VAULT：GitHub Releases 直链在大陆直连超时（资源包当年加
+            # vault 是同一原因）。zip/7z 资产一律改指 CF 边缘 vault 镜像；vault 回非 200
+            # 就硬失败，防止索引指向一个 worker VAULT_ASSETS 没收录的资产（届时玩家 404）。
+            case "$asset" in
+              *.zip | *.7z)
+                vault_url="https://eratw-android.asia/vault/$asset"
+                vault_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --head --max-time 20 "$vault_url" || echo 000)"
+                if [ "$vault_status" != "200" ]; then
+                  echo "FAIL vault 镜像 $vault_url 回 $vault_status（worker VAULT_ASSETS 未收录该资产 / 不可达），请先部署 worker 再发布"
+                  exit 1
+                fi
+                url="$vault_url"
+                ;;
+            esac
             curl --fail --silent --show-error --location --output "$p" "$url" \
               || { echo "FAIL 匿名下载失败 $url"; exit 1; }
             # 不可变硬闸：远端资产必须与本地按同一规则重算的 zip 逐字节全等
