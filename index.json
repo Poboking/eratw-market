@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-04T04:20:15.000Z",
+  "generatedAt": "2026-12-05T07:34:28.000Z",
   "packs": [
+    {
+      "kind": "kojo-pack",
+      "id": "my.kojo.pack",
+      "version": "1.0.0",
+      "name": "海外版因潘帝口上",
+      "author": "匿名",
+      "license": "参考原 README",
+      "minAppVersion": "0.0.0",
+      "zip": {
+        "url": "https://github.com/Poboking/eratw-market/releases/download/my.kojo.pack-v1.0.0/my.kojo.pack-1.0.0.zip",
+        "sha256": "79b8fcb4b8f3766222924f8853eafb9b7ff6a5b50092f7e24edbd1897c446ffb",
+        "bytes": 543863
+      },
+      "fileCount": 42,
+      "unpackedBytes": 2001740
+    },
     {
       "kind": "resource-pack",
       "id": "tw-background-pack",
