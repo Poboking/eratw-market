@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "kind": "kojo-pack",
+  "id": "rala.potion-no-water",
+  "version": "1.0.0",
+  "name": "药水调合不消耗水补丁",
+  "author": "Ralata",
+  "license": "参见原README",
+  "redistribute": true,
+  "summary": "由于玩起来的时候感觉反复打水调和药水操作太繁琐了于是改成了像家庭菜园一样只检测水而不消耗水。",
+  "minAppVersion": "0.0.0",
+  "files": [
+    {"path": "files/ERB/コマンド関連/COMF/日常系/COMF446 調合する.ERB", "bytes": 43070, "sha256": "ee2de1b23840e875adb8a212a8c39231e60c0cb17c50d7e32304ddd6a03209cc"},
+    {"path": "files/ERB/魔改内容/qol/qol_PHARMACY.ERB", "bytes": 42522, "sha256": "39d251e3904c1210652174eadda13dfa391515029986cdb555270b2ec5fc6226"},
+    {"path": "files/README-免水补丁.txt", "bytes": 1253, "sha256": "7b552080cca983d2356a3157b6180ce7317eb00f1698b39e1fde4953c4e4ae77"}
+  ]
+}
