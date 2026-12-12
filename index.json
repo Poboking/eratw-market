@@ -1,7 +1,24 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-09T04:37:41.000Z",
+  "generatedAt": "2026-12-09T10:29:34.000Z",
   "packs": [
+    {
+      "kind": "kojo-pack",
+      "id": "rala.potion-no-water",
+      "version": "1.0.0",
+      "name": "药水调合不消耗水补丁",
+      "author": "Ralata",
+      "license": "参见原README",
+      "summary": "由于玩起来的时候感觉反复打水调和药水操作太繁琐了于是改成了像家庭菜园一样只检测水而不消耗水。",
+      "minAppVersion": "0.0.0",
+      "zip": {
+        "url": "https://eratw-android.asia/vault/rala.potion-no-water-1.0.0.zip",
+        "sha256": "5eb502ab7dbd8af488560d43c040aedb1caf77155d04f6fdc111748adc3b9502",
+        "bytes": 22077
+      },
+      "fileCount": 3,
+      "unpackedBytes": 86845
+    },
     {
       "kind": "resource-pack",
       "id": "tw-background-pack",
