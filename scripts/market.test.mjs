@@ -178,3 +178,18 @@ test('manifest/stamp 保留 overrideFunctions（非空数组与显式空数组�
     assert.equal(v.status, 0, v.stderr);
   }
 });
+
+test('validate 对非数组 files 走 FAIL 而不是未捕获 TypeError', () => {
+  for (const bad of [42, 'files/a.txt', null, { length: 1 }]) {
+    const d = tmp(), packs = emptyPacks(d);
+    makePack(packs, 'kojo-pack', 'demo-a', '1.0.0', 'a.txt', 'alpha');
+    const mf = join(packs, 'kojo-pack', 'demo-a', '1.0.0', 'pack.json');
+    const j = JSON.parse(readFileSync(mf, 'utf8'));
+    j.files = bad;
+    writeJson(mf, j);
+    const r = run(['validate', packs]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /FAIL .*files 必须是数组/);
+    assert.doesNotMatch(r.stderr, /TypeError/);
+  }
+});
