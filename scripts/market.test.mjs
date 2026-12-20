@@ -193,3 +193,23 @@ test('validate 对非数组 files 走 FAIL 而不是未捕获 TypeError', () => 
     assert.doesNotMatch(r.stderr, /TypeError/);
   }
 });
+
+test('zip 条目路径含冒号被拒（与 Worker 端 NTFS 备用数据流闸同口径）', () => {
+  const d = tmp(), packs = emptyPacks(d);
+  makePack(packs, 'kojo-pack', 'demo-a', '1.0.0', 'a.txt', 'alpha');
+  const zipPath = join(d, 'demo.zip');
+  const z = run(['zip', packs, 'kojo-pack/demo-a/1.0.0', zipPath]);
+  assert.equal(z.status, 0, z.stderr);
+  // 把本地头与中央目录里的同名条目改成等长冒号名（CRC/长度不变，只改路径字节）。
+  const buf = readFileSync(zipPath);
+  let n = 0;
+  for (let i = buf.indexOf('files/a.txt'); i >= 0; i = buf.indexOf('files/a.txt', i + 1)) {
+    buf.write('files/a:b.c', i, 'latin1');
+    n += 1;
+  }
+  assert.equal(n, 2, '应同时在本地头与中央目录改名');
+  writeFileSync(zipPath, buf);
+  const r = run(['verify', packs, 'kojo-pack/demo-a/1.0.0', zipPath]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /含冒号/);
+});
