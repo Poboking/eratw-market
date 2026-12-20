@@ -155,3 +155,26 @@ test('packs/** 下 resource-pack 仍被拒（CI 上传面堵死）', () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /未知 kind/);
 });
+
+test('manifest/stamp 保留 overrideFunctions（非空数组与显式空数组都不丢）', () => {
+  const d = tmp(), packs = emptyPacks(d);
+  makePack(packs, 'kojo-pack', 'demo-a', '1.0.0', 'a.txt', 'alpha');
+  const mf = join(packs, 'kojo-pack', 'demo-a', '1.0.0', 'pack.json');
+
+  for (const names of [['GET_MESSAGE', 'SHOW_STATUS'], []]) {
+    const j = JSON.parse(readFileSync(mf, 'utf8'));
+    j.overrideFunctions = names;
+    writeJson(mf, j);
+
+    const r = run(['manifest', packs, 'kojo-pack/demo-a/1.0.0']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout).overrideFunctions, names);
+
+    const s = run(['stamp', packs, 'kojo-pack/demo-a/1.0.0']);
+    assert.equal(s.status, 0, s.stderr);
+    assert.deepEqual(JSON.parse(readFileSync(mf, 'utf8')).overrideFunctions, names);
+
+    const v = run(['validate', packs]);
+    assert.equal(v.status, 0, v.stderr);
+  }
+});
