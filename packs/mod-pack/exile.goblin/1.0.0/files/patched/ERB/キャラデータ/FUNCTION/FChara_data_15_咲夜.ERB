@@ -1,0 +1,92 @@
+﻿@Fキャラデータ15(ARG, O_DATA)
+#FUNCTIONS
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIMS O_DATA
+#DIMS V_NAME
+SELECTCASE O_DATA
+CASE OBJKEY_称呼
+	RETURNF "咲夜"
+;こっから衣装設定
+CASE OBJKEY_今日のパジャマ
+	RETURNF "【睡衣】吊带睡裙"
+CASE OBJKEY_普段着_帽子
+	RETURNF @"{[[頭装備_女仆发箍]]}"
+CASE OBJKEY_普段着_靴
+	RETURNF @"{[[靴_鞋子]]}"
+CASE OBJKEY_普段着_靴下
+	IF FLAG:2 > 0
+		RETURNF @"{[[靴下_吊带袜]]}"
+	ELSE
+		RETURNF @"{[[靴下_长筒袜]]}"
+	ENDIF
+CASE OBJKEY_普段着_ワンピース
+	RETURNF @"{[[ワンピース_围裙洋装]]}"
+CASE OBJKEY_普段着_その他１
+	RETURNF @"{[[その他衣装_丝带]]}"
+CASE OBJKEY_普段着_その他２
+	RETURNF @"{[[その他衣装_小刀]]}"
+
+CASE OBJKEY_固有下着形容詞
+	RETURNF "带吊带的"
+CASE OBJKEY_固有下半身下着名
+	RETURNF "高级丝绸胖次"
+CASE OBJKEY_固有上半身下着
+	RETURNF "1"
+CASE OBJKEY_固有上半身下着名
+	RETURNF "高级丝绸胸罩"
+CASE OBJKEY_固有下着着用条件
+	SIF !RAND:(3 - (2 * 勝負内衣判定([[咲夜]])))
+		RETURNF "1"
+CASE OBJKEY_固有下着透ける_前
+	RETURNF "1"
+CASE OBJKEY_固有下着透ける_後
+	RETURNF "1"
+CASE OBJKEY_固有下着生地厚さ
+	RETURNF "2"
+;特殊衣装
+CASE OBJKEY_デート衣装, OBJKEY_人里デート衣装, OBJKEY_おうちデート衣装
+	RETURNF @"{[[外出女仆套装]]}"
+
+CASE OBJKEY_固有指令
+	IF 成人再教育插件开关 == 1
+		RETURNF "与咲夜对话"
+	ELSE	
+		RETURNF "红魔馆出差服务"
+	ENDIF
+CASE OBJKEY_固有指令実行可能
+	;[DSH补丁-哥布林] 红魔馆出差服务（委托哥布林）不可用
+	IF 成人再教育插件开关 == 1
+		RETURNF "1"
+	ENDIF
+
+;料理関連
+CASE OBJKEY_料理_喜欢的味道
+	RETURNF TASTE_鱼料理 + "/" + TASTE_香料 + "/" + TASTE_中华料理 + "/" + TASTE_炖菜 + "/" + TASTE_甜 + "/" + TASTE_清淡 + "/" + TASTE_豪华 + "/" + TASTE_上品 + "/" + TASTE_家常 + "/" + TASTE_酥脆 + "/" + TASTE_绚烂 + "/" + (TASTE_酸 + "/") * 3
+CASE OBJKEY_料理_讨厌的味道
+	RETURNF TASTE_朴素 + "/" + TASTE_野趣 + "/" + TASTE_咸 + "/" + TASTE_咸 + "/" + TASTE_虫肉 + "/" + TASTE_虫肉 + "/" + TASTE_虫肉 + "/" + TASTE_谜之料理 + "/" + TASTE_谜之料理 + "/" + TASTE_谜之料理 + "/" + TASTE_谜之料理 + "/" + TASTE_谜之料理 + "/"
+CASE OBJKEY_料理_助手效果
+	RETURNF TASTE_隐藏之味 + "/" + TASTE_秘术 + "/"
+;贈り物関連
+CASE OBJKEY_感性_喜欢
+	RETURNF TASTE_青 + "/" + TASTE_美丽的 + "/" + TASTE_朴素的 + "/" + TASTE_西洋风 + "/" + TASTE_别致 + "/" + (TASTE_钟表 + "/" + TASTE_餐具 + "/") * 3 + (TASTE_潇洒的 + "/" + TASTE_女仆的 + "/" + TASTE_时的 + "/" + TASTE_时空的 + "/" + TASTE_怀表 + "/" + TASTE_小刀 + "/") * 5
+CASE OBJKEY_感性_讨厌
+	RETURNF TASTE_强力 + "/" + TASTE_洛丽塔 + "/" + (TASTE_烟袋 + "/") * 3
+
+;ここは依頼IDが関連しない情報
+;依頼発生率スカ2/一般3/固有5
+CASE OBJKEY_没有依頼発生率
+	RETURNF "2"
+CASE OBJKEY_一般依頼発生率
+	RETURNF "3"
+CASE OBJKEY_固有依頼発生率
+	RETURNF "5"
+CASE OBJKEY_固有依頼最終要素
+	RETURNF "101"
+CASEELSE
+	;固有依頼関連のデータにバトンタッチ
+	SIF STRCOUNT(O_DATA, "依頼")
+		RETURNF F固有依頼15(ARG, O_DATA, V_NAME)
+ENDSELECT
+
+
