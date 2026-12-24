@@ -1,7 +1,24 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-20T06:49:41.000Z",
+  "generatedAt": "2026-12-24T14:40:34.000Z",
   "packs": [
+    {
+      "kind": "kojo-pack",
+      "id": "exile.goblin",
+      "version": "1.0.1",
+      "name": "开除红魔馆哥布林",
+      "author": "Ralata",
+      "license": "参见原README",
+      "summary": "移除红魔馆哥布林路人，停用公共场合阻止、厨房料理、霍夫哥布林委托及咲夜对话中的哥布林服务选项（源态 ERB 覆盖包，安装启用后需重启游戏生效）。",
+      "minAppVersion": "0.0.0",
+      "zip": {
+        "url": "https://eratw-android.asia/vault/exile.goblin-1.0.1.zip",
+        "sha256": "e8aa4c941437ad3a00c69491993b1e2b0c2e384f1d278a4daf676da63f9fa664",
+        "bytes": 63067
+      },
+      "fileCount": 8,
+      "unpackedBytes": 198326
+    },
     {
       "kind": "kojo-pack",
       "id": "rala.potion-no-water",
