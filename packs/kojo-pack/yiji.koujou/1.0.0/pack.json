@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "kind": "kojo-pack",
+  "id": "yiji.koujou",
+  "version": "1.0.0",
+  "name": "病娇依姬",
+  "author": "国人",
+  "license": "参见原README",
+  "redistribute": true,
+  "minAppVersion": "0.0.0",
+  "files": [
+    {"path": "files/依姬/M_KOJO_K98_COUNTER.ERB", "bytes": 17855, "sha256": "e058a755f74b88be4923f2bc9379a7dea6e31e2bc102ce5e4df150c50b6a3149"},
+    {"path": "files/依姬/M_KOJO_K98_UPDATE.ERB", "bytes": 27408, "sha256": "8b38f1c2467dccfe5d1760dd29439996f878dda5bc27b58deb34c095cbf2e44e"},
+    {"path": "files/依姬/M_KOJO_K98_イベント.ERB", "bytes": 677153, "sha256": "32f5f6885c1a54f6e971de9bb1ac3f9b920bd4c203f05ca3627d3b6ca1ef333c"},
+    {"path": "files/依姬/M_KOJO_K98_刻印取得.ERB", "bytes": 12768, "sha256": "a0162a9ab1736fc35cfe0fa46e892f05aeaac5607404fe54137fda4e50f38dc9"},
+    {"path": "files/依姬/M_KOJO_K98_奉仕系コマンド.ERB", "bytes": 153558, "sha256": "b347fc47b8804c5e36480eacfecda6203572fd428d119ebff32fdb4446095321"},
+    {"path": "files/依姬/M_KOJO_K98_弾幕勝負.ERB", "bytes": 42403, "sha256": "36a96ba661346fa2808855378ed7bcf3cbb0ea788346153ad346ac6e6c6daad2"},
+    {"path": "files/依姬/M_KOJO_K98_性交系コマンド.ERB", "bytes": 409176, "sha256": "6fdb19a7ae3e18711c0c3bb6a2c50e88acdcf2168262d5eb60ddea1965f39633"},
+    {"path": "files/依姬/M_KOJO_K98_愛撫系コマンド.ERB", "bytes": 52676, "sha256": "6dab4509d5e97bde15d0aae4e687f3bb851cd82454ac711ad99fd2c8aa4f3fc6"},
+    {"path": "files/依姬/M_KOJO_K98_日常系コマンド.ERB", "bytes": 439632, "sha256": "b8a9ed2bd5b96ce7a48420f1eaf808dfb1c198c7ea0811a0fcf8a1b8b27dad04"},
+    {"path": "files/依姬/M_KOJO_K98_相关判定.ERB", "bytes": 5107, "sha256": "4424cac64e2dae113b99ae84b25b10527bb758effa11841eca04c697d9f2b301"},
+    {"path": "files/依姬/M_KOJO_K98_絶頂.ERB", "bytes": 156774, "sha256": "13bf0285f7aefb40cee679f3615931ba183abc9293f00aaee248f35eef18c6bf"},
+    {"path": "files/依姬/M_KOJO_K98_育児イベント.ERB", "bytes": 25009, "sha256": "befe71cb5256674a1ecd241aeba27eb2cceddf6b904ec6159a1e82df60caa439"},
+    {"path": "files/依姬/M_KOJO_K98_自慰系(あなた)コマンド.ERB", "bytes": 23243, "sha256": "92dbb084587574f15d6da7b3e025c54ebb776ac4cb0477e14481a87e77c25a7d"},
+    {"path": "files/依姬/差分集.erb", "bytes": 137004, "sha256": "70610fdbe9502d14e0708d20d43d934664ad3e3735851cd28a7f77ab0f2e40ae"}
+  ]
+}
