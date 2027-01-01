@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "kind": "kojo-pack",
+  "id": "kojo.size-rank-dlc71",
+  "version": "1.0.0",
+  "name": "口上体量风云榜（DLC 71）",
+  "author": "Poboking",
+  "license": "MIT",
+  "redistribute": true,
+  "summary": "206 项角色口上体量排行榜与 DLC 71 开关：含游戏内体量排行查看、DLC 设置列表入口与新开局挑选接管。源态 ERB 包，安装启用后需重启游戏生效。",
+  "minAppVersion": "0.2.480",
+  "files": [
+    {
+      "path": "files/ERB/DLC/DLC注册/Addition_DLC_71.ERB",
+      "bytes": 1884,
+      "sha256": "3c9e1d37c303ad3f1adbf7f34025cdb1e32bf8f8cd7b81fa504a338e5fc6bb87"
+    },
+    {
+      "path": "files/ERB/DLC/口上体量排行/KOJO_SIZE_RANK.ERB",
+      "bytes": 33342,
+      "sha256": "929999fd707789444a17bdfd21dc40042347bb956c7e5532d77cdb416468fa71"
+    },
+    {
+      "path": "files/ERB/DLC/口上体量排行/KOJO_SIZE_RANK.ERH",
+      "bytes": 2439,
+      "sha256": "0f8cfed7e997666e0ca942a8b16b49f2c95d54f9528f718ee1676b9e6d4535bd"
+    },
+    {
+      "path": "files/ERB/DLC/口上体量排行/KOJO_SIZE_RANK_DATA.ERH",
+      "bytes": 2995,
+      "sha256": "1702803af1b9de9323f187bbdfa38ca9cf419854bc6aa405759327363269eecf"
+    },
+    {
+      "path": "files/ERB/魔改内容/qol/z_KOJO_SIZE_RANK_HOOK.ERB",
+      "bytes": 3442,
+      "sha256": "fcb3f0cb22e0eed0fff8b5068db0010399f62bbe2cda3c131a156c7af09644ba"
+    }
+  ]
+}
