@@ -1,0 +1,53 @@
+;==============================================================
+; 口上体量风云榜 DLC 注册文件（DLC 71）
+; 遵循官方 Addition_DLC_70 / Addition_DLC_X 方法1（无需注册，直接以 DLC_Toggle 为数据源）
+; 官方自动发现点：
+;   - 补丁列表按钮：DLC/OPTIONPRINT.ERB 经 OPTION_PRINT_DLC_71 / DLC_NAME_71 识别
+;   - 补丁详情页：DLC/DLCCHIOSEMENU.ERB 的 @GETINFO_DLC 经 TRYCCALLFORM GETINFO_DLC_71 调用
+;   - 开局前设定：NEWGAME/NEWGAME_MAKE.ERB 的 游戏前的选择设定 自动扫描 _71 钩子
+;==============================================================
+
+;补丁名称,必须含有
+@DLC_NAME_71
+#FUNCTIONS
+#LOCALSIZE 1
+#LOCALSSIZE 1
+RETURNF "口上体量风云榜"
+
+;补丁详情页面：说明 + 总开关 + 同一套体量风云榜（15条/页，支持单剧本/角色双榜）
+@GETINFO_DLC_71
+#LOCALSIZE 1
+#LOCALSSIZE 1
+CALL KOJOSIZE_MAIN_LOOP("INGAME", 1)
+RETURN
+
+;DLC在目录中的颜色，1红危险，2橙高难，3黄低难，4绿优化，5蓝拓展，0灰待定
+@DLC_BUTTON_COLOR_71
+#LOCALSIZE 1
+#LOCALSSIZE 1
+RETURN 4
+
+;选项行
+@OPTION_PRINT_DLC_71
+CALL Pt01(DLC_Toggle:71:0,71,GETMETHS("DLC_NAME_71",""))
+
+;更新补丁时要进行的处理（本补丁直接读写 DLC_Toggle:71:*，无额外全局镜像变量需同步）
+@OTHER_DLC_Toggle_71(ARG)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+;本补丁开关与偏好均直接读写 DLC_Toggle:71:*，ARG=0/1 皆无需同步镜像变量
+RETURN
+
+;是否允许开局选择
+@NEWGAME_MAKE_DLC_TOGGLE_71
+#LOCALSIZE 1
+#LOCALSSIZE 1
+RESULTS '= "口上体量风云榜(新开局用「单个剧本/角色体量排行榜」挑选口上，15条/页带累计条；首次进入挑选默认开启)"
+RETURN 1
+
+;开局前勾选开启后的处理
+@NEWGAME_MAKE_DLC_CHECK_71
+#LOCALSIZE 1
+#LOCALSSIZE 1
+DLC_Toggle:71:0 = 1
+DLC_Toggle:71:7 = 1
