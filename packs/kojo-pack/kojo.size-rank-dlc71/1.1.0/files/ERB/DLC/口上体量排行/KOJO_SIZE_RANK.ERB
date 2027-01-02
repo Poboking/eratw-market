@@ -1,0 +1,1054 @@
+;==============================================================
+; 口上体量风云榜（KOJO SIZE RANK） DLC 编号：71
+; 纯 ERB/ERH 补丁，参考蛇版官方 DLC 模板与实用设置补丁规范编写。
+;
+; 包含两个页面，共用同一套 15 条/页的体量榜单视图：
+;   1. 新开局口上挑选界面：接管官方 QOL_KOJO_SELECTION("SELECTION")
+;      （接管方式：即插即用用 z_KOJO_SIZE_RANK_HOOK.ERB，或上游合并 hook）
+;      点击行为与官方 qol_update.ERB:58-61 一致：直写 CFLAG:口上セレクタ。
+;   2. 游戏内补丁详情页：@GETINFO_DLC_71（由官方 DLC/OPTIONDLC.ERB 自动发现调用）
+;      内含补丁说明、主开关与本榜单；切换剧本走官方
+;      @QOL_CHARACTER_GET_NEW_DIALOGUE（qol_update.ERB:616）含重置确认/UPDATE 钩子。
+;
+; 排序对象：单个剧本榜 / 角色总量榜（按钮 7001 切换）。
+; 行数来源：离线统一口径常量表 KOJOSIZE_DB_*（默认），可切作者自报优先。
+; 统计口径详见 tools/gen_kojo_size_table.py 顶部注释与 KOJO_SIZE_RANK_DATA.ERH。
+;==============================================================
+
+;--------------------------------------------------------------
+; 离线常量表二分查找（键 = NO*10 + SLOT），未收录返回 -1
+;--------------------------------------------------------------
+@KOJOSIZE_DB_FIND(KEY)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#FUNCTION
+#DIM DYNAMIC KEY
+#DIM DYNAMIC LO
+#DIM DYNAMIC HI
+#DIM DYNAMIC MID
+LO = 0
+HI = KOJOSIZE_DB_N - 1
+WHILE LO <= HI
+	MID = (LO + HI) / 2
+	IF KOJOSIZE_DB_KEY:MID == KEY
+		RETURNF KOJOSIZE_DB_LINE:MID
+	ELSEIF KOJOSIZE_DB_KEY:MID < KEY
+		LO = MID + 1
+	ELSE
+		HI = MID - 1
+	ENDIF
+WEND
+RETURNF -1
+
+;--------------------------------------------------------------
+; 从作者自述 RESULTS:2 中解析「有效输出行：N」（兼容「有效行数N」）
+;--------------------------------------------------------------
+@KOJOSIZE_PARSE_AUTHOR(L_S)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#FUNCTION
+#DIMS DYNAMIC L_S
+#DIM DYNAMIC POS
+#DIM DYNAMIC TAGW
+#DIMS DYNAMIC TAIL
+#DIM DYNAMIC L_I
+#DIM DYNAMIC CODE
+#DIM DYNAMIC NUM
+#DIM DYNAMIC SKIP
+#DIM DYNAMIC FOUND
+POS = STRFIND(L_S, "有效输出行")
+IF POS >= 0
+	TAGW = STRLENS("有效输出行")
+ELSE
+	POS = STRFIND(L_S, "有效行数")
+	SIF POS < 0
+		RETURNF 0
+	TAGW = STRLENS("有效行数")
+ENDIF
+TAIL '= SUBSTRING(L_S, POS + TAGW)
+NUM = 0
+SKIP = 0
+FOUND = 0
+FOR L_I, 0, MIN(40, STRLENSU(TAIL))
+	CODE = UNICODEBYTE(SUBSTRINGU(TAIL, L_I, 1))
+	IF CODE >= 48 && CODE <= 57
+		FOUND = 1
+		NUM = NUM * 10 + (CODE - 48)
+	ELSEIF FOUND
+		BREAK
+	ELSE
+		SKIP++
+		SIF SKIP > 12
+			RETURNF 0
+	ENDIF
+NEXT
+RETURNF NUM
+
+;--------------------------------------------------------------
+; 缓存条目有效行数：统一离线口径默认；:2=1 时作者自报优先
+;--------------------------------------------------------------
+@KOJOSIZE_EFF_OF(IDX)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#FUNCTION
+#DIM DYNAMIC IDX
+IF KOJOSIZE_E_OFF:IDX >= 0
+	IF DLC_Toggle:71:2 == 1 && KOJOSIZE_E_AUT:IDX > 0
+		RETURNF KOJOSIZE_E_AUT:IDX
+	ENDIF
+	RETURNF KOJOSIZE_E_OFF:IDX
+ENDIF
+RETURNF KOJOSIZE_E_AUT:IDX
+
+;--------------------------------------------------------------
+; 简介清洗成单行 HTML 安全 tooltip（去 <br>、转义、去单引号、限长）
+;--------------------------------------------------------------
+@KOJOSIZE_MAKE_TIP(IN_S, OUT_S)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIMS DYNAMIC IN_S
+#DIMS REF OUT_S
+#DIMS DYNAMIC L_T
+L_T '= REPLACE(IN_S, "<br>", " ／ ")
+L_T '= REPLACE(L_T, "<BR>", " ／ ")
+L_T '= HTML_ESCAPE(L_T)
+L_T '= REPLACE(L_T, "'", "’")
+IF STRLENS(L_T) > 260
+	L_T '= SUBSTRING(L_T, 0, 256) + ".."
+ENDIF
+IF !STRLENS(L_T)
+	L_T '= "（作者未填写简介）"
+ENDIF
+OUT_S '= L_T
+
+;--------------------------------------------------------------
+; 构建运行期口上缓存（枚举所有角色 0..9 号剧本槽位的存在判定头函数）
+;--------------------------------------------------------------
+@KOJOSIZE_CACHE_BUILD
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIM DYNAMIC C_ID
+#DIM DYNAMIC SLOT
+#DIM DYNAMIC NOC
+#DIM DYNAMIC RES_OK
+#DIM DYNAMIC RES_SHARE
+#DIMS DYNAMIC L_NAME
+#DIMS DYNAMIC L_DESC
+#DIMS DYNAMIC L_TIP
+KOJOSIZE_E_N = 0
+FOR C_ID, 0, CHARANUM
+	NOC = NO:C_ID
+	SIF NOC <= 0
+		CONTINUE
+	FOR SLOT, 0, 10
+		SIF KOJOSIZE_E_N >= KOJOSIZE_E_CAP
+			BREAK
+		VARSET RESULT
+		VARSET RESULTS
+		RESULT:1 = 0
+		IF SLOT == 0
+			TRYCALLFORM M_KOJO_K{NOC}
+		ELSE
+			TRYCALLFORM M_KOJO_K{NOC}_{SLOT}
+		ENDIF
+		RES_OK = RESULT
+		SIF !RES_OK
+			CONTINUE
+		RES_SHARE = RESULT:1
+		L_NAME '= RESULTS:1
+		L_DESC '= RESULTS:2
+		IF !STRLENS(L_NAME)
+			L_NAME '= (SLOT ? @"第%TOKANJI(SLOT)%" # "初始")
+		ENDIF
+		CALL KOJOSIZE_MAKE_TIP(L_DESC, L_TIP)
+		KOJOSIZE_E_NO:KOJOSIZE_E_N = NOC
+		KOJOSIZE_E_CID:KOJOSIZE_E_N = C_ID
+		KOJOSIZE_E_SLOT:KOJOSIZE_E_N = SLOT
+		KOJOSIZE_E_OFF:KOJOSIZE_E_N = KOJOSIZE_DB_FIND(NOC * 10 + SLOT)
+		KOJOSIZE_E_AUT:KOJOSIZE_E_N = KOJOSIZE_PARSE_AUTHOR(L_DESC)
+		KOJOSIZE_E_SHARE:KOJOSIZE_E_N = RES_SHARE
+		KOJOSIZE_E_NAME:KOJOSIZE_E_N '= L_NAME
+		KOJOSIZE_E_TIP:KOJOSIZE_E_N '= L_TIP
+		KOJOSIZE_E_N++
+	NEXT
+NEXT
+
+;--------------------------------------------------------------
+; 排序比较器（前置比较返回 1 表示 IA 应排在 IB 前）
+;--------------------------------------------------------------
+@KOJOSIZE_SCRIPT_BEFORE(IA, IB)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#FUNCTION
+#DIM DYNAMIC IA
+#DIM DYNAMIC IB
+#DIM DYNAMIC LA
+#DIM DYNAMIC LB
+#DIM DYNAMIC UA
+#DIM DYNAMIC UB
+LA = KOJOSIZE_E_EFF:IA
+LB = KOJOSIZE_E_EFF:IB
+IF LA != LB
+	RETURNF (LA > LB ? 1 # 0)
+ENDIF
+UA = (KOJOSIZE_E_OFF:IA < 0 && KOJOSIZE_E_AUT:IA <= 0)
+UB = (KOJOSIZE_E_OFF:IB < 0 && KOJOSIZE_E_AUT:IB <= 0)
+IF UA != UB
+	RETURNF (UA == 0 ? 1 # 0)
+ENDIF
+IF KOJOSIZE_E_NO:IA != KOJOSIZE_E_NO:IB
+	RETURNF (KOJOSIZE_E_NO:IA < KOJOSIZE_E_NO:IB ? 1 # 0)
+ENDIF
+RETURNF (KOJOSIZE_E_SLOT:IA < KOJOSIZE_E_SLOT:IB ? 1 # 0)
+
+@KOJOSIZE_CHARA_BEFORE(IA, IB)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#FUNCTION
+#DIM DYNAMIC IA
+#DIM DYNAMIC IB
+IF KOJOSIZE_G_SUM:IA != KOJOSIZE_G_SUM:IB
+	RETURNF (KOJOSIZE_G_SUM:IA > KOJOSIZE_G_SUM:IB ? 1 # 0)
+ENDIF
+IF KOJOSIZE_G_MAX:IA != KOJOSIZE_G_MAX:IB
+	RETURNF (KOJOSIZE_G_MAX:IA > KOJOSIZE_G_MAX:IB ? 1 # 0)
+ENDIF
+IF KOJOSIZE_G_NO:IA != KOJOSIZE_G_NO:IB
+	RETURNF (KOJOSIZE_G_NO:IA < KOJOSIZE_G_NO:IB ? 1 # 0)
+ENDIF
+RETURNF (KOJOSIZE_G_CID:IA < KOJOSIZE_G_CID:IB ? 1 # 0)
+
+;--------------------------------------------------------------
+; 判断缓存条目是否通过当前过滤开关
+;--------------------------------------------------------------
+@KOJOSIZE_ENTRY_VISIBLE(E_I)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#FUNCTION
+#DIM DYNAMIC E_I
+SIF DLC_Toggle:71:3 == 1 && KOJOSIZE_E_OFF:E_I < 0
+	RETURNF 0
+SIF DLC_Toggle:71:4 == 1 && CFLAG:(KOJOSIZE_E_CID:E_I):口上セレクタ == KOJOSIZE_E_SLOT:E_I
+	RETURNF 0
+RETURNF 1
+
+;--------------------------------------------------------------
+; 按当前模式与开关构建排序索引、累计前缀与公共统计
+;--------------------------------------------------------------
+@KOJOSIZE_BUILD_SORT
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_J
+#DIM DYNAMIC L_G
+#DIM DYNAMIC CUR
+#DIM DYNAMIC L_N
+#DIM DYNAMIC EFF
+#DIM DYNAMIC SUM
+FOR L_I, 0, KOJOSIZE_E_N
+	KOJOSIZE_E_EFF:L_I = KOJOSIZE_EFF_OF(L_I)
+NEXT
+KOJOSIZE_TOTAL_LINES = 0
+KOJOSIZE_TOP10_LINES = 0
+KOJOSIZE_TOP50_LINES = 0
+
+IF DLC_Toggle:71:1 == 0
+	;---------- 单个剧本榜 ----------
+	L_N = 0
+	FOR L_I, 0, KOJOSIZE_E_N
+		SIF !KOJOSIZE_ENTRY_VISIBLE(L_I)
+			CONTINUE
+		KOJOSIZE_ORDER:L_N = L_I
+		L_N++
+	NEXT
+	FOR L_I, 1, L_N
+		CUR = KOJOSIZE_ORDER:L_I
+		L_J = L_I - 1
+		WHILE L_J >= 0
+			SIF !KOJOSIZE_SCRIPT_BEFORE(CUR, KOJOSIZE_ORDER:L_J)
+				BREAK
+			KOJOSIZE_ORDER:(L_J + 1) = KOJOSIZE_ORDER:L_J
+			L_J--
+		WEND
+		KOJOSIZE_ORDER:(L_J + 1) = CUR
+	NEXT
+	KOJOSIZE_N = L_N
+	KOJOSIZE_LIST_COUNT = L_N
+	SUM = 0
+	FOR L_I, 0, L_N
+		EFF = KOJOSIZE_E_EFF:(KOJOSIZE_ORDER:L_I)
+		SUM += EFF
+		KOJOSIZE_CUM:L_I = SUM
+		IF L_I < 10
+			KOJOSIZE_TOP10_LINES += EFF
+		ENDIF
+		IF L_I < 50
+			KOJOSIZE_TOP50_LINES += EFF
+		ENDIF
+	NEXT
+	KOJOSIZE_TOTAL_LINES = SUM
+ELSE
+	;---------- 角色总量榜 ----------
+	KOJOSIZE_G_N = 0
+	VARSET KOJOSIZE_G_CNT
+	VARSET KOJOSIZE_G_SUM
+	VARSET KOJOSIZE_G_MAX
+	FOR L_I, 0, KOJOSIZE_E_N
+		SIF !KOJOSIZE_ENTRY_VISIBLE(L_I)
+			CONTINUE
+		L_G = -1
+		FOR L_J, 0, KOJOSIZE_G_N
+			IF KOJOSIZE_G_CID:L_J == KOJOSIZE_E_CID:L_I
+				L_G = L_J
+				BREAK
+			ENDIF
+		NEXT
+		IF L_G < 0 && KOJOSIZE_G_N < KOJOSIZE_G_CAP
+			L_G = KOJOSIZE_G_N
+			KOJOSIZE_G_CID:L_G = KOJOSIZE_E_CID:L_I
+			KOJOSIZE_G_NO:L_G = KOJOSIZE_E_NO:L_I
+			KOJOSIZE_G_N++
+		ENDIF
+		IF L_G >= 0
+			EFF = KOJOSIZE_E_EFF:L_I
+			KOJOSIZE_G_SUM:L_G += EFF
+			KOJOSIZE_G_CNT:L_G++
+			SIF EFF > KOJOSIZE_G_MAX:L_G
+				KOJOSIZE_G_MAX:L_G = EFF
+		ENDIF
+	NEXT
+	FOR L_I, 0, KOJOSIZE_G_N
+		KOJOSIZE_G_ORDER:L_I = L_I
+	NEXT
+	FOR L_I, 1, KOJOSIZE_G_N
+		CUR = KOJOSIZE_G_ORDER:L_I
+		L_J = L_I - 1
+		WHILE L_J >= 0
+			SIF !KOJOSIZE_CHARA_BEFORE(CUR, KOJOSIZE_G_ORDER:L_J)
+				BREAK
+			KOJOSIZE_G_ORDER:(L_J + 1) = KOJOSIZE_G_ORDER:L_J
+			L_J--
+		WEND
+		KOJOSIZE_G_ORDER:(L_J + 1) = CUR
+	NEXT
+	KOJOSIZE_LIST_COUNT = KOJOSIZE_G_N
+	SUM = 0
+	FOR L_I, 0, KOJOSIZE_G_N
+		EFF = KOJOSIZE_G_SUM:(KOJOSIZE_G_ORDER:L_I)
+		SUM += EFF
+		KOJOSIZE_G_CUM:L_I = SUM
+		IF L_I < 10
+			KOJOSIZE_TOP10_LINES += EFF
+		ENDIF
+		IF L_I < 50
+			KOJOSIZE_TOP50_LINES += EFF
+		ENDIF
+	NEXT
+	KOJOSIZE_TOTAL_LINES = SUM
+ENDIF
+
+;--------------------------------------------------------------
+; 显示宽度对齐工具（STRLENS/SUBSTRING 原生按半角 1、全角 2 计算）
+;--------------------------------------------------------------
+@KOJOSIZE_PAD(IN_S, WIDTH, OUT_S)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIMS DYNAMIC IN_S
+#DIM DYNAMIC WIDTH
+#DIMS REF OUT_S
+#DIM DYNAMIC L_I
+#DIMS DYNAMIC L_T
+L_T '= IN_S
+IF STRLENS(L_T) > WIDTH && WIDTH >= 2
+	L_T '= SUBSTRING(L_T, 0, WIDTH - 2) + ".."
+ENDIF
+OUT_S '= L_T
+FOR L_I, 0, WIDTH
+	IF STRLENS(OUT_S) >= WIDTH
+		BREAK
+	ENDIF
+	OUT_S += " "
+NEXT
+
+@KOJOSIZE_PADL(IN_S, WIDTH, OUT_S)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIMS DYNAMIC IN_S
+#DIM DYNAMIC WIDTH
+#DIMS REF OUT_S
+#DIM DYNAMIC L_I
+#DIMS DYNAMIC L_T
+L_T '= IN_S
+IF STRLENS(L_T) > WIDTH && WIDTH >= 2
+	L_T '= SUBSTRING(L_T, STRLENS(L_T) - WIDTH, WIDTH)
+ENDIF
+OUT_S '= L_T
+FOR L_I, 0, WIDTH
+	IF STRLENS(OUT_S) >= WIDTH
+		BREAK
+	ENDIF
+	OUT_S '= " " + OUT_S
+NEXT
+
+;--------------------------------------------------------------
+; 比例条（默认平方根刻度，整数二分精确计算，不溢出）
+; OUT_FILL / OUT_EMPTY 为纯 ASCII 字符，宽度恒为 CELLS
+;--------------------------------------------------------------
+@KOJOSIZE_BAR_STR(VAL, MAXV, CELLS, OUT_FILL, OUT_EMPTY)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIM DYNAMIC VAL
+#DIM DYNAMIC MAXV
+#DIM DYNAMIC CELLS
+#DIMS REF OUT_FILL
+#DIMS REF OUT_EMPTY
+#DIM DYNAMIC LO
+#DIM DYNAMIC HI
+#DIM DYNAMIC MID
+#DIM DYNAMIC L_U
+#DIM DYNAMIC L_I
+L_U = 0
+IF VAL > 0 && MAXV > 0
+	IF DLC_Toggle:71:6 == 1
+		L_U = (VAL * CELLS * 10 + MAXV * 5) / (MAXV * 10)
+		SIF L_U < 1
+			L_U = 1
+	ELSE
+		LO = 0
+		HI = CELLS
+		WHILE LO <= HI
+			MID = (LO + HI) / 2
+			IF MID * MID * MAXV <= VAL * CELLS * CELLS
+				L_U = MID
+				LO = MID + 1
+			ELSE
+				HI = MID - 1
+			ENDIF
+		WEND
+		SIF L_U < 1
+			L_U = 1
+	ENDIF
+ENDIF
+L_U = MAX(0, MIN(CELLS, L_U))
+OUT_FILL '= ""
+OUT_EMPTY '= ""
+FOR L_I, 0, CELLS
+	IF L_I < L_U
+		OUT_FILL += "="
+	ELSE
+		OUT_EMPTY += "-"
+	ENDIF
+NEXT
+
+;--------------------------------------------------------------
+; 千分位百分比格式化：输入为「百分比×10」（0..1000+），输出如 38.6%
+;--------------------------------------------------------------
+@KOJOSIZE_PCT_STR(TENTHS, OUT_S)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIM DYNAMIC TENTHS
+#DIMS REF OUT_S
+#DIM DYNAMIC L_T
+#DIM DYNAMIC REM10
+L_T = MAX(0, TENTHS)
+REM10 = L_T - (L_T / 10) * 10
+OUT_S '= TOSTR(L_T / 10) + "." + TOSTR(REM10) + "％"
+
+;--------------------------------------------------------------
+; 千分位整数格式化（如 105,518），用于榜单数字易读展示
+;--------------------------------------------------------------
+@KOJOSIZE_NUM_STR(IN_N)
+#FUNCTIONS
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIM DYNAMIC IN_N
+#DIM DYNAMIC L_N
+#DIM DYNAMIC L_C
+#DIMS DYNAMIC OUT_S
+#DIMS DYNAMIC D_STR
+L_N = ABS(IN_N)
+IF L_N == 0
+	RETURNF "0"
+ENDIF
+OUT_S '= ""
+L_C = 0
+WHILE L_N > 0
+	D_STR '= TOSTR(L_N - (L_N / 10) * 10)
+	OUT_S '= D_STR + OUT_S
+	L_C++
+	L_N = L_N / 10
+	IF L_C == 3 && L_N > 0
+		OUT_S '= "," + OUT_S
+		L_C = 0
+	ENDIF
+WEND
+RETURNF OUT_S
+
+;--------------------------------------------------------------
+; 取体量能级徽章与主色调
+;--------------------------------------------------------------
+@KOJOSIZE_TIER_STYLE(LINES, OUT_COLOR, OUT_BADGE)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIM DYNAMIC LINES
+#DIMS REF OUT_COLOR
+#DIMS REF OUT_BADGE
+IF LINES >= 50000
+	OUT_COLOR '= "#0xFFD700"
+	OUT_BADGE '= "词典级"
+ELSEIF LINES >= 20000
+	OUT_COLOR '= "#0xFF8C42"
+	OUT_BADGE '= "鸿篇巨制"
+ELSEIF LINES >= 10000
+	OUT_COLOR '= "#0x00E5FF"
+	OUT_BADGE '= "大部头"
+ELSEIF LINES >= 5000
+	OUT_COLOR '= "#0x80ED99"
+	OUT_BADGE '= "长卷"
+ELSEIF LINES >= 2000
+	OUT_COLOR '= "#0xC77DFF"
+	OUT_BADGE '= "中篇"
+ELSE
+	OUT_COLOR '= "#0x8ECAE6"
+	OUT_BADGE '= "小品"
+ENDIF
+
+;--------------------------------------------------------------
+; 体量风云榜视图（只显示不收输入；与交互循环分离，同官方 VIEW 架构）
+; PAGE 为 0 起页码，越界自动夹取并回写 KOJOSIZE_CUR_PAGE / MAXPAGE
+;--------------------------------------------------------------
+@KOJOSIZE_VIEW(WORK_MODE, PAGE, SHOW_INFO, NOTICE, INFO_OPEN)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIMS DYNAMIC WORK_MODE
+#DIM DYNAMIC PAGE
+#DIM DYNAMIC SHOW_INFO
+#DIMS DYNAMIC NOTICE
+#DIM DYNAMIC INFO_OPEN
+#DIM DYNAMIC LC
+#DIM DYNAMIC MAXP
+#DIM DYNAMIC L_P
+#DIM DYNAMIC L_K
+#DIM DYNAMIC POS
+#DIM DYNAMIC E_I
+#DIM DYNAMIC G_I
+#DIM DYNAMIC C_ID
+#DIM DYNAMIC LINES
+#DIM DYNAMIC MAXV
+#DIM DYNAMIC CUMV
+#DIM DYNAMIC PCT10
+#DIM DYNAMIC CPCT10
+#DIM DYNAMIC TOPP
+#DIMS DYNAMIC L_H
+#DIMS DYNAMIC RANK_S
+#DIMS DYNAMIC NAME_S
+#DIMS DYNAMIC P1
+#DIMS DYNAMIC P2
+#DIMS DYNAMIC P3
+#DIMS DYNAMIC P4
+#DIMS DYNAMIC P5
+#DIMS DYNAMIC P5B
+#DIMS DYNAMIC LINES_S
+#DIMS DYNAMIC PCT_S
+#DIMS DYNAMIC CPCT_S
+#DIMS DYNAMIC FILL
+#DIMS DYNAMIC EMPTY
+#DIMS DYNAMIC BAR_COL
+#DIMS DYNAMIC BADGE
+#DIMS DYNAMIC RANK_COL
+#DIMS DYNAMIC TIP
+#DIMS DYNAMIC TAIL_S
+#DIMS DYNAMIC TMP_S
+
+LC = KOJOSIZE_LIST_COUNT
+MAXP = LC > 0 ? ((LC - 1) / KOJOSIZE_PER_PAGE + 1) # 1
+L_P = MAX(0, MIN(PAGE, MAXP - 1))
+KOJOSIZE_CUR_PAGE = L_P
+KOJOSIZE_MAXPAGE = MAXP
+
+;---------- 补丁详情说明区（游戏内补丁详情页专用，可折叠） ----------
+IF SHOW_INFO
+	HTML_PRINT "<font color='#0x00E5FF'><b>◆ 口上体量风云榜（DLC 71） 补丁详情</b></font>"
+	PRINTBUTTON "[补丁说明：展开/收起]", 7101
+	PRINTL
+	IF INFO_OPEN
+		PRINTFORML 按「有效打印文本行数」为口上排体量大小的趣味榜单。支持「单个剧本」与「角色总量」双榜、一页 15 条。
+		PRINTFORML 默认使用统一离线口径（口上目录内 PRINT 文本行与 HTML_PRINT，去注释/死代码/按钮指令），与作者简介自报数分离。
+		PRINTFORML 未进离线表的第三方新口上自动排在榜尾不丢失；鼠标悬停任意行可查看该口上的完整简介与统计来源。
+		PRINTFORML 本页（补丁详情页）切换剧本会走官方 UPDATE 流程；新开局挑选页仅在下方「接管新开局」开启时生效，直写选择器不重置角色。
+	ENDIF
+	DRAWLINE
+ENDIF
+
+;---------- 主标题与模式状态 ----------
+IF WORK_MODE == "SELECTION"
+	HTML_PRINT "<font color='#0xFFD700'><b>★ 口上体量风云榜 · 新开局挑选 ★</b></font>"
+ELSE
+	HTML_PRINT "<font color='#0xFFD700'><b>★ 口上体量风云榜 · 游戏内切换 ★</b></font>"
+ENDIF
+IF DLC_Toggle:71:1 == 0
+	HTML_PRINT "<font color='#0x00E5FF'>当前榜单：单个剧本榜（各角色不同剧本独立比拼）</font>"
+ELSE
+	HTML_PRINT "<font color='#0x00E5FF'>当前榜单：角色总量榜（按角色全部上榜口上合计行数比拼）</font>"
+ENDIF
+
+; 累计条总览：前10项与前50项头部集中度（受 :5 累计条开关控制）
+IF DLC_Toggle:71:5 == 0 && KOJOSIZE_TOTAL_LINES > 0
+	TOPP = KOJOSIZE_TOP10_LINES * 1000 / KOJOSIZE_TOTAL_LINES
+	CALL KOJOSIZE_BAR_STR(KOJOSIZE_TOP10_LINES, KOJOSIZE_TOTAL_LINES, KOJOSIZE_BAR_CELLS, FILL, EMPTY)
+	CALL KOJOSIZE_PCT_STR(TOPP, PCT_S)
+	HTML_PRINT "<font color='#0xA9B7C6'>累计条·前10项集中度 </font><font color='#0xFFD700'>" + FILL + "</font><font color='#0x5A6675'>" + EMPTY + "</font><font color='#0xFFD700'> " + PCT_S + "</font>"
+	TOPP = KOJOSIZE_TOP50_LINES * 1000 / KOJOSIZE_TOTAL_LINES
+	CALL KOJOSIZE_BAR_STR(KOJOSIZE_TOP50_LINES, KOJOSIZE_TOTAL_LINES, KOJOSIZE_BAR_CELLS, FILL, EMPTY)
+	CALL KOJOSIZE_PCT_STR(TOPP, PCT_S)
+	HTML_PRINT "<font color='#0xA9B7C6'>累计条·前50项集中度 </font><font color='#0x00E5FF'>" + FILL + "</font><font color='#0x5A6675'>" + EMPTY + "</font><font color='#0x00E5FF'> " + PCT_S + "</font>"
+ENDIF
+
+HTML_PRINT "<font color='#0x8D99AE'>本榜条目 </font><font color='#0xFFD700'>" + TOSTR(LC) + "</font><font color='#0x8D99AE'> 项 ／ 上榜有效行总计 </font><font color='#0xFFD700'>" + KOJOSIZE_NUM_STR(KOJOSIZE_TOTAL_LINES) + "</font><font color='#0x8D99AE'> 行 ／ 页码 </font><font color='#0x00E5FF'>" + TOSTR(L_P + 1) + " / " + TOSTR(MAXP) + "</font><font color='#0x8D99AE'> ／ 点击行或键盘输入 1~15 直接挑选</font>"
+
+;---------- 控制按钮区 ----------
+HTML_PRINT "<button value='7001'>[排序对象:" + (DLC_Toggle:71:1 == 0 ? "单个剧本" # "角色总量") + "]</button> <button value='7002'>[行数口径:" + (DLC_Toggle:71:2 == 0 ? "统一离线统计" # "作者自报优先") + "]</button> <button value='7006'>[比例条刻度:" + (DLC_Toggle:71:6 == 0 ? "平方根" # "线性") + "]</button>"
+HTML_PRINT "<button value='7003'>[未收录新口上:" + (DLC_Toggle:71:3 == 0 ? "显示在榜尾" # "隐藏") + "]</button> <button value='7004'>[当前已选剧本:" + (DLC_Toggle:71:4 == 0 ? "全部显示" # "隐藏") + "]</button> <button value='7005'>[累计条与累计列:" + (DLC_Toggle:71:5 == 0 ? "显示" # "隐藏") + "]</button>"
+IF SHOW_INFO
+	IF DLC_Toggle:71:0
+		HTML_PRINT "<button value='7100'><font color='#0x00FFCC'>[接管新开局口上挑选：已开启（点此关闭）]</font></button>"
+	ELSE
+		HTML_PRINT "<button value='7100'><font color='#0xAAAAAA'>[接管新开局口上挑选：已关闭（点此开启）]</font></button>"
+	ENDIF
+ENDIF
+
+IF STRLENS(NOTICE)
+	HTML_PRINT "<font color='#0x70E000'>▶ " + NOTICE + "</font>"
+ELSE
+	PRINTL
+ENDIF
+
+;---------- 列头（宽度与下方行严格一致） ----------
+CALL KOJOSIZE_PAD("[序号]", 8, P1)
+CALL KOJOSIZE_PAD((DLC_Toggle:71:1 == 0 ? "角色 / 剧本名" # "角色名（上榜本数）"), KOJOSIZE_NAME_W, P2)
+CALL KOJOSIZE_PAD("体量比例条(20格)", 20, P3)
+CALL KOJOSIZE_PADL((DLC_Toggle:71:1 == 0 ? "有效行数" # "合计行数"), 11, P4)
+CALL KOJOSIZE_PADL("占总库", 7, P5)
+CALL KOJOSIZE_PADL("累计占比", 8, P5B)
+HTML_PRINT "<font color='#0x8D99AE'>" + P1 + " " + P2 + " " + P3 + " " + P4 + " " + P5 + (DLC_Toggle:71:5 == 0 ? " " + P5B # "") + "</font>"
+
+;---------- 15 条榜单行 ----------
+IF LC <= 0
+	HTML_PRINT "<font color='#0xFF6666'>当前过滤条件下没有可显示的口上条目，请关闭过滤或切换榜单模式。</font>"
+ELSE
+	FOR L_K, 0, KOJOSIZE_PER_PAGE
+		POS = L_P * KOJOSIZE_PER_PAGE + L_K
+		SIF POS >= LC
+			BREAK
+		IF DLC_Toggle:71:1 == 0
+			E_I = KOJOSIZE_ORDER:POS
+			C_ID = KOJOSIZE_E_CID:E_I
+			LINES = KOJOSIZE_E_EFF:E_I
+			CUMV = KOJOSIZE_CUM:POS
+			TIP '= KOJOSIZE_E_TIP:E_I
+			CALL KOJOSIZE_TIER_STYLE(LINES, BAR_COL, BADGE)
+			IF KOJOSIZE_E_OFF:E_I < 0
+				BADGE '= (KOJOSIZE_E_AUT:E_I > 0 ? "新口上·自报" # "未统计")
+				BAR_COL '= "#0x999999"
+			ENDIF
+			NAME_S '= CALLNAME:C_ID + " / " + KOJOSIZE_E_NAME:E_I
+			TAIL_S '= ""
+			SIF CFLAG:C_ID:口上セレクタ == KOJOSIZE_E_SLOT:E_I
+				TAIL_S '= "  ★当前使用"
+		ELSE
+			G_I = KOJOSIZE_G_ORDER:POS
+			C_ID = KOJOSIZE_G_CID:G_I
+			LINES = KOJOSIZE_G_SUM:G_I
+			CUMV = KOJOSIZE_G_CUM:POS
+			CALL KOJOSIZE_TIER_STYLE(KOJOSIZE_G_MAX:G_I, BAR_COL, BADGE)
+			NAME_S '= CALLNAME:C_ID + "（共" + TOSTR(KOJOSIZE_G_CNT:G_I) + "本）"
+			TIP '= "角色体量合计。最大单本：" + TOSTR(KOJOSIZE_G_MAX:G_I) + " 行；点击展开本角色全部剧本明细并挑选。徽章档位按最大单本计：" + BADGE
+			TAIL_S '= "  → 展开 " + TOSTR(KOJOSIZE_G_CNT:G_I) + " 本明细（最大单本 " + KOJOSIZE_NUM_STR(KOJOSIZE_G_MAX:G_I) + " 行）"
+		ENDIF
+
+		IF POS == 0
+			RANK_COL '= "#0xFFD700"
+		ELSEIF POS == 1
+			RANK_COL '= "#0xD8D8D8"
+		ELSEIF POS == 2
+			RANK_COL '= "#0xE59A5C"
+		ELSE
+			RANK_COL '= "#0xB0BEC5"
+		ENDIF
+		RANK_S '= "[" + TOSTR(POS + 1) + "]"
+		CALL KOJOSIZE_PAD(RANK_S, 8, P1)
+		CALL KOJOSIZE_PAD(NAME_S, KOJOSIZE_NAME_W, P2)
+
+		MAXV = 0
+		IF DLC_Toggle:71:1 == 0
+			SIF KOJOSIZE_N > 0
+				MAXV = KOJOSIZE_E_EFF:(KOJOSIZE_ORDER:0)
+		ELSE
+			SIF KOJOSIZE_G_N > 0
+				MAXV = KOJOSIZE_G_SUM:(KOJOSIZE_G_ORDER:0)
+		ENDIF
+		CALL KOJOSIZE_BAR_STR(LINES, MAXV, KOJOSIZE_BAR_CELLS, FILL, EMPTY)
+
+		LINES_S '= KOJOSIZE_NUM_STR(LINES) + "行"
+		CALL KOJOSIZE_PADL(LINES_S, 11, P4)
+		IF KOJOSIZE_TOTAL_LINES > 0
+			PCT10 = LINES * 1000 / KOJOSIZE_TOTAL_LINES
+		ELSE
+			PCT10 = 0
+		ENDIF
+		CALL KOJOSIZE_PCT_STR(PCT10, PCT_S)
+		CALL KOJOSIZE_PADL(PCT_S, 7, P5)
+
+		L_H '= "<button value='" + TOSTR(8000 + L_K) + "' title='" + TIP + "'>"
+		L_H += "<font color='" + RANK_COL + "'>" + P1 + "</font> "
+		L_H += "<font color='#0xE8E8E8'>" + P2 + "</font> "
+		L_H += "<font color='" + BAR_COL + "'>" + FILL + "</font><font color='#0x5A6675'>" + EMPTY + "</font> "
+		L_H += "<font color='#0xFFEE88'>" + P4 + "</font> "
+		L_H += "<font color='#0xC77DFF'>" + P5 + "</font>"
+		IF DLC_Toggle:71:5 == 0
+			CPCT10 = (KOJOSIZE_TOTAL_LINES > 0 ? CUMV * 1000 / KOJOSIZE_TOTAL_LINES # 0)
+			CALL KOJOSIZE_PCT_STR(CPCT10, CPCT_S)
+			CALL KOJOSIZE_PADL(CPCT_S, 8, TMP_S)
+			L_H += " <font color='#0x90EE90'>" + TMP_S + "</font>"
+		ENDIF
+		L_H += "<font color='" + BAR_COL + "'> [" + BADGE + "]</font>"
+		IF STRLENS(TAIL_S)
+			IF STRFIND(TAIL_S, "★当前使用") >= 0
+				L_H += "<font color='#0x70FF70'>" + TAIL_S + "</font>"
+			ELSE
+				L_H += "<font color='#0x80DEEA'>" + TAIL_S + "</font>"
+			ENDIF
+		ENDIF
+		L_H += "</button>"
+		HTML_PRINT L_H
+	NEXT
+ENDIF
+
+;---------- 底部翻页与操作 ----------
+DRAWLINEFORM －
+HTML_PRINT "<button value='8101'>　［首页］　</button><button value='8102'>　［上一页］　</button><button value='8103'>　［下一页］　</button><button value='8104'>　［尾页］　</button><font color='#0x90EE90'>　第 " + TOSTR(L_P + 1) + " / " + TOSTR(MAXP) + " 页　</font><button value='0'><font color='#0xFF8A80'>　［返回］　</font></button>"
+IF WORK_MODE == "SELECTION"
+	PRINTL 提示：本界面选择仅写入剧本选择器（与官方开局挑选一致），按［返回］进入下一步。
+ELSE
+	PRINTL 提示：本界面切换剧本会调用官方切换流程（按剧本框架决定是否重置进度并执行 UPDATE）。也可输入 1~15 快速选行。
+ENDIF
+
+;--------------------------------------------------------------
+; 执行一次挑选/切换（开局直写 CFLAG，游戏内走官方 QOL 切换函数）
+;--------------------------------------------------------------
+@KOJOSIZE_DO_SELECT(C_ID_TO, SLOT_TO, WORK_MODE, NOTICE)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIM DYNAMIC C_ID_TO
+#DIM DYNAMIC SLOT_TO
+#DIMS DYNAMIC WORK_MODE
+#DIMS REF NOTICE
+#DIM DYNAMIC OLD_SLOT
+#DIM DYNAMIC REQ_RESET
+#DIMS DYNAMIC TARGET_NAME
+
+NOTICE '= ""
+IF !INRANGE(C_ID_TO, 0, CHARANUM - 1)
+	NOTICE '= "目标角色编号无效"
+	RETURN
+ENDIF
+VARSET RESULT
+VARSET RESULTS
+IF SLOT_TO == 0
+	TRYCALLFORM M_KOJO_K{NO:C_ID_TO}
+ELSE
+	TRYCALLFORM M_KOJO_K{NO:C_ID_TO}_{SLOT_TO}
+ENDIF
+TARGET_NAME '= (STRLENS(RESULTS:1) ? RESULTS:1 # "初始")
+
+IF WORK_MODE == "SELECTION"
+	CFLAG:C_ID_TO:口上セレクタ = SLOT_TO
+	NOTICE '= @"已选定 %CALLNAME:C_ID_TO% 的「%TARGET_NAME%」剧本（开局前可继续调整）"
+	CALL KOJOSIZE_BUILD_SORT
+	RETURN
+ENDIF
+
+OLD_SLOT = CFLAG:C_ID_TO:口上セレクタ
+IF OLD_SLOT == SLOT_TO
+	PRINTFORML 真的要重置%CALLNAME:C_ID_TO%的当前剧本进度吗？
+	PRINTFORML 关系、事件、能力、标志等都将被重置
+	CALL ASK_YN
+	IF !RESULT
+		CALL RESET_KOJO_CHARA(C_ID_TO, 1)
+		NOTICE '= CALLNAME:C_ID_TO + " 的当前剧本已重置"
+	ELSE
+		NOTICE '= "已取消重置"
+	ENDIF
+	CALL KOJOSIZE_BUILD_SORT
+	RETURN
+ENDIF
+
+VARSET RESULT
+VARSET RESULTS
+IF SLOT_TO == 0
+	TRYCALLFORM M_KOJO_K{NO:C_ID_TO}
+ELSE
+	TRYCALLFORM M_KOJO_K{NO:C_ID_TO}_{SLOT_TO}
+ENDIF
+REQ_RESET = !GETBIT(RESULT:1, OLD_SLOT) && !剧本错误警告:C_ID_TO
+CALL QOL_CHARACTER_GET_NEW_DIALOGUE(C_ID_TO, SLOT_TO, REQ_RESET)
+IF CFLAG:C_ID_TO:口上セレクタ == SLOT_TO
+	NOTICE '= @"%CALLNAME:C_ID_TO% 已切换至「%TARGET_NAME%」剧本"
+ELSE
+	NOTICE '= @"%CALLNAME:C_ID_TO% 的剧本切换已取消或未完成"
+ENDIF
+CALL KOJOSIZE_BUILD_SORT
+
+;--------------------------------------------------------------
+; 单角色剧本明细子页（角色总量榜点击行后进入；剧本数≤10 一页全展示）
+;--------------------------------------------------------------
+@KOJOSIZE_CHARA_DETAIL_LOOP(C_ID, WORK_MODE)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIM DYNAMIC C_ID
+#DIMS DYNAMIC WORK_MODE
+#DIM DYNAMIC SUB_IDX, 16
+#DIM DYNAMIC SUB_N
+#DIM DYNAMIC SUB_SUM
+#DIM DYNAMIC SUB_MAX
+#DIM DYNAMIC RUN_CUM
+#DIM DYNAMIC L_I
+#DIM DYNAMIC L_J
+#DIM DYNAMIC CUR
+#DIM DYNAMIC E_I
+#DIM DYNAMIC LINES
+#DIM DYNAMIC REDRAW_RECORD
+#DIM DYNAMIC LINE_RECORD
+#DIM DYNAMIC SEL
+#DIM DYNAMIC ROW
+#DIMS DYNAMIC NOTICE
+#DIMS DYNAMIC L_H
+#DIMS DYNAMIC P1
+#DIMS DYNAMIC P2
+#DIMS DYNAMIC P3
+#DIMS DYNAMIC P4
+#DIMS DYNAMIC P5
+#DIMS DYNAMIC P5B
+#DIMS DYNAMIC TMP_S
+#DIMS DYNAMIC FILL
+#DIMS DYNAMIC EMPTY
+#DIMS DYNAMIC BAR_COL
+#DIMS DYNAMIC BADGE
+#DIMS DYNAMIC PCT_S
+#DIMS DYNAMIC CPCT_S
+
+SUB_N = 0
+SUB_SUM = 0
+SUB_MAX = 0
+FOR L_I, 0, KOJOSIZE_E_N
+	IF KOJOSIZE_E_CID:L_I == C_ID && SUB_N < 16
+		SUB_IDX:SUB_N = L_I
+		SUB_N++
+	ENDIF
+NEXT
+FOR L_I, 1, SUB_N
+	CUR = SUB_IDX:L_I
+	L_J = L_I - 1
+	WHILE L_J >= 0
+		IF KOJOSIZE_E_EFF:(SUB_IDX:L_J) >= KOJOSIZE_E_EFF:CUR
+			BREAK
+		ENDIF
+		SUB_IDX:(L_J + 1) = SUB_IDX:L_J
+		L_J--
+	WEND
+	SUB_IDX:(L_J + 1) = CUR
+NEXT
+FOR L_I, 0, SUB_N
+	LINES = KOJOSIZE_E_EFF:(SUB_IDX:L_I)
+	SUB_SUM += LINES
+	SIF LINES > SUB_MAX
+		SUB_MAX = LINES
+NEXT
+
+CURRENTREDRAW
+REDRAW_RECORD = RESULT
+REDRAW 0
+NOTICE '= ""
+LINE_RECORD = LINECOUNT
+WHILE 1
+	HTML_PRINT "<font color='#0xFFD700'><b>◆ " + CALLNAME:C_ID + " 的口上明细（按体量降序，共 " + TOSTR(SUB_N) + " 本，合计 " + KOJOSIZE_NUM_STR(SUB_SUM) + " 行）</b></font>"
+	PRINTL 点击某一行即可挑选该剧本（悬停查看作者完整简介）；键盘输入 1~15 亦可直接选行。
+	CALL KOJOSIZE_PAD("[序号]", 8, P1)
+	CALL KOJOSIZE_PAD("剧本名（悬停看完整简介）", KOJOSIZE_NAME_W, P2)
+	CALL KOJOSIZE_PAD("比例条(相对本人)", 20, P3)
+	CALL KOJOSIZE_PADL("有效行数", 11, P4)
+	CALL KOJOSIZE_PADL("占本人", 7, P5)
+	CALL KOJOSIZE_PADL("累计占比", 8, P5B)
+	HTML_PRINT "<font color='#0x8D99AE'>" + P1 + " " + P2 + " " + P3 + " " + P4 + " " + P5 + (DLC_Toggle:71:5 == 0 ? " " + P5B # "") + "</font>"
+
+	RUN_CUM = 0
+	FOR L_I, 0, SUB_N
+		E_I = SUB_IDX:L_I
+		LINES = KOJOSIZE_E_EFF:E_I
+		RUN_CUM += LINES
+		CALL KOJOSIZE_TIER_STYLE(LINES, BAR_COL, BADGE)
+		IF KOJOSIZE_E_OFF:E_I < 0
+			BADGE '= (KOJOSIZE_E_AUT:E_I > 0 ? "新口上·自报" # "未统计")
+			BAR_COL '= "#0x999999"
+		ENDIF
+		CALL KOJOSIZE_PAD("[" + TOSTR(L_I + 1) + "]", 8, P1)
+		CALL KOJOSIZE_PAD(KOJOSIZE_E_NAME:E_I, KOJOSIZE_NAME_W, P2)
+		CALL KOJOSIZE_BAR_STR(LINES, SUB_MAX, KOJOSIZE_BAR_CELLS, FILL, EMPTY)
+		CALL KOJOSIZE_PADL(KOJOSIZE_NUM_STR(LINES) + "行", 11, P4)
+		CALL KOJOSIZE_PCT_STR((SUB_SUM > 0 ? LINES * 1000 / SUB_SUM # 0), PCT_S)
+		CALL KOJOSIZE_PADL(PCT_S, 7, P5)
+		L_H '= "<button value='" + TOSTR(8000 + L_I) + "' title='" + KOJOSIZE_E_TIP:E_I + "'>"
+		L_H += "<font color='#0xB0BEC5'>" + P1 + "</font> "
+		L_H += "<font color='#0xE8E8E8'>" + P2 + "</font> "
+		L_H += "<font color='" + BAR_COL + "'>" + FILL + "</font><font color='#0x5A6675'>" + EMPTY + "</font> "
+		L_H += "<font color='#0xFFEE88'>" + P4 + "</font> "
+		L_H += "<font color='#0xC77DFF'>" + P5 + "</font>"
+		IF DLC_Toggle:71:5 == 0
+			CALL KOJOSIZE_PCT_STR((SUB_SUM > 0 ? RUN_CUM * 1000 / SUB_SUM # 0), CPCT_S)
+			CALL KOJOSIZE_PADL(CPCT_S, 8, TMP_S)
+			L_H += " <font color='#0x90EE90'>" + TMP_S + "</font>"
+		ENDIF
+		L_H += "<font color='" + BAR_COL + "'> [" + BADGE + "]</font>"
+		SIF CFLAG:C_ID:口上セレクタ == KOJOSIZE_E_SLOT:E_I
+			L_H += "<font color='#0x70FF70'>  ★当前使用</font>"
+		L_H += "</button>"
+		HTML_PRINT L_H
+	NEXT
+	DRAWLINEFORM －
+	IF STRLENS(NOTICE)
+		HTML_PRINT "<font color='#0x70E000'>▶ " + NOTICE + "</font>"
+	ENDIF
+	HTML_PRINT "<button value='0'><font color='#0xFF8A80'>　［返回角色榜］　</font></button>"
+	VARSET RESULT
+	INPUT
+	SEL = RESULT
+	NOTICE '= ""
+	SELECTCASE SEL
+		CASE 0
+			CLEARLINE LINECOUNT - LINE_RECORD
+			BREAK
+		CASE 1 TO 15
+			ROW = SEL - 1
+		CASE 8000 TO 8014
+			ROW = SEL - 8000
+		CASEELSE
+			ROW = -1
+	ENDSELECT
+	IF ROW >= 0 && ROW < SUB_N
+		E_I = SUB_IDX:ROW
+		CALL KOJOSIZE_DO_SELECT(C_ID, KOJOSIZE_E_SLOT:E_I, WORK_MODE, NOTICE)
+	ENDIF
+	CLEARLINE LINECOUNT - LINE_RECORD
+WEND
+REDRAW REDRAW_RECORD
+
+;--------------------------------------------------------------
+; 榜单主交互循环（开局挑选页与补丁详情页共用）
+; WORK_MODE："SELECTION" = 新开局直写选择器；其他（"INGAME"）= 游戏内官方切换
+; SHOW_INFO：1 = 顶部附带补丁详情说明与「接管新开局」开关
+;--------------------------------------------------------------
+@KOJOSIZE_MAIN_LOOP(WORK_MODE, SHOW_INFO = 0)
+#LOCALSIZE 1
+#LOCALSSIZE 1
+#DIMS DYNAMIC WORK_MODE
+#DIM DYNAMIC SHOW_INFO
+#DIM DYNAMIC PAGE
+#DIM DYNAMIC INFO_OPEN
+#DIM DYNAMIC REDRAW_RECORD
+#DIM DYNAMIC LINE_RECORD
+#DIM DYNAMIC SEL
+#DIM DYNAMIC ROW
+#DIM DYNAMIC POS
+#DIM DYNAMIC E_I
+#DIM DYNAMIC G_I
+#DIMS DYNAMIC NOTICE
+
+CALL KOJOSIZE_CACHE_BUILD
+CALL KOJOSIZE_BUILD_SORT
+CURRENTREDRAW
+REDRAW_RECORD = RESULT
+REDRAW 0
+PAGE = 0
+NOTICE '= ""
+INFO_OPEN = SHOW_INFO ? 1 # 0
+LINE_RECORD = LINECOUNT
+WHILE 1
+	CALL KOJOSIZE_VIEW(WORK_MODE, PAGE, SHOW_INFO, NOTICE, INFO_OPEN)
+	PAGE = KOJOSIZE_CUR_PAGE
+	VARSET RESULT
+	INPUT
+	SEL = RESULT
+	NOTICE '= ""
+	SELECTCASE SEL
+		CASE 0
+			CLEARLINE LINECOUNT - LINE_RECORD
+			BREAK
+		CASE 8101
+			PAGE = 0
+		CASE 8102
+			PAGE = (PAGE - 1 + KOJOSIZE_MAXPAGE) - ((PAGE - 1 + KOJOSIZE_MAXPAGE) / KOJOSIZE_MAXPAGE) * KOJOSIZE_MAXPAGE
+		CASE 8103
+			PAGE = (PAGE + 1) - ((PAGE + 1) / KOJOSIZE_MAXPAGE) * KOJOSIZE_MAXPAGE
+		CASE 8104
+			PAGE = KOJOSIZE_MAXPAGE - 1
+		CASE 7001
+			DLC_Toggle:71:1 = !DLC_Toggle:71:1
+			CALL KOJOSIZE_BUILD_SORT
+			PAGE = 0
+		CASE 7002
+			DLC_Toggle:71:2 = !DLC_Toggle:71:2
+			CALL KOJOSIZE_BUILD_SORT
+			PAGE = 0
+		CASE 7003
+			DLC_Toggle:71:3 = !DLC_Toggle:71:3
+			CALL KOJOSIZE_BUILD_SORT
+			PAGE = 0
+		CASE 7004
+			DLC_Toggle:71:4 = !DLC_Toggle:71:4
+			CALL KOJOSIZE_BUILD_SORT
+			PAGE = 0
+		CASE 7005
+			DLC_Toggle:71:5 = !DLC_Toggle:71:5
+		CASE 7006
+			DLC_Toggle:71:6 = !DLC_Toggle:71:6
+		CASE 7100
+			DLC_Toggle:71:0 = !DLC_Toggle:71:0
+			CALL OTHER_DLC_Toggle_71(1)
+		CASE 7101
+			INFO_OPEN = !INFO_OPEN
+		CASE 1 TO 15
+			ROW = SEL - 1
+			POS = PAGE * KOJOSIZE_PER_PAGE + ROW
+			IF POS >= KOJOSIZE_LIST_COUNT
+				NOTICE '= "本页该序号位置没有条目"
+				CLEARLINE LINECOUNT - LINE_RECORD
+				CONTINUE
+			ENDIF
+			IF DLC_Toggle:71:1 == 0
+				E_I = KOJOSIZE_ORDER:POS
+				CALL KOJOSIZE_DO_SELECT(KOJOSIZE_E_CID:E_I, KOJOSIZE_E_SLOT:E_I, WORK_MODE, NOTICE)
+			ELSE
+				G_I = KOJOSIZE_G_ORDER:POS
+				CALL KOJOSIZE_CHARA_DETAIL_LOOP(KOJOSIZE_G_CID:G_I, WORK_MODE)
+				CALL KOJOSIZE_BUILD_SORT
+			ENDIF
+		CASE 8000 TO 8014
+			ROW = SEL - 8000
+			POS = PAGE * KOJOSIZE_PER_PAGE + ROW
+			IF POS >= KOJOSIZE_LIST_COUNT
+				NOTICE '= "本页该序号位置没有条目"
+				CLEARLINE LINECOUNT - LINE_RECORD
+				CONTINUE
+			ENDIF
+			IF DLC_Toggle:71:1 == 0
+				E_I = KOJOSIZE_ORDER:POS
+				CALL KOJOSIZE_DO_SELECT(KOJOSIZE_E_CID:E_I, KOJOSIZE_E_SLOT:E_I, WORK_MODE, NOTICE)
+			ELSE
+				G_I = KOJOSIZE_G_ORDER:POS
+				CALL KOJOSIZE_CHARA_DETAIL_LOOP(KOJOSIZE_G_CID:G_I, WORK_MODE)
+				CALL KOJOSIZE_BUILD_SORT
+			ENDIF
+	ENDSELECT
+	CLEARLINE LINECOUNT - LINE_RECORD
+WEND
+REDRAW REDRAW_RECORD

@@ -1,0 +1,56 @@
+;==============================================================
+; 口上体量风云榜（DLC 71）全局声明
+; 纯 ERB/ERH 补丁：不新增 SAVEDATA 大数组，DLC_Toggle:71:* 承担开关持久化。
+; 运行期缓存均为普通 #DIM / #DIMS（非存档），每次进入榜单重建一次。
+;
+; DLC_Toggle:71 子槽位约定（除首入自动初始化外全 0 初始即为推荐体验）：
+;   :0 补丁总开关（1 = 新开局接管官方 QOL_KOJO_SELECTION 口上挑选界面；首次进入开局挑选时默认置 1）
+;   :1 榜单对象：0 = 单个剧本榜（默认） / 1 = 角色总量榜
+;   :2 行数口径：0 = 统一离线统计（默认） / 1 = 优先采用作者自报有效输出行
+;   :3 未收录口上：0 = 显示（默认，排在榜尾） / 1 = 隐藏未进离线表的新口上
+;   :4 当前已选：0 = 全部显示（默认） / 1 = 隐藏角色当前正在使用的剧本
+;   :5 累计条显隐：0 = 显示（默认） / 1 = 隐藏累计条与累计占比列
+;   :6 比例条刻度：0 = 平方根刻度（默认，防止榜首巨头压扁中腰部） / 1 = 线性刻度
+;   :7 首入初始化标记：0 = 尚未首次进入（首次进入时自动开启 :0 并置 :7=1），1 = 已初始化（尊重玩家后续关闭）
+;==============================================================
+
+#DIM CONST KOJOSIZE_PER_PAGE = 15
+#DIM CONST KOJOSIZE_BAR_CELLS = 20
+#DIM CONST KOJOSIZE_NAME_W = 44
+#DIM CONST KOJOSIZE_E_CAP = 1024
+#DIM CONST KOJOSIZE_G_CAP = 256
+
+; 口上条目缓存（扁平表，按角色与槽位枚举）
+#DIM KOJOSIZE_E_N = 0
+#DIM KOJOSIZE_E_NO, 1024
+#DIM KOJOSIZE_E_CID, 1024
+#DIM KOJOSIZE_E_SLOT, 1024
+#DIM KOJOSIZE_E_OFF, 1024
+#DIM KOJOSIZE_E_AUT, 1024
+#DIM KOJOSIZE_E_EFF, 1024
+#DIM KOJOSIZE_E_SHARE, 1024
+#DIMS KOJOSIZE_E_NAME, 1024
+#DIMS KOJOSIZE_E_TIP, 1024
+
+; 单个剧本榜排序索引与前缀累计
+#DIM KOJOSIZE_ORDER, 1024
+#DIM KOJOSIZE_CUM, 1024
+#DIM KOJOSIZE_N = 0
+
+; 角色总量榜分组与前缀累计
+#DIM KOJOSIZE_G_N = 0
+#DIM KOJOSIZE_G_CID, 256
+#DIM KOJOSIZE_G_NO, 256
+#DIM KOJOSIZE_G_CNT, 256
+#DIM KOJOSIZE_G_SUM, 256
+#DIM KOJOSIZE_G_MAX, 256
+#DIM KOJOSIZE_G_ORDER, 256
+#DIM KOJOSIZE_G_CUM, 256
+
+; 榜单公共统计与分页回写
+#DIM KOJOSIZE_TOTAL_LINES = 0
+#DIM KOJOSIZE_TOP10_LINES = 0
+#DIM KOJOSIZE_TOP50_LINES = 0
+#DIM KOJOSIZE_LIST_COUNT = 0
+#DIM KOJOSIZE_CUR_PAGE = 0
+#DIM KOJOSIZE_MAXPAGE = 1
