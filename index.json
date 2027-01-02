@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-01T23:50:27.000Z",
+  "generatedAt": "2027-01-02T00:51:41.000Z",
   "packs": [
     {
       "kind": "kojo-pack",
@@ -22,19 +22,19 @@
     {
       "kind": "kojo-pack",
       "id": "kojo.size-rank-dlc71",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "口上体量风云榜（DLC 71）",
       "author": "Poboking",
       "license": "MIT",
-      "summary": "206 项角色口上体量排行榜与 DLC 71 开关：含游戏内体量排行查看、DLC 设置列表入口与新开局挑选接管。源态 ERB 包，安装启用后需重启游戏生效。",
+      "summary": "219 项剧本口上体量排行榜与 DLC 71 开关（离线行数表已按最新蛇版语料更新）：含游戏内体量排行查看、DLC 设置列表入口与新开局挑选接管。源态 ERB 包，安装启用后需重启游戏生效。",
       "minAppVersion": "0.2.480",
       "zip": {
-        "url": "https://eratw-android.asia/vault/kojo.size-rank-dlc71-1.0.0.zip",
-        "sha256": "1d1ad146d1f571338fddf59b40a7d0d614600d69139e8a0e18b650d13787c151",
-        "bytes": 15989
+        "url": "https://eratw-android.asia/vault/kojo.size-rank-dlc71-1.1.0.zip",
+        "sha256": "c27a95af1ead90f4b031bffdcdc9afd122ec1b8166d337955b261de8e0fb83da",
+        "bytes": 16101
       },
       "fileCount": 5,
-      "unpackedBytes": 44102
+      "unpackedBytes": 44253
     },
     {
       "kind": "kojo-pack",
